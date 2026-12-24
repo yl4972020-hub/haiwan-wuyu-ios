@@ -576,14 +576,14 @@ function stopSeaAmbience(){if(ambientNode){try{ambientNode.stop()}catch(e){}ambi
 function applySoundPrefs(){gameStorage.setItem('hw_sound_enabled',String(soundPrefs.enabled));gameStorage.setItem('hw_sound_volume',String(soundPrefs.volume));if(!soundPrefs.enabled){stopSeaAmbience();stopGameMusic();}else if(audioCtx){startSeaAmbience();startGameMusic();}}
 function applyMusicPrefs(){gameStorage.setItem('hw_music_enabled',String(musicPrefs.enabled));if(musicPrefs.enabled&&soundPrefs.enabled){audioReady();startGameMusic();}else stopGameMusic();}
 const regions=[
- {name:'新手海湾',desc:'风平浪静，适合练习抛竿。',sky:'#a8dfe0',sea:'#328fa2',fish:['sardine','seaBream','mullet','crabfish']},
- {name:'珊瑚浅滩',desc:'珊瑚礁和暖流吸引了色彩斑斓的鱼群。',sky:'#9ddfd6',sea:'#238d9b',fish:['clownfish','grouper','parrotfish','coralTrout']},
- {name:'红树林河口',desc:'淡咸水交汇的迷宫，弹涂鱼和伏击型掠食者在此出没。',sky:'#b9d8c1',sea:'#287b78',fish:[]},
- {name:'海草牧场',desc:'海草摇曳的浅海草场，是海马、比目鱼和底栖鱼的家园。',sky:'#a8d8c8',sea:'#1d817f',fish:[]},
- {name:'幽蓝深渊',desc:'阳光难以抵达的深海，发光鱼与奇异巨物等待被发现。',sky:'#829bb0',sea:'#123c61',fish:['tuna','swordfish','lanternfish','bluefin']},
- {name:'寒流渔场',desc:'冰冷洋流带来肥美鱼群，鳕鱼、鲱鱼和鲑鱼在此巡游。',sky:'#b8d7e1',sea:'#24647d',fish:['salmon']},
- {name:'无垠远洋',desc:'离岸很远的蓝色大洋，旗鱼、鲯鳅和大型洄游鱼类在此竞速。',sky:'#9fc9d8',sea:'#145776',fish:['marlin','yellowfin']},
- {name:'极光冰海',desc:'极地冰缘与古老海域，珍稀鱼类和史前遗存般的生物出没。',sky:'#c5e4e9',sea:'#285c78',fish:['sunfish']}
+ {name:'晨曦海湾',desc:'宁静渔村与清澈浅海。',sky:'#a8dfe0',sea:'#328fa2',fish:['sardine','seaBream','mullet','crabfish']},
+ {name:'翡翠珊瑚岛',desc:'暖流与彩色珊瑚。',sky:'#9ddfd6',sea:'#238d9b',fish:['clownfish','grouper','parrotfish','coralTrout']},
+ {name:'黄金海峡',desc:'金色峭壁与急流。',sky:'#b9d8c1',sea:'#287b78',fish:[]},
+ {name:'迷雾沉船湾',desc:'海雾中的古老沉船。',sky:'#a8d8c8',sea:'#1d817f',fish:[]},
+ {name:'赤焰火山海',desc:'火山与黑色礁石。',sky:'#829bb0',sea:'#123c61',fish:['tuna','swordfish','lanternfish','bluefin']},
+ {name:'极光冰海',desc:'冰川与寒冷洋流。',sky:'#b8d7e1',sea:'#24647d',fish:['salmon']},
+ {name:'雷霆深渊',desc:'远洋风暴与巨浪。',sky:'#9fc9d8',sea:'#145776',fish:['marlin','yellowfin']},
+ {name:'星辰神海',desc:'星光与神秘极光。',sky:'#c5e4e9',sea:'#285c78',fish:['sunfish']}
 ];
 const fishDB={
  sardine:{name:'沙丁鱼',emoji:'🐟',rarity:'普通',stars:2,base:7,min:.2,max:.8,diff:1,desc:'成群活动的小型鱼，油脂丰富，常用于煎烤。',color:'#b8d5d4'},
@@ -952,14 +952,26 @@ function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],
  // sunrise, midday sun, and evening moon: three clear visual phases
  if(world.phaseLabel==='晚上'){ctx.fillStyle='#e7f2f4';ctx.beginPath();ctx.arc(810,93,27,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(810,93,43,0,Math.PI*2);ctx.fill();}else{const sunX=world.phaseLabel==='早晨'?175:810;const sunY=world.phaseLabel==='早晨'?155:93;ctx.fillStyle=weather.id==='rainy'?'#e5e8dc':'#fff4c9';ctx.beginPath();ctx.arc(sunX,sunY,weather.id==='cloudy'?30:39,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff9df55';ctx.beginPath();ctx.arc(sunX,sunY,58,0,Math.PI*2);ctx.fill();}
  for(let i=0;i<4;i++){let x=((i*275+anim*9)%(W+180))-80,y=55+(i%2)*55;ctx.fillStyle=weather.id==='rainy'?'#dce7e8aa':weather.id==='cloudy'?'#ffffffb0':'#ffffff85';ctx.beginPath();ctx.ellipse(x,y,44,13,0,0,Math.PI*2);ctx.ellipse(x+27,y-8,31,17,0,0,Math.PI*2);ctx.ellipse(x+53,y,39,12,0,0,Math.PI*2);ctx.fill();}
- // layered tropical islands, cliffs and tiny lighthouse
- ctx.fillStyle='#477f78';ctx.beginPath();ctx.moveTo(0,272);ctx.quadraticCurveTo(90,222,175,249);ctx.quadraticCurveTo(260,184,360,247);ctx.quadraticCurveTo(420,222,500,270);ctx.lineTo(510,310);ctx.lineTo(0,310);ctx.fill();
- ctx.fillStyle='#75a98a';ctx.beginPath();ctx.moveTo(0,268);ctx.quadraticCurveTo(110,216,205,258);ctx.quadraticCurveTo(300,204,420,265);ctx.lineTo(450,305);ctx.lineTo(0,305);ctx.fill();
- ctx.fillStyle='#8bb89a';ctx.beginPath();ctx.moveTo(650,280);ctx.quadraticCurveTo(730,235,800,250);ctx.quadraticCurveTo(880,184,1000,248);ctx.lineTo(1000,310);ctx.lineTo(650,310);ctx.fill();
- ctx.fillStyle='#d7c69a';ctx.fillRect(878,215,13,48);ctx.fillStyle='#f6f0d8';ctx.beginPath();ctx.moveTo(874,216);ctx.lineTo(895,216);ctx.lineTo(891,206);ctx.lineTo(878,206);ctx.closePath();ctx.fill();ctx.fillStyle='#cf6654';ctx.fillRect(879,203,11,5);ctx.fillStyle='#fff4c7';ctx.fillRect(882,222,5,8);
- // palm silhouettes on islands
- for(const [px,py,sc] of [[120,235,.8],[340,232,.62],[932,235,.7]]){ctx.save();ctx.translate(px,py);ctx.scale(sc,sc);ctx.strokeStyle='#72583c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(7,-28,2,-58);ctx.stroke();ctx.strokeStyle='#397b61';ctx.lineWidth=5;for(let a=-2.8;a<.3;a+=.62){ctx.beginPath();ctx.moveTo(2,-58);ctx.quadraticCurveTo(Math.cos(a)*24,-78+Math.sin(a)*10,Math.cos(a)*48,-58+Math.sin(a)*18);ctx.stroke();}ctx.restore();}
- let sea=ctx.createLinearGradient(0,270,0,H);sea.addColorStop(0,reg.sea);sea.addColorStop(1,'#0d4967');ctx.fillStyle=sea;ctx.fillRect(0,270,W,H-270);
+ 
+ const zone=state.region;
+ const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();};
+ const peak=(x,w,h,c)=>{poly([[x-w,270],[x-w*.55,270-h*.55],[x-w*.2,270-h*.82],[x,270-h],[x+w*.3,270-h*.72],[x+w,270]],c);};
+ const palettes=[['#426d72','#527e62','#82a77a'],['#367e83','#4e9a80','#a5c9a0'],['#666f83','#997b65','#d0a477'],['#536b78','#354e60','#83949b'],['#534453','#352d39','#80615b'],['#7da6bb','#c2e2e8','#f2faff'],['#34485c','#26394e','#60758b'],['#403d79','#5967a3','#9c9fd5']];
+ let pal=palettes[zone];
+ for(let layer=0;layer<3;layer++){for(let j=0;j<7;j++){let x=j*170-30+layer*45;let h=35+Math.abs(Math.sin(j*2.3+zone*1.7+layer))* (zone===6?75:110);if(j===3&&layer>0)continue;peak(x,105-layer*12,h-layer*12,pal[layer]);}}
+ if(zone===0||zone===1){for(let j=0;j<9;j++){let x=20+j*37,y=252-(j%3)*5;ctx.fillStyle='#b58b61';ctx.fillRect(x,y-20,25,20);poly([[x-4,y-20],[x+12,y-34],[x+29,y-20]],'#704b3e');ctx.fillStyle='#ffdf9b';ctx.fillRect(x+8,y-15,7,8);ctx.fillStyle='#6b5142';ctx.fillRect(x+3,y,3,18);ctx.fillRect(x+20,y,3,18);}}
+ if(zone===1){for(let j=0;j<12;j++){let x=680+j*27;peak(x,22,22+j%3*12,'#e7d5ac');}}
+ if(zone===2){for(let j=0;j<7;j++){let x=j<3?j*45:800+(j-3)*55;poly([[x,270],[x+8,145+j%3*20],[x+35,130+j%3*20],[x+50,270]],j%2?'#96735a':'#6c6158');}}
+ if(zone===3){ctx.save();ctx.translate(780,245);ctx.rotate(-.18);poly([[-90,0],[90,0],[65,25],[-65,25]],'#443b39');ctx.strokeStyle='#4d4643';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-20,-100);ctx.moveTo(45,0);ctx.lineTo(45,-70);ctx.stroke();poly([[-16,-96],[-16,-30],[28,-35]],'#9ca6a2');ctx.restore();for(let j=0;j<5;j++){let g=ctx.createLinearGradient(0,190+j*13,0,230+j*13);g.addColorStop(0,'#c6d4d000');g.addColorStop(.5,'#c6d4d066');g.addColorStop(1,'#c6d4d000');ctx.fillStyle=g;ctx.fillRect(0,190+j*13,W,40);}}
+ if(zone===4){peak(790,210,205,'#3d3035');poly([[765,68],[790,75],[810,67],[825,132],[850,170],[835,200],[812,160],[795,130]],'#ff8245');for(let j=0;j<12;j++){let t=(anim*.15+j/12)%1;ctx.fillStyle='rgba(100,87,92,'+(.24*(1-t))+')';ctx.beginPath();ctx.ellipse(790+t*95,60-t*65,12+t*35,8+t*20,0,0,Math.PI*2);ctx.fill();}}
+ if(zone===5){for(let j=0;j<8;j++){let x=j*145;poly([[x,270],[x+15,210-j%3*15],[x+50,190-j%3*12],[x+85,270]],'#d5edf3');poly([[x+50,190-j%3*12],[x+85,270],[x+45,270]],'#79a9c2');}}
+ if(zone===6){if(Math.sin(anim*.7)>.985){ctx.strokeStyle='#e4eaff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(750,0);ctx.lineTo(720,75);ctx.lineTo(760,80);ctx.lineTo(700,175);ctx.stroke();}}
+ if(zone===7){for(let j=0;j<85;j++){let x=(j*137)%1000,y=(j*71)%180;ctx.fillStyle='rgba(220,235,255,'+(.4+.3*Math.sin(anim+j))+')';ctx.fillRect(x,y,1+j%2,1+j%2);}for(let j=0;j<5;j++){ctx.strokeStyle='rgba(106,244,220,.19)';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(0,70+j*8);ctx.bezierCurveTo(300,180+j*8,650,-30+j*8,1000,80+j*8);ctx.stroke();}}
+ let sea=ctx.createLinearGradient(0,270,0,H);sea.addColorStop(0,reg.sea);sea.addColorStop(1,['#0d4967','#087b79','#3c515e','#243c50','#422f45','#225d80','#10283f','#302858'][zone]);ctx.fillStyle=sea;ctx.fillRect(0,270,W,H-270);
+ 
+ for(let j=0;j<160;j++){let depth=(j%40)/40,y=274+depth*depth*288,x=(j*137+anim*(5+depth*20))%1040-20;ctx.strokeStyle=zone===7?'rgba(135,210,255,.26)':'rgba(223,249,244,.17)';ctx.lineWidth=.5+depth*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+8+depth*18,y-2-depth*3,x+16+depth*36,y);ctx.stroke();}
+ if(zone===1){for(let j=0;j<22;j++){let x=(j*137)%1000,y=470+j%4*24;ctx.strokeStyle=['#ef9b96','#d7b0d9','#e8c485'][j%3];ctx.globalAlpha=.45;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y+30);ctx.lineTo(x,y);ctx.moveTo(x,y+15);ctx.lineTo(x-12,y-5);ctx.moveTo(x,y+10);ctx.lineTo(x+13,y-8);ctx.stroke();ctx.globalAlpha=1;}}
+ if(zone===5){for(let j=0;j<7;j++){let x=(j*151+anim*3)%1050;poly([[x,330+j%3*45],[x+35,320+j%3*45],[x+70,337+j%3*45],[x+25,345+j%3*45]],'#b5dbe5');}}
  // distant water bands
  for(let j=0;j<8;j++){let y=294+j*35;ctx.strokeStyle=`rgba(220,250,238,${.10-j*.007})`;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=W;x+=10){let waveAmp=weather.id==='windy'?8:weather.id==='rainy'?6:4;let yy=y+Math.sin(x*.018+anim*1.3+j)*waveAmp; if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.stroke();}
  // moving wave highlights
