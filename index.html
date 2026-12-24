@@ -727,7 +727,7 @@ function save(){try{state.gameElapsedMs=Math.max(0,gameClockElapsedMs+(gameActiv
 function money(n){return Math.round(n).toLocaleString('zh-CN')}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
 function totalInventory(){return state.inventory.reduce((s,f)=>s+f.value,0)}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+function toast(msg){if(/鱼漂正在等待|等待鱼咬钩|等待鱼儿上钩|正在等待鱼漂/.test(String(msg)))return;const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
 const weatherTypes=[
  {id:'sunny',name:'晴朗',icon:'☀️',desc:'阳光明媚，表层鱼群更活跃'},
  {id:'cloudy',name:'多云',icon:'⛅',desc:'云层遮阳，近岸鱼类更愿意觅食'},
@@ -828,7 +828,7 @@ $('baitLaunch').addEventListener('click',e=>{e.preventDefault();e.stopPropagatio
 $('baitMode').addEventListener('change',e=>{state.baitMode=e.target.value;const counts={normal:state.bait,premium:state.premium,deep:state.deepBait||0,mutant:state.mutantBait||0};if((counts[state.baitMode]||0)<=0){state.baitMode='normal';e.target.value='normal';toast('这种鱼饵数量不足，请先去商店购买。');}save();updateAction();});
 $('sellBtn').addEventListener('click',()=>{if(!state.inventory.length)return;let total=totalInventory(),count=state.inventory.length;state.money+=total;state.inventory=[];playSfx('sell');save();render();toast(`卖出了 ${count} 条鱼，获得 ${money(total)} 金币！`);});
 $('locationSelect').addEventListener('change',e=>{let n=+e.target.value;if(phase!=='idle'){toast('请先结束当前垂钓，再更换海域。');e.target.value=state.region;return;}const r=regions[n];if(n>=state.boat){toast('需要先将渔船升级到 Lv.'+(n+1)+'，才能前往「'+r.name+'」。');e.target.value=state.region;return;}state.region=n;save();render();toast('抵达 '+regions[n].name+'！');});
-$('hookKey').addEventListener('click',e=>{e.stopPropagation();if(phase==='idle'){const hasBait=[state.bait,state.premium,state.deepBait||0,state.mutantBait||0].some(v=>Number(v)>0);if(!hasBait){toast('鱼饵用完了，去商店购买一些吧。');return;}cast();}else if(phase==='bite')hook();else if(phase==='fight')reel();else if(phase==='waiting')toast('鱼漂正在等待咬钩，留意鱼漂！');});
+$('hookKey').addEventListener('click',e=>{e.stopPropagation();if(phase==='idle'){const hasBait=[state.bait,state.premium,state.deepBait||0,state.mutantBait||0].some(v=>Number(v)>0);if(!hasBait){toast('鱼饵用完了，去商店购买一些吧。');return;}cast();}else if(phase==='bite')hook();else if(phase==='fight')reel();else if(phase==='waiting'){return;}});
 function openCodexModal(){
  renderBook();$('modalBack').querySelector('.modal').classList.add('wide');
  $('modalContent').innerHTML=`<h2>📖 海洋图鉴</h2><div class="modal-summary">已开放鱼种 ${regions.filter((r,i)=>state.unlockedRegions.includes(i)).reduce((n,r)=>n+r.fish.length,0)} 种 · 已发现 ${Object.values(state.discovered).filter(n=>n>0).length} 种</div><p>每种已开放鱼类分别记录普通、白银变异、黄金变异。锁定海域的鱼会显示解锁条件。</p><div class="encyclopedia">${$('encyclopedia').innerHTML}</div>`;
@@ -1499,3 +1499,10 @@ window.addEventListener('blur',()=>{for(const id of held.keys())clear(id);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const id of held.keys())clear(id);});
 })();
 </script>
+<style id="glass-controls-v5">
+#page-fishing .scene-stage .hud-btn,#page-fishing .scene-hud-top .location-select{background:rgba(12,55,72,.25)!important;color:#fff!important;border:1px solid rgba(255,255,255,.46)!important;box-shadow:0 2px 6px #123b4b20!important;text-shadow:0 1px 3px #16394b!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#page-fishing .scene-card .scene-stage > #hookKey,#page-fishing .scene-card .scene-stage > #baitControl > .bait-launch{background:rgba(18,66,83,.24)!important;color:#fff!important;border:2px solid rgba(255,255,255,.55)!important;box-shadow:0 0 0 3px #ffffff18!important;text-shadow:0 1px 3px #123b4b!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#page-fishing #hookKey *,#page-fishing #baitLaunch span{color:#fff!important;text-shadow:0 1px 3px #123b4b!important}
+#page-fishing .scene-stage .hud-btn.hw-pressed,#page-fishing #hookKey.hw-pressed,#page-fishing #baitLaunch.hw-pressed{background:rgba(230,250,255,.48)!important;filter:brightness(1.12)!important}
+#page-fishing .scene-stage .hud-btn:active,#page-fishing #hookKey:active,#page-fishing #baitLaunch:active{background:rgba(230,250,255,.48)!important}
+</style>
