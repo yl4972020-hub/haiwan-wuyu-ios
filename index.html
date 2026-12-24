@@ -972,6 +972,9 @@ function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],
  for(let j=0;j<160;j++){let depth=(j%40)/40,y=274+depth*depth*288,x=(j*137+anim*(5+depth*20))%1040-20;ctx.strokeStyle=zone===7?'rgba(135,210,255,.26)':'rgba(223,249,244,.17)';ctx.lineWidth=.5+depth*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+8+depth*18,y-2-depth*3,x+16+depth*36,y);ctx.stroke();}
  if(zone===1){for(let j=0;j<22;j++){let x=(j*137)%1000,y=470+j%4*24;ctx.strokeStyle=['#ef9b96','#d7b0d9','#e8c485'][j%3];ctx.globalAlpha=.45;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y+30);ctx.lineTo(x,y);ctx.moveTo(x,y+15);ctx.lineTo(x-12,y-5);ctx.moveTo(x,y+10);ctx.lineTo(x+13,y-8);ctx.stroke();ctx.globalAlpha=1;}}
  if(zone===5){for(let j=0;j<7;j++){let x=(j*151+anim*3)%1050;poly([[x,330+j%3*45],[x+35,320+j%3*45],[x+70,337+j%3*45],[x+25,345+j%3*45]],'#b5dbe5');}}
+ 
+ const glow=ctx.createRadialGradient(810,275,3,810,390,310);glow.addColorStop(0,'rgba(255,225,160,.24)');glow.addColorStop(1,'rgba(255,225,160,0)');ctx.fillStyle=glow;ctx.fillRect(0,270,W,H-270);
+ for(let j=0;j<100;j++){let d=(j%50)/50,y=275+d*d*280,x=810+Math.sin(j*19.7)*(15+d*135);ctx.strokeStyle='rgba(255,231,180,'+(.12+.22*(1-d)*Math.abs(Math.sin(anim*3+j)))+')';ctx.lineWidth=1+d;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+5+d*19,y);ctx.stroke();}
  // distant water bands
  for(let j=0;j<8;j++){let y=294+j*35;ctx.strokeStyle=`rgba(220,250,238,${.10-j*.007})`;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=W;x+=10){let waveAmp=weather.id==='windy'?8:weather.id==='rainy'?6:4;let yy=y+Math.sin(x*.018+anim*1.3+j)*waveAmp; if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.stroke();}
  // moving wave highlights
@@ -1230,6 +1233,9 @@ html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 #modalBack .modal{width:min(86vw,740px)!important;max-height:90dvh!important;padding:6px 9px!important}
 #modalBack #modalContent{zoom:.72!important;font-size:12px!important}
 #modalBack .modal-actions button{min-height:30px!important;font-size:12px!important}
+</style><style id="v16-polish">
+#page-fishing .scene-stage .hud-btn,#page-fishing .scene-hud-top .location-select{background:linear-gradient(155deg,#173a50e8,#0b2235dc)!important;color:#fff0cc!important;border:1px solid #c6a56d!important;box-shadow:0 2px 8px #071b3580,inset 0 1px 0 #ffffff35!important}
+#page-fishing .scene-card .scene-stage > #hookKey{background:radial-gradient(circle at 40% 25%,#496273e8,#142d40f2 70%)!important;border:2px solid #e6bc72!important;color:#fff1c6!important;box-shadow:0 0 12px #e6bc7260,inset 0 0 8px #e6bc7240!important}
 </style></body>
 </html>
 
