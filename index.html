@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>var gameStorage;try{gameStorage=window.localStorage;gameStorage.setItem('__hwtest','1');gameStorage.removeItem('__hwtest')}catch(e){const m=new Map();gameStorage={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#176e82" />
+<meta name="mobile-web-app-capable" content="yes" />
+
+
+
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>海湾物语 · 横屏海上钓鱼</title>
+<style>
+:root{--ink:#16364a;--muted:#698391;--sea:#1b7891;--deep:#14536e;--foam:#e9f7f7;--sand:#f6e7c9;--card:#fffdf8;--line:#dce9e8;--gold:#f0b64d;--green:#3c9b79;--shadow:0 14px 40px rgba(24,74,91,.11)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e7f6f4 0%,#f4f7ee 48%,#f8f1e2 100%);font-family:ui-rounded,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);min-height:100vh}
+button,select{font:inherit}button{border:0;cursor:pointer;transition:.18s transform,.18s filter,.18s opacity}button:hover{filter:brightness(1.04);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.topbar{max-width:1420px;margin:auto;padding:18px 24px 12px;display:flex;align-items:center;gap:18px;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#7dd4c8,#24849b);display:grid;place-items:center;font-size:27px;box-shadow:0 7px 18px #1a728333}.brand h1{font-size:21px;margin:0;letter-spacing:1px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.wallet{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#ffffffc9;border:1px solid #d7e9e5;border-radius:999px;padding:9px 14px;font-size:13px;display:flex;align-items:center;gap:7px;box-shadow:0 3px 12px #27677c0b}.pill strong{font-variant-numeric:tabular-nums}
+.shell{max-width:1420px;margin:0 auto;padding:0 24px 30px}.tabs{display:flex;gap:8px;margin:4px 0 15px}.tab{padding:10px 18px;border-radius:12px;background:#ffffff9c;color:#52707c;font-weight:700;font-size:13px}.tab.active{background:#176e82;color:white;box-shadow:0 6px 15px #176e8230}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,.85fr);gap:16px;align-items:start}.card{background:var(--card);border:1px solid #e3ece7;border-radius:22px;box-shadow:var(--shadow);overflow:hidden}.scene-card{padding:12px}.scene-head{display:flex;justify-content:space-between;align-items:center;padding:7px 8px 12px;gap:10px}.scene-head h2{margin:0;font-size:17px}.scene-head small{color:var(--muted)}.location-select{background:#edf7f3;border:1px solid #d5e9e2;border-radius:10px;padding:8px 10px;color:#24566a;font-weight:700;max-width:190px}
+#seaCanvas{width:100%;display:block;border-radius:16px;background:#9ed7d5;aspect-ratio:16/9;max-height:510px}.scene-caption{display:flex;justify-content:space-between;gap:12px;padding:12px 7px 3px;color:var(--muted);font-size:12px}.scene-caption strong{color:#23566a}
+.side{display:flex;flex-direction:column;gap:14px}.panel{padding:17px}.panel h3{margin:0 0 12px;font-size:16px}.statusline{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:9px 0 5px}.bar{height:10px;background:#e8efed;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;transition:width .25s}.progress{background:linear-gradient(90deg,#5cc6a2,#2e997c)}.tension{background:linear-gradient(90deg,#6dc7a5,#eab64d,#e46d5d)}.action{width:100%;border-radius:14px;padding:15px 14px;background:linear-gradient(135deg,#20849a,#176176);color:white;font-weight:800;font-size:16px;box-shadow:0 8px 18px #176e8230;margin-top:13px}.action.hook{background:linear-gradient(135deg,#e8a940,#d67d2b)}.action.reel{background:linear-gradient(135deg,#3ca783,#237d70)}.action:active{transform:scale(.985)}.hint{font-size:12px;line-height:1.6;color:#718894;margin:10px 1px 0;min-height:36px}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.statbox{background:#f0f7f4;border-radius:12px;padding:10px;text-align:center}.statbox b{display:block;font-size:16px}.statbox span{font-size:10px;color:var(--muted)}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:17px 2px 10px}.section-title h3{font-size:16px;margin:0}.section-title small{color:var(--muted)}.upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.upgrade{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fff}.upgrade .uhead{display:flex;align-items:center;gap:9px}.uicon{width:38px;height:38px;border-radius:12px;background:#e8f5f2;display:grid;place-items:center;font-size:21px}.upgrade b{font-size:13px}.upgrade p{font-size:11px;color:var(--muted);margin:5px 0 9px;line-height:1.45;min-height:31px}.buy{background:#e4f3ed;color:#236b57;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;width:100%}.buy.gold{background:#fff0d3;color:#95631b}.buy:disabled{background:#eef1ee;color:#9aa9a5}
+.catch-list{display:flex;flex-direction:column;gap:8px}.catch-row{display:flex;align-items:center;gap:10px;background:#f5f8f4;border-radius:12px;padding:9px 10px}.fish-emoji{font-size:25px;width:34px;text-align:center}.catch-info{flex:1;min-width:0}.catch-info b{font-size:12px}.catch-info small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.catch-price{font-size:12px;font-weight:800;color:#b47a24;white-space:nowrap}.sell{background:#f5bd55;color:#654514;border-radius:11px;padding:10px 13px;font-weight:800;width:100%;margin-top:10px}.empty{padding:17px;text-align:center;color:#91a4a8;background:#f6f8f5;border-radius:12px;font-size:12px}.subtle{color:var(--muted);font-size:11px;line-height:1.6}
+.page{display:none}.page.active{display:block}.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.market-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:#fff}.market-card h4{margin:0 0 6px;font-size:14px}.market-card p{font-size:11px;color:var(--muted);line-height:1.55;min-height:35px;margin:0 0 12px}.market-card .price{font-weight:900;color:#ad7624;font-size:13px}.market-card button{margin-top:9px}.encyclopedia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fish-card{border:1px solid var(--line);border-radius:15px;background:white;padding:12px;min-height:130px}.fish-card.locked{filter:saturate(.2);background:#f5f7f4}.fish-card .big{font-size:27px}.fish-card b{display:block;font-size:12px;margin:5px 0}.fish-card small{font-size:10px;color:var(--muted);line-height:1.5}.fish-facts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}.fish-facts span{background:#f2f7f3;border-radius:7px;padding:5px 6px;font-size:10px;color:#58737a;line-height:1.35}.fish-facts strong{color:#28596a}.order-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:15px;display:flex;flex-direction:column;gap:8px}.order-top{display:flex;align-items:center;gap:10px}.order-fish{width:46px;height:46px;border-radius:14px;background:#eaf6f3;display:grid;place-items:center;font-size:27px}.order-card h4{margin:0;font-size:14px}.order-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.order-reward{font-size:13px;font-weight:900;color:#a66f1c}.order-card.done{background:#f4f8f4;border-color:#cfe4d8}.order-card.done .order-fish{background:#e0f1e6}.order-progress{font-size:11px;color:#64808a}.order-tag{display:inline-flex;align-self:flex-start;background:#fff1d6;color:#92641d;padding:4px 8px;border-radius:8px;font-size:10px;font-weight:800}.weather-chip{font-weight:700;color:#28596a}.stars{color:#e5a333;letter-spacing:1px;font-size:11px}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#173f50;color:white;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px #163c4a40;font-size:13px;transition:.25s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}.modal-back{position:fixed;inset:0;background:#12374777;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-back.show{display:flex}.modal{background:#fffdf8;border-radius:22px;max-width:560px;width:100%;max-height:88dvh;overflow:auto;padding:22px;box-shadow:0 25px 80px #102d3d55}.backpack-modal-content{max-height:55dvh;overflow:auto;margin-top:12px;padding-right:4px}.backpack-summary{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#eaf8fb;border-radius:12px;font-weight:800;color:#28647a}.backpack-modal-content .catch-row{margin-bottom:7px}.modal h2{margin:0 0 6px}.modal p{color:var(--muted);font-size:13px;line-height:1.6}.modal-actions{display:flex;gap:9px;margin-top:16px}.modal-actions button{flex:1;padding:11px;border-radius:11px;background:#edf4ef;color:#356451;font-weight:800}.modal-actions .primary{background:#1b7588;color:white}.close{float:right;background:#eff4f0;border-radius:50%;width:30px;height:30px;color:#53727a;font-size:17px}
+.footer-note{text-align:center;color:#9aaeb0;font-size:11px;padding:20px 0 0}.fish-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:8px;background:#fff3db;color:#98651d;font-size:10px;font-weight:800}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .full{grid-column:1/-1}.topbar{align-items:flex-start;flex-direction:column}.wallet{justify-content:flex-start}.encyclopedia{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.shell{padding:0 12px 22px}.topbar{padding:14px 14px 10px}.brand h1{font-size:18px}.wallet{gap:6px}.pill{padding:7px 10px;font-size:11px}.side{display:flex}.upgrade-grid,.market-grid{grid-template-columns:1fr 1fr}.encyclopedia{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-head{align-items:flex-start;flex-direction:column}.location-select{max-width:100%;width:100%}.scene-caption{font-size:10px}.tabs{overflow:auto}.tab{white-space:nowrap}}
+
+/* Mobile-first touch and safe-area refinements */
+html{min-height:100%;-webkit-text-size-adjust:100%;}
+body{overscroll-behavior-y:contain;padding-bottom:env(safe-area-inset-bottom);}
+button,select,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+#seaCanvas{height:auto;aspect-ratio:16/9;}
+.book-tools{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:9px;margin:0 0 13px;}
+.book-tools input,.book-tools select{width:100%;min-width:0;border:1px solid var(--line);background:#f7faf7;border-radius:11px;padding:11px 12px;color:var(--ink);font:inherit;font-size:14px;}
+.book-tools input{outline-color:#5bb8a6;}
+.book-count{font-size:11px;color:var(--muted);align-self:center;}
+@media(max-width:700px){
+  body{padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+  .topbar{padding:calc(12px + env(safe-area-inset-top)) 14px 10px;gap:11px;}
+  .brand{gap:9px}.logo{width:42px;height:42px;font-size:23px;border-radius:14px;}
+  .brand h1{font-size:18px}.brand p{font-size:11px;line-height:1.35;}
+  .wallet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px;}
+  .pill{justify-content:center;padding:8px 5px;font-size:10px;gap:4px;min-width:0;white-space:nowrap;}
+  .pill strong{font-size:11px;}
+  .shell{padding:0 10px calc(24px + env(safe-area-inset-bottom));}
+  .tabs{position:sticky;top:0;z-index:12;margin:2px -2px 11px;padding:6px 2px;background:#eaf6f2eF;backdrop-filter:blur(12px);overflow-x:auto;scrollbar-width:none;gap:6px;border-radius:0 0 13px 13px;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto;min-height:43px;padding:10px 13px;font-size:12px;}
+  .layout{grid-template-columns:minmax(0,1fr);gap:11px;}
+  .scene-card{padding:8px;border-radius:18px;}
+  .scene-head{padding:5px 4px 9px;gap:8px;}
+  .scene-head h2{font-size:16px;}
+  .scene-head small{font-size:11px;line-height:1.4;}
+  .location-select{min-height:44px;width:100%;max-width:none;font-size:14px;}
+  #seaCanvas{width:100%;max-height:36vh;min-height:175px;border-radius:12px;}
+  .scene-caption{padding:9px 3px 2px;flex-direction:column;gap:4px;font-size:11px;}
+  .side{display:flex;gap:10px;}
+  .panel{padding:14px;border-radius:17px;}
+  .panel h3{font-size:15px;margin-bottom:10px;}
+  .action{min-height:56px;padding:15px 12px;font-size:17px;border-radius:15px;}
+  .statusline{font-size:12px;}
+  .statgrid{gap:6px;}
+  .statbox{padding:9px 5px;}
+  .statbox b{font-size:15px;}
+  .statbox span{font-size:10px;}
+  .upgrade-grid,.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .upgrade,.market-card{padding:10px;border-radius:13px;}
+  .upgrade .uhead{gap:7px;align-items:flex-start;}
+  .uicon{width:34px;height:34px;flex:0 0 34px;font-size:19px;}
+  .upgrade p,.market-card p{font-size:10px;min-height:0;line-height:1.45;}
+  .buy,.sell{min-height:42px;padding:10px 8px;font-size:11px;}
+  .encyclopedia{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .fish-card{padding:10px;min-height:0;border-radius:13px;}
+  .fish-card .big{font-size:25px;}
+  .fish-card b{font-size:12px;line-height:1.35;}
+  .fish-card small{font-size:10px;line-height:1.5;}
+  .fish-facts{grid-template-columns:1fr;gap:4px;}
+  .fish-facts span{font-size:10px;padding:6px;}
+  .book-tools{grid-template-columns:minmax(0,1fr) 118px;gap:6px;}
+  .book-tools input,.book-tools select{padding:11px 8px;font-size:13px;min-height:44px;}
+  .order-card{padding:12px;}
+  .modal-back{align-items:flex-end;padding:8px;}
+  .modal{max-height:88dvh;overflow:auto;border-radius:22px 22px 16px 16px;padding:19px 17px calc(17px + env(safe-area-inset-bottom));}
+  .modal-actions button{min-height:46px;}
+  .toast{bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 28px);width:max-content;text-align:center;line-height:1.4;}
+}
+@media(max-width:390px){
+  .wallet{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .upgrade-grid,.market-grid{grid-template-columns:1fr 1fr;}
+  .book-tools{grid-template-columns:minmax(0,1fr) 108px;}
+  .fish-card{padding:8px;}
+}
+@media(hover:none){button:hover{transform:none;filter:none;}button:active{filter:brightness(.97);}}
+
+
+.modal.wide{max-width:1000px;width:min(96vw,1000px)}
+#modalContent .encyclopedia{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));max-height:62vh;overflow:auto;padding:6px}
+#modalContent .upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;max-height:62vh;overflow:auto}
+/* 修复沉浸模式隐藏全局 upgrade-grid 导致强化弹窗空白：弹窗内强制显示 */
+#modalBack #modalContent .upgrade-grid{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-height:62vh;overflow-y:auto;padding:2px 3px 8px}
+#modalBack #modalContent .upgrade{display:block!important;visibility:visible!important;min-height:150px}
+#modalBack #modalContent .upgrade .buy{display:block!important;visibility:visible!important;min-height:38px;cursor:pointer}
+#modalBack #modalContent .upgrade p{display:block!important;visibility:visible!important}
+#modalBack .modal{max-height:90dvh;overflow-y:auto}
+#modalContent .upgrade{background:#f5fbfc;border:1px solid #cce9f0;border-radius:14px;padding:12px}
+#modalContent .upgrade p{min-height:34px}
+#modalContent .modal-summary{background:#eaf8fb;border-radius:12px;padding:10px;margin:8px 0 12px;font-weight:800;color:#28647a}
+@media(max-width:600px){#modalContent .encyclopedia{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.profile-hero{display:flex;align-items:center;gap:16px;padding:18px;background:linear-gradient(120deg,#e5f5fb,#fff4df);border-radius:16px;margin:12px 0 18px}.profile-avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:38px;border:3px solid #b9e1ed}.profile-hero h2{margin:0 0 6px}.profile-level{font-weight:800;color:#267c9c}.profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}.profile-achievements{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.achievement{padding:12px;border:1px solid #dce8e9;border-radius:12px;display:grid;gap:5px;color:#829197;background:#f8fbfb}.achievement span{font-size:24px}.achievement.unlocked{color:#246e59;background:#effaf3;border-color:#a8d9bd}.achievement small{font-size:11px}@media(max-width:650px){.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+<style>
+/* 海湾物语：参考图的明亮海岛绘本风格 */
+:root{--ink:#174c70;--muted:#648da2;--sea:#168fc4;--deep:#0875ad;--foam:#e7f8ff;--sand:#fff3d9;--card:#fff;--line:#9bd9ee;--gold:#ffca55;--green:#55c79d;--shadow:0 7px 0 rgba(35,145,190,.10),0 12px 28px rgba(22,112,160,.13)}
+body{background:linear-gradient(180deg,#bcecff 0%,#e5f9ff 42%,#d7f5ed 100%);color:var(--ink)}
+.topbar{max-width:1500px;padding-top:14px}.logo{background:linear-gradient(145deg,#ffe58a,#ffad55);box-shadow:0 4px 0 #e89a4d;font-size:29px}.brand h1{font-size:23px;color:#126a9c}.brand p{color:#568ba5}.pill{background:#fff;border:2px solid #a8def0;box-shadow:0 3px 0 rgba(40,140,180,.08);color:#34718e;font-weight:700}
+.shell{max-width:1500px}.tabs{gap:9px}.tab{background:#fff;border:2px solid #a8def0;color:#34718e;border-radius:15px;box-shadow:0 3px 0 rgba(35,140,185,.08)}.tab.active{background:linear-gradient(180deg,#35b8ed,#1389c5);border-color:#168bc1;color:white;box-shadow:0 4px 0 #0872a7}
+.card{background:#fff;border:2px solid #91d5ec;border-radius:23px;box-shadow:var(--shadow)}.scene-card{padding:10px;background:linear-gradient(180deg,#fff 0%,#f2fcff 100%)}.scene-head{padding:8px 10px 12px}.scene-head h2,.panel h3,.section-title h3{color:#176e9c}.scene-head small{color:#6494a8}.location-select{background:#e8f8ff;border:2px solid #a9deef;color:#1d7098;border-radius:12px}
+#seaCanvas{border:2px solid #9bdcf0;border-radius:17px;box-shadow:inset 0 0 0 3px #ffffff55;max-height:560px}.scene-caption{color:#54849b}.scene-caption strong{color:#0876ad}
+.panel{padding:16px}.panel h3{font-size:16px}.statusline{color:#6b94a7}.bar{background:#e1f2f7;border:1px solid #c6e8f2}.progress{background:linear-gradient(90deg,#8be1bc,#28b9a1)}.tension{background:linear-gradient(90deg,#5bd6ba,#ffd45f,#ff8a75)}.action{background:linear-gradient(180deg,#35b9ef,#0b8ac8);border-radius:15px;box-shadow:0 4px 0 #0873a9,0 8px 16px #168bc333}.action.hook{background:linear-gradient(180deg,#ffca65,#f39a38);box-shadow:0 4px 0 #d47a27}.action.reel{background:linear-gradient(180deg,#6bd5ae,#27a985);box-shadow:0 4px 0 #198568}.hint{color:#658b9e}.statbox{background:#eaf8fc;border:1px solid #ccebf4}.statbox b{color:#197ca8}.statbox span{color:#6c94a5}
+.section-title{margin-top:18px}.upgrade{border:2px solid #d1edf5;border-radius:17px;background:#fff}.uicon{background:#e8f8ff}.buy{background:#dcf8ed;color:#218461;border-radius:11px}.buy.gold{background:#fff0cf;color:#a16a16}.catch-row{background:#effaff;border:1px solid #d2edf5}.catch-price{color:#c48724}.sell{background:linear-gradient(180deg,#ffd978,#ffbd50);color:#79501a;box-shadow:0 3px 0 #e5a43b}.empty{background:#f0faff;color:#83a9b9}.subtle{color:#7296a5}
+.market-card,.fish-card,.order-card{border:2px solid #d0edf5;border-radius:17px;box-shadow:0 3px 0 rgba(30,140,180,.06)}.fish-card{background:#faffff}.fish-card.locked{background:#f1f8fa}.fish-facts span{background:#eaf8fb;color:#5d8496}.order-card.done{border-color:#a9e3c8;background:#f1fff7}.order-tag{background:#fff0ce;color:#9a6b1e}.toast{background:#176c92;border:2px solid #a5e0f1}.modal{border:2px solid #a6deef}.modal-actions .primary{background:#1596ce}
+.footer-note{color:#6e9caf}
+/* 已按界面反馈移除左侧海深刻度，仅保留内部鱼类深度数据 */
+.scene-card{position:relative}.scene-card:after{display:none;content:'';white-space:pre;position:absolute;left:22px;top:42%;z-index:2;color:#fff;font-weight:800;font-size:clamp(10px,1.15vw,14px);line-height:1.9;text-shadow:0 2px 4px #07577a,0 0 5px #07577a;pointer-events:none;opacity:.85}
+@media(max-width:900px){.topbar{padding:12px 16px 9px}.layout{gap:12px}.side{gap:12px}}
+@media(max-width:560px){.shell{padding:0 9px 20px}.topbar{padding:12px 11px 9px}.brand h1{font-size:18px}.logo{width:42px;height:42px;border-radius:14px}.pill{border-width:1px;padding:7px 9px}.tabs{gap:6px;margin-bottom:11px}.tab{padding:9px 12px;border-radius:12px;font-size:12px}.card{border-radius:18px}.scene-card{padding:7px}.scene-head{padding:6px 7px 9px}.scene-head h2{font-size:15px}#seaCanvas{border-radius:13px;min-height:190px;max-height:38vh}.scene-caption{padding:9px 4px 2px;font-size:10px}.panel{padding:13px}.scene-card:after{left:12px;top:43%;font-size:9px;line-height:1.75}.action{padding:13px 10px;font-size:15px}.upgrade-grid,.market-grid{gap:8px}.upgrade{padding:9px}.section-title{margin:13px 2px 8px}}
+
+</style>
+
+/* 海上主场景 HUD：按最新参考图重新布局 */
+.scene-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:17px;background:#1787a0;border:2px solid #9bdcf0;box-shadow:inset 0 0 0 3px #ffffff55}
+.scene-stage #seaCanvas{border:0;border-radius:0;box-shadow:none;max-height:none;aspect-ratio:16/9}
+.scene-hud{position:absolute;z-index:4;display:flex;gap:9px;align-items:center}
+.scene-hud-top{left:16px;right:16px;top:14px;display:grid;grid-template-columns:minmax(130px,190px) 1fr auto auto;grid-template-areas:'loc . codex strength';align-items:start}
+.scene-hud .location-select{grid-area:loc;max-width:none;width:100%;min-height:38px;padding:7px 10px;background:#173e50eF;color:#fff;border:2px solid #e8fbff;border-radius:9px;font-size:13px;box-shadow:0 3px 10px #103c4d55}
+.hud-btn{min-height:38px;padding:8px 13px;border-radius:9px;background:#fffdf0eF;color:#28647a;border:2px solid #b5e5f0;font-weight:900;font-size:13px;box-shadow:0 4px 12px #174b5c35}
+.codex-btn{grid-area:codex}.strengthen-btn{grid-area:strength;background:#fff0d9;color:#a36a27;border-color:#f3d09b}.backpack-btn{position:absolute;left:0;top:49px}
+.depth-scale{display:none!important;position:absolute;z-index:3;left:10px;top:38%;height:43%;display:flex;flex-direction:column;justify-content:space-between;color:#f5ffff;font-size:12px;font-weight:900;text-shadow:0 2px 4px #16485c;pointer-events:none}
+.depth-scale:before{content:"";position:absolute;left:32px;top:0;bottom:0;width:3px;background:#e6fbff99;border-radius:4px}
+.scene-place-label{display:none}
+.hook-key{position:absolute;z-index:5;right:22px;bottom:22px;width:112px;height:112px;border-radius:50%;background:#f6fbf2d9;border:4px solid #f4c66c;color:#176c88;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:29px;font-weight:900;box-shadow:0 5px 18px #06394b55;backdrop-filter:blur(4px)}
+.hook-key span{font-size:13px;white-space:nowrap}
+.hook-key:active{transform:scale(.94)}
+@media(max-width:700px){
+ .scene-stage{border-radius:13px}.scene-hud-top{left:9px;right:9px;top:9px;grid-template-columns:minmax(112px,1fr) auto auto;grid-template-areas:'loc codex strength';gap:5px}
+ .scene-hud .location-select{min-height:34px;padding:5px 6px;font-size:11px}
+ .hud-btn{min-height:34px;padding:6px 8px;font-size:11px;border-width:1px}
+ .backpack-btn{top:44px}.depth-scale{left:7px;top:43%;height:38%;font-size:9px}.depth-scale:before{left:25px}
+ .hook-key{right:12px;bottom:12px;width:76px;height:76px;border-width:3px;font-size:21px}.hook-key span{font-size:10px}
+ #seaCanvas{min-height:0;max-height:none;aspect-ratio:16/9}
+}
+
+<style>
+
+/* 横屏沉浸式实际游戏界面：隐藏说明性后台，只保留操作 HUD */
+html,body{width:100%;height:100%;min-height:0;margin:0;overflow:hidden;background:#0b526b}
+body{font-family:ui-rounded,"Segoe UI","Microsoft YaHei",sans-serif}
+.topbar,.tabs,.scene-caption,.section-title,.upgrade-grid,.side,.footer-note{display:none!important}
+.shell{width:100vw;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden}
+#page-fishing{display:block!important;width:100%;height:100%}
+#page-shop,#page-book,#page-orders{display:none!important}
+#page-fishing .layout,#page-fishing .layout>div{display:block;width:100%;height:100%;margin:0;padding:0}
+.scene-card{width:100%;height:100%;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#0b526b!important;overflow:hidden}
+.scene-stage{position:absolute;inset:0;width:100%;height:100%;border:0!important;border-radius:0!important;box-shadow:none!important}
+.scene-stage #seaCanvas{display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:fill;border:0;border-radius:0}
+.scene-hud-top{left: max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));grid-template-columns:minmax(135px,190px) 1fr auto auto;grid-template-areas:'loc . codex strength';gap:10px}
+.scene-hud .location-select{min-height:42px;font-size:14px;border-radius:11px}
+.hud-btn{min-height:42px;padding:9px 15px;font-size:14px;border-radius:11px}
+.backpack-btn{left:max(16px,env(safe-area-inset-left));top:56px;position:absolute}
+.shop-hud-btn{position:absolute;left:max(16px,env(safe-area-inset-left));top:104px}
+.depth-scale{left:max(14px,env(safe-area-inset-left));top:40%;height:42%;font-size:clamp(12px,1.4vw,17px)}
+.depth-scale:before{left:38px}
+.hook-key{right:max(24px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:clamp(84px,12vh,126px);height:clamp(84px,12vh,126px);border:4px solid #fff4c9;background:#fff9e8e8;color:#0876a5;font-size:clamp(25px,4vh,38px);box-shadow:0 6px 24px #06394b77}
+.hook-key span{font-size:clamp(12px,1.7vh,16px)}
+/* 轻量状态条：只显示游戏必要反馈 */
+.game-status{position:absolute;z-index:4;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 15px;border-radius:999px;background:#073e57b8;color:white;font-size:clamp(11px,1.5vh,14px);font-weight:800;white-space:nowrap;pointer-events:none;backdrop-filter:blur(5px)}
+#actionBtn{display:none!important}
+#baitMode{display:none!important}
+#baitControl{position:absolute;z-index:80;right:max(24px,env(safe-area-inset-right));top:43%;width:66px;height:66px;pointer-events:auto;isolation:isolate}
+.bait-launch{position:relative;z-index:81;right:max(24px,env(safe-area-inset-right));top:43%;width:66px;height:66px;border-radius:50%;border:2px solid #d9f5ffb8;background:#d8f4f5a8;color:#174f66;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);box-shadow:0 5px 18px #06394b45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:24px;cursor:pointer}
+.bait-launch span{font-size:10px;font-weight:800}
+.bait-menu{position:absolute;z-index:82;right:0;bottom:calc(100% + 9px);width:min(220px,58vw);padding:8px;border:1px solid #d8f6ffb8;border-radius:15px;background:#e8faffd9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px #06394b55;display:none;gap:6px}
+.bait-menu.open{display:grid}
+.bait-option{border:1px solid #9bcbd8aa;border-radius:10px;background:#ffffffb8;color:#174f66;padding:8px;text-align:left;font-size:12px;font-weight:750}
+.bait-option.active{background:#bdeeffe8;border-color:#159bcc}
+.bait-option:disabled{opacity:.42}
+.scene-place-label{display:none!important}
+#modalBack{z-index:30}
+@media(orientation:portrait){
+ body:before{content:'请将手机横过来';position:fixed;z-index:1000;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;background:linear-gradient(160deg,#bcecff,#d7f5ed);color:#176e9c;font-size:24px;font-weight:900;letter-spacing:2px}
+ body:after{content:'↻  横屏体验海上钓鱼';position:fixed;z-index:1001;top:calc(50% + 42px);left:0;width:100%;text-align:center;color:#34718e;font-size:15px;font-weight:700;pointer-events:none}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .scene-hud-top{top:6px;left:9px;right:9px;grid-template-columns:minmax(110px,160px) 1fr auto auto;gap:6px}
+ .scene-hud .location-select,.hud-btn{min-height:32px;padding:5px 9px;font-size:11px}
+ .backpack-btn{top:42px;left:9px}.shop-hud-btn{top:79px;left:9px}
+ #baitControl{right:12px;width:56px;height:56px}.bait-launch{width:56px;height:56px;font-size:21px}
+ .depth-scale{left:8px;font-size:10px;top:37%;height:44%}
+ .depth-scale:before{left:28px}
+ .hook-key{width:74px;height:74px;right:12px;bottom:10px;border-width:3px;font-size:21px}
+ .hook-key span{font-size:10px}
+ .game-status{bottom:8px;padding:5px 10px;font-size:10px}
+}
+
+
+/* 桌面端适配：游戏画面按 16:9 居中缩放，不再铺满大屏导致操作区过大 */
+@media (orientation:landscape) and (min-width:701px){
+  .shell{display:flex;align-items:center;justify-content:center;background:#0b526b}
+  #page-fishing{position:relative;flex:0 0 auto;width:min(100vw,1200px,177.7778vh);height:min(100dvh,675px,56.25vw);aspect-ratio:16/9;overflow:hidden}
+  #page-fishing .layout,#page-fishing .layout>div{width:100%;height:100%;position:relative}
+  #page-fishing .scene-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;max-width:1200px;max-height:675px;aspect-ratio:16/9}
+  .scene-hud-top{left:12px;right:12px;top:10px;grid-template-columns:minmax(110px,155px) 1fr auto auto;gap:7px}
+  .scene-hud .location-select,.hud-btn{min-height:34px;padding:6px 10px;font-size:12px}
+  .backpack-btn{top:49px;left:12px}.shop-hud-btn{top:88px;left:12px}
+  .bait-launch{right:12px;top:43%;width:58px;height:58px}
+  .depth-scale{left:12px;font-size:11px;top:38%;height:43%}
+  .depth-scale:before{left:31px}
+  .hook-key{width:clamp(66px,8vh,88px);height:clamp(66px,8vh,88px);right:16px;bottom:14px;font-size:24px;border-width:3px}
+  .hook-key span{font-size:11px}
+  .game-status{bottom:10px;padding:5px 11px;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:620px){
+  #page-fishing{width:min(100vw,1100px,177.7778vh);height:min(100dvh,56.25vw);}
+  .scene-hud-top{top:5px}.scene-hud .location-select,.hud-btn{min-height:29px;padding:4px 8px;font-size:10px}
+  .backpack-btn{top:39px}.hook-key{width:62px;height:62px;right:10px;bottom:9px;font-size:20px}.hook-key span{font-size:9px}
+}
+
+</style>
+<style>
+
+/* 修复桌面端 HUD：保留游戏操作与状态，不让画面只剩海景 */
+@media (orientation:landscape) and (min-width:701px){
+  .scene-hud-top{display:block!important;position:absolute!important;inset:0!important;z-index:20!important;pointer-events:none}
+  .scene-hud-top>*{pointer-events:auto}
+  .scene-hud-top .location-select{position:absolute!important;left:12px!important;top:10px!important;width:170px!important}
+  .scene-hud-top .backpack-btn{position:absolute!important;left:12px!important;top:52px!important}
+  .scene-hud-top .codex-btn{position:absolute!important;right:112px!important;top:10px!important;display:block!important}
+  .scene-hud-top .settings-hud-btn{position:absolute!important;right:12px!important;top:10px!important;display:block!important}
+  .side{display:flex!important;position:absolute!important;z-index:18!important;right:14px!important;top:62px!important;width:220px!important;max-height:calc(100dvh - 145px)!important;overflow:auto!important;gap:8px!important;pointer-events:auto}
+  .side .panel{padding:10px!important;border-radius:13px!important;background:#fffefaed!important;box-shadow:0 4px 16px #07394b44!important}
+  .side .panel h3{font-size:13px!important;margin:0 0 6px!important}
+  .side .statusline{font-size:10px!important;margin:5px 0 3px!important}
+  .side .bar{height:7px!important}
+  .side .action{display:block!important;padding:9px!important;font-size:12px!important;margin-top:7px!important}
+  .side .hint,.side .subtle{font-size:10px!important;line-height:1.35!important;min-height:0!important;margin:5px 0!important}
+  .side .statgrid{gap:4px!important;margin-top:6px!important}
+  .side .statbox{padding:5px!important}
+  .side .statbox b{font-size:12px!important}
+  .side .statbox span{font-size:9px!important}
+  .side .panel:nth-child(n+2){display:none!important}
+  .bait-launch{right:12px!important}
+  .hook-key{right:22px!important;bottom:18px!important;z-index:22!important}
+  .game-status{left:50%!important;bottom:12px!important;z-index:19!important}
+  .scene-stage #seaCanvas{width:100%!important;height:100%!important}
+}
+@media (orientation:landscape) and (max-width:700px){
+  .scene-hud-top{display:block!important;inset:0!important;pointer-events:none}
+  .scene-hud-top>*{pointer-events:auto}
+  .scene-hud-top .codex-btn{position:absolute!important;right:90px!important;top:8px!important}
+  .scene-hud-top .settings-hud-btn{position:absolute!important;right:8px!important;top:8px!important}
+  .side{display:flex!important;position:absolute!important;right:8px!important;top:52px!important;width:min(175px,30vw)!important;z-index:18!important;pointer-events:auto}
+  .side .panel{padding:7px!important;background:#fffefaed!important}
+  .side .panel h3{font-size:10px!important;margin:0 0 4px!important}
+  .side .statusline,.side .hint{font-size:9px!important;margin:3px 0!important;min-height:0!important}
+  .side .action{display:block!important;padding:6px!important;font-size:10px!important}
+  .side .panel:nth-child(n+2){display:none!important}
+  .bait-launch{top:42%!important}
+}
+
+</style>
+
+<style id="scene-current-money-style">
+.scene-money-pill{
+  position:absolute!important;
+  z-index:30!important;
+  top:max(12px,env(safe-area-inset-top))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+  min-width:190px;
+  min-height:48px;
+  padding:7px 17px;
+  border:1.5px solid rgba(255,226,155,.9);
+  border-radius:14px;
+  background:rgba(18,61,78,.78);
+  box-shadow:0 4px 14px rgba(5,36,52,.24),inset 0 1px 0 rgba(255,255,255,.22);
+  color:#f4fbff;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.3px;
+  white-space:nowrap;
+  pointer-events:none;
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+}
+.scene-money-icon{width:27px;height:27px;flex:0 0 27px;filter:drop-shadow(0 1px 2px #082f3b88)}
+.scene-money-pill strong{
+  color:#ffe08a;
+  font-size:19px;
+  font-weight:950;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 3px #38240b88;
+}
+@media(max-width:700px){
+  .scene-money-pill{
+    top:max(9px,env(safe-area-inset-top))!important;
+    min-width:0;
+    min-height:35px;
+    gap:5px!important;
+    padding:4px 9px;
+    border-radius:10px;
+    font-size:10px;
+  }
+  .scene-money-icon{width:19px;height:19px;flex-basis:19px}
+  .scene-money-pill strong{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .scene-money-pill{top:max(6px,env(safe-area-inset-top))!important;min-height:31px;padding:3px 8px}
+  .scene-money-icon{width:17px;height:17px;flex-basis:17px}
+  .scene-money-pill strong{font-size:12px}
+}
+</style>
+
+
+<style id="game-clock-display-style">
+.scene-clock-display{position:absolute!important;z-index:31!important;top:74px!important;left:50%!important;transform:translateX(-50%)!important;width:min(190px,34vw);display:flex!important;flex-direction:column;align-items:center;gap:5px;pointer-events:none!important;color:#f5fcff;text-shadow:0 2px 4px #092f43,0 0 8px #092f4380}
+.scene-clock-line{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:850;letter-spacing:.15px}
+.scene-clock-line strong{font-size:16px;font-weight:950;color:#ffedb5;font-variant-numeric:tabular-nums}
+.scene-clock-line small{font-size:10px;font-weight:800;opacity:.94}
+.scene-clock-progress-row{width:100%;display:flex;align-items:center;gap:6px}.scene-clock-progress{flex:1;height:3px;overflow:hidden;border-radius:99px;background:#ffffff58;box-shadow:0 1px 3px #082e3c55}.scene-clock-progress i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f8ca66,#fff4bf);box-shadow:0 0 6px #ffe8a4;transition:width .35s linear}.scene-clock-cycle{font-size:8px;font-weight:800;white-space:nowrap;opacity:.88}
+@media(max-width:700px){.scene-clock-display{top:47px!important;width:min(168px,42vw);gap:3px}.scene-clock-line{font-size:10px;gap:4px}.scene-clock-line strong{font-size:13px}.scene-clock-line small{font-size:9px}.scene-clock-progress{height:2px}.scene-clock-cycle{font-size:7px}}
+@media(orientation:landscape) and (max-height:500px){.scene-clock-display{top:40px!important;width:150px;gap:2px}.scene-clock-line{font-size:9px}.scene-clock-line strong{font-size:12px}.scene-clock-line small{font-size:8px}.scene-clock-cycle{font-size:7px}}
+</style>
+<style id="hide-game-day-progress-row">
+.scene-clock-progress-row{display:none!important}
+.scene-clock-display{gap:0!important}
+</style>
+
+</head>
+
+<style id="hud-glass-final">
+/* Remove the duplicate painted region title; keep the selectable region control. */
+.scene-place-label{display:none!important}
+/* Glass treatment for the right-side fishing/status panel. */
+.side .panel{
+  background:rgba(232,248,252,.30)!important;
+  border:1px solid rgba(218,248,255,.48)!important;
+  box-shadow:0 5px 20px rgba(3,39,55,.16),inset 0 1px 0 rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(135%)!important;
+  backdrop-filter:blur(12px) saturate(135%)!important;
+}
+.side .panel h3,.side .statusline,.side .hint,.side .subtle{color:rgba(239,251,255,.94)!important;text-shadow:0 1px 3px rgba(0,45,65,.42)}
+.side .bar{background:rgba(230,250,255,.24)!important;border-color:rgba(230,250,255,.38)!important}
+.side .statbox{background:rgba(226,248,252,.28)!important;border:1px solid rgba(226,248,252,.36)!important}
+.side .statbox b,.side .statbox span{color:#f2fcff!important;text-shadow:0 1px 3px rgba(0,45,65,.4)}
+.side select,.side .bait-select{background:rgba(240,252,255,.62)!important;color:#174f66!important;border-color:rgba(215,246,255,.7)!important}
+@media (orientation:landscape){.side .panel{background:rgba(232,248,252,.30)!important}}
+</style>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">🎣</div><div><h1>海湾物语 · 悠闲钓鱼日记</h1><p>手机竖屏也能玩 · 8 片海域 · 100 种海洋居民</p></div></div>
+  <div class="wallet">
+    <div class="pill">🪙 <strong id="money">120</strong> 金币</div>
+    <div class="pill">⭐ 渔夫等级 <strong id="level">1</strong></div>
+    <div class="pill"><span class="worm-inline-icon"><svg class="worm-icon" viewBox="0 0 64 64" role="img" aria-label="Q版蚯蚓鱼饵" xmlns="http://www.w3.org/2000/svg"><ellipse cx="31" cy="54" rx="23" ry="4" fill="#7ca9ad" opacity=".22"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#91434f" stroke-width="16" stroke-linecap="round"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#f28b82" stroke-width="11" stroke-linecap="round"/><path d="M15 35 Q17 37 19 40 M24 28 Q27 29 28 33 M37 39 Q39 42 42 43 M47 38 Q50 36 51 33" fill="none" stroke="#d96d70" stroke-width="2.2" stroke-linecap="round"/><path d="M13 37 Q15 33 18 31" fill="none" stroke="#ffc2a9" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="55" cy="24" rx="7.5" ry="8.5" fill="#f58f83" stroke="#91434f" stroke-width="1.6"/><circle cx="53.2" cy="22.2" r="1.55" fill="#263b45"/><circle cx="58.1" cy="22.8" r="1.45" fill="#263b45"/><circle cx="52.7" cy="21.7" r=".55" fill="#fff"/><circle cx="57.7" cy="22.3" r=".5" fill="#fff"/><ellipse cx="51.5" cy="26.2" rx="1.6" ry="1" fill="#ffb5a9"/><ellipse cx="59.4" cy="26.5" rx="1.4" ry=".9" fill="#ffb5a9"/><path d="M54.5 28 Q56.5 29.5 58.2 27.8" fill="none" stroke="#91434f" stroke-width="1.2" stroke-linecap="round"/><path d="M5 22 l2.2 3.8 4.2 1.2-4.2 1.2L5 32l-1.2-3.8L0 27l3.8-1.2z" fill="#ffd36e" stroke="#e8ad48" stroke-width=".7" transform="translate(5 -4)"/></svg></span> 普通鱼饵 <strong id="baitCount">10</strong></div>
+    <div class="pill">🦐 鲜虾饵 <strong id="premiumCount">0</strong></div>
+    <div class="pill">🐟 鱼获 <strong id="bagCount">0</strong></div>
+  </div>
+</header>
+<main class="shell">
+  <nav class="tabs">
+    <button class="tab active" data-page="fishing">🌊 海上钓鱼</button>
+    <button class="tab" data-page="shop">🛒 渔具商店</button>
+    <button class="tab" data-page="book">📖 海洋图鉴</button>
+    <button class="tab" data-page="orders">🍽️ 餐厅经营</button>
+    <button class="tab" data-page="profile">👤 个人中心</button>
+  </nav>
+  <section id="page-fishing" class="page active">
+    <div class="layout">
+      <div>
+        <div class="card scene-card">
+          <div class="scene-stage">
+            <canvas id="seaCanvas" width="1000" height="562"></canvas>
+            <div class="scene-hud scene-hud-top">
+              <select id="locationSelect" class="location-select" aria-label="选择钓鱼海域"></select>
+              <button class="hud-btn backpack-btn" id="backpackBtn">🎒 背包</button>
+              <button class="hud-btn shop-hud-btn" id="shopBtn">🛒 商店</button>
+              <button class="hud-btn restaurant-hud-btn" id="restaurantBtn">🍽️ 餐厅</button>
+              <button class="hud-btn profile-hud-btn" id="profileBtn">👤 个人中心</button>
+              <button class="hud-btn codex-btn" id="codexBtn">📖 图鉴</button>
+              <button class="hud-btn settings-hud-btn" id="settingsBtn">⚙️ 设置</button>
+            </div>
+
+            <div class="scene-money-pill" aria-live="polite" aria-label="当前金币">
+              <svg viewBox="0 0 32 32" aria-hidden="true" class="scene-money-icon">
+                <circle cx="16" cy="16" r="13" fill="#f7c95e" stroke="#ffe8a4" stroke-width="2"/>
+                <circle cx="16" cy="16" r="9.5" fill="none" stroke="#c88725" stroke-width="1.5"/>
+                <path d="M19.6 11.8c-.8-1-2-1.5-3.6-1.5-2.1 0-3.6 1.1-3.6 2.7 0 1.7 1.5 2.3 3.7 2.8 2.1.5 3.4 1.1 3.4 2.8 0 1.7-1.6 2.9-3.9 2.9-1.7 0-3.2-.6-4.2-1.8M16 8.8v14.4" fill="none" stroke="#94601d" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span>当前金币</span>
+              <strong id="sceneMoney">120</strong>
+            </div>
+
+            <div class="scene-clock-display" aria-live="polite" aria-label="游戏内时间">
+              <div class="scene-clock-line"><span id="gameClockIcon">🌅</span><span id="gameClockPhase">早晨</span><strong id="gameClockText">08:00</strong><small id="gameDayText">第1天</small></div>
+              <div class="scene-clock-progress-row"><div class="scene-clock-progress"><i id="gameDayProgress"></i></div><small class="scene-clock-cycle">8分钟/天</small></div>
+            </div>
+
+            <div class="bait-control" id="baitControl"><div class="bait-menu" id="baitMenu" aria-label="选择鱼饵" aria-hidden="true"></div><button type="button" class="bait-launch" id="baitLaunch" aria-label="使用鱼饵" aria-expanded="false"><svg class="worm-icon" viewBox="0 0 64 64" role="img" aria-label="Q版蚯蚓鱼饵" xmlns="http://www.w3.org/2000/svg"><ellipse cx="31" cy="54" rx="23" ry="4" fill="#7ca9ad" opacity=".22"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#91434f" stroke-width="16" stroke-linecap="round"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#f28b82" stroke-width="11" stroke-linecap="round"/><path d="M15 35 Q17 37 19 40 M24 28 Q27 29 28 33 M37 39 Q39 42 42 43 M47 38 Q50 36 51 33" fill="none" stroke="#d96d70" stroke-width="2.2" stroke-linecap="round"/><path d="M13 37 Q15 33 18 31" fill="none" stroke="#ffc2a9" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="55" cy="24" rx="7.5" ry="8.5" fill="#f58f83" stroke="#91434f" stroke-width="1.6"/><circle cx="53.2" cy="22.2" r="1.55" fill="#263b45"/><circle cx="58.1" cy="22.8" r="1.45" fill="#263b45"/><circle cx="52.7" cy="21.7" r=".55" fill="#fff"/><circle cx="57.7" cy="22.3" r=".5" fill="#fff"/><ellipse cx="51.5" cy="26.2" rx="1.6" ry="1" fill="#ffb5a9"/><ellipse cx="59.4" cy="26.5" rx="1.4" ry=".9" fill="#ffb5a9"/><path d="M54.5 28 Q56.5 29.5 58.2 27.8" fill="none" stroke="#91434f" stroke-width="1.2" stroke-linecap="round"/><path d="M5 22 l2.2 3.8 4.2 1.2-4.2 1.2L5 32l-1.2-3.8L0 27l3.8-1.2z" fill="#ffd36e" stroke="#e8ad48" stroke-width=".7" transform="translate(5 -4)"/></svg><span>使用饵料</span></button></div>
+            <button class="hook-key" id="hookKey" aria-label="钓鱼操作">🎣<span>钓鱼键位</span></button>
+            <div class="scene-place-label"><b id="locationTitle">新手海湾</b><small id="locationDesc">风平浪静，适合练习抛竿。</small></div><div class="game-status" id="gameStatus">鱼漂准备就绪 · 点击右下角开始</div>
+          </div>
+          <div class="scene-caption"><span id="weatherLabel" class="weather-chip">☀️ 晴朗 · 白天 12:00 · 海风轻轻吹过</span><span id="sceneStatus">鱼漂准备就绪，开始今天的收获吧。</span></div>
+        </div>
+        <div class="section-title"><h3>🧰 我的渔具</h3><small>鱼竿、鱼线、鱼钩最高30级；渔船8级对应8片海域</small></div>
+        <div class="upgrade-grid" id="upgradeSummary"></div>
+      </div>
+      <aside class="side">
+        <div class="card panel">
+          <h3>🎣 今日垂钓</h3>
+          <div class="statusline"><span>上鱼进度</span><b id="catchProgressText">尚未上钩</b></div><div class="bar"><i id="catchProgress" class="progress" style="width:0%"></i></div>
+          <div class="statusline"><span>鱼线张力</span><b id="tensionText">—</b></div><div class="bar"><i id="tensionBar" class="tension" style="width:0%"></i></div>
+          <div class="statusline" style="align-items:center;margin-top:13px"><span>本次使用鱼饵</span><select id="baitMode" class="location-select" style="max-width:180px;padding:6px 9px"><option value="normal">普通蚯蚓</option><option value="premium">鲜虾鱼饵</option><option value="deep">深海诱饵</option><option value="mutant">变异闪光饵</option></select></div>
+          <button id="actionBtn" class="action">抛竿开始钓鱼</button>
+          <p id="hint" class="hint">点击抛竿，等待鱼咬钩。看到提示后及时提竿，再掌握节奏收线！</p>
+          <div class="statgrid"><div class="statbox"><b id="todayCount">0</b><span>今日钓获</span></div><div class="statbox"><b id="rodStat">Lv.1</b><span>钓竿等级</span></div><div class="statbox"><b id="lineStat">Lv.1</b><span>鱼线等级</span></div></div>
+        </div>
+        <div class="card panel">
+          <h3>🧺 鱼篓与收获</h3>
+          <div id="catchList" class="catch-list"><div class="empty">鱼篓还是空的，去海上试试手气吧！</div></div>
+          <button id="sellBtn" class="sell" disabled>卖出全部鱼获 · 0 金币</button>
+          <p class="subtle">鱼的体型、稀有度和美味程度都会影响售价。美味度越高，餐馆愿意付的钱越多。</p>
+        </div>
+        <div class="card panel full">
+          <h3>🧭 渔夫成长</h3>
+          <div class="statusline"><span>经验值</span><b id="xpText">0 / 100</b></div><div class="bar"><i id="xpBar" class="progress" style="width:0%"></i></div>
+          <p class="subtle" id="levelTip">提升等级，积累经验，解锁更远海域的挑战。</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section id="page-shop" class="page">
+    <div class="card panel">
+      <div class="section-title" style="margin-top:0"><h3>🛒 渔具商店</h3><small>把每一枚金币都花在提升渔获上</small></div>
+      <div class="market-grid" id="shopGrid"></div>
+    </div>
+  </section>
+  <section id="page-book" class="page">
+    <div class="card panel">
+      <div class="section-title" style="margin-top:0"><h3>📖 海洋生物图鉴</h3><small id="bookProgress">已发现 0 / 0 种</small></div>
+      <p class="subtle">每个钓场都有专属鱼种；所有鱼都有机会出现白银变异和黄金变异，变异鱼售价更高。认识海里的鱼！图鉴记录鱼类栖息地、美味程度、活动时间和餐馆参考价格。未开放钓场的鱼会显示为锁定；已开放钓场会列出可钓鱼种，并分别记录普通、白银和黄金变异收集进度。</p>
+      <div class="book-tools"><input id="fishSearch" type="search" placeholder="搜索鱼名 / 栖息地 / 食物" aria-label="搜索鱼类图鉴"><select id="fishRarityFilter" aria-label="按稀有度筛选"><option value="all">全部稀有度</option><option>普通</option><option>稀有</option><option>珍稀</option><option>传说</option></select></div>
+      <div class="book-count" id="bookFilterCount">共 100 种海洋居民</div>
+      <div class="encyclopedia" id="encyclopedia"></div>
+    </div>
+  </section>
+  <section id="page-orders" class="page">
+    <div class="card panel" style="margin-bottom:16px">
+      <div class="section-title" style="margin-top:0"><h3>🏡 海湾餐厅经营</h3><small>用订单口碑发展你的海鲜餐厅</small></div>
+      <div class="statgrid"><div class="statbox"><b id="restaurantLevel">Lv.1</b><span>餐厅等级</span></div><div class="statbox"><b id="restaurantRep">0</b><span>餐厅口碑</span></div><div class="statbox"><b id="restaurantCustomers">0</b><span>累计顾客</span></div><div class="statbox"><b id="restaurantIncome">0</b><span>累计营业收入</span></div></div>
+      <div class="statusline"><span>餐厅经验</span><b id="restaurantXpText">0 / 100</b></div><div class="bar"><i id="restaurantXpBar" class="progress" style="width:0%"></i></div>
+      <p class="subtle" id="restaurantLevelTip">完成多鱼种组合订单，积累餐厅经验与口碑，提升餐厅等级。</p>
+    </div>
+    <div class="card panel">
+
+      <div class="section-title" style="margin-top:0"><h3>🍽️ 今日餐厅收购订单</h3><small id="orderDayText">第 1 天 · 每天刷新</small></div>
+      <p class="subtle" id="orderIntro">海湾餐厅每天都会发布收购清单。交付指定鱼获，可获得比普通出售更高的报酬和渔夫经验。订单完成后会从鱼篓扣除对应鱼获。</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0"><span class="subtle" id="orderRefreshInfo">本批订单不会中途过期；进入新的一天后自动更换</span></div><div class="market-grid" id="orderGrid"></div>
+    </div>
+  </section>
+  <section id="page-profile" class="page">
+    <div class="card panel">
+      <div class="section-title" style="margin-top:0"><h3>👤 我的个人中心</h3><small>渔夫生涯档案</small></div>
+      <div class="profile-hero"><div class="profile-avatar">🎣</div><div><h2>海湾渔夫</h2><div class="profile-level">⭐ 渔夫等级 <b id="profileLevel">Lv.1</b></div><div class="subtle" id="profileTitle">初出茅庐的新手渔夫</div></div></div>
+      <div class="statusline"><span>升级经验</span><b id="profileXpText">0 / 100</b></div><div class="bar"><i id="profileXpBar" class="progress" style="width:0%"></i></div>
+      <div class="profile-stats"><div class="statbox"><b id="profileCaught">0</b><span>累计钓获</span></div><div class="statbox"><b id="profileDiscovered">0</b><span>发现鱼种</span></div><div class="statbox"><b id="profileMoney">120</b><span>当前金币</span></div><div class="statbox"><b id="profileBest">暂无</b><span>最大鱼获</span></div><div class="statbox"><b id="profileRod">Lv.1</b><span>鱼竿等级</span></div><div class="statbox"><b id="profileLine">Lv.1</b><span>鱼线等级</span></div><div class="statbox"><b id="profileHook">Lv.1</b><span>鱼钩等级</span></div><div class="statbox"><b id="profileBoat">Lv.1</b><span>渔船等级</span></div><div class="statbox"><b id="profileRestaurant">Lv.1</b><span>餐厅等级</span></div></div>
+      <h3 style="margin-top:20px">🏅 生涯成就</h3><div id="profileAchievements" class="profile-achievements"></div>
+    </div>
+  </section>
+  <div class="footer-note">海湾物语 · 手机竖屏可玩，横屏视野更宽 · 进度自动保存在当前浏览器</div>
+</main>
+<div id="mainMenu" class="main-menu-overlay" role="dialog" aria-modal="true" aria-label="海湾物语主菜单">
+  <div class="main-menu-backdrop-art" aria-hidden="true"><span>☁</span><span>☁</span><span>☾</span><i>〰</i><b>〰</b></div>
+  <div class="main-menu-card">
+    <div class="main-menu-logo">🎣</div>
+    <div class="main-menu-kicker">HARBOR FISHING JOURNAL</div>
+    <h1>海湾物语</h1>
+    <p class="main-menu-subtitle">驶向海湾，开启你的悠闲钓鱼日记</p>
+    <div id="menuSaveInfo" class="menu-save-info">尚未开始游戏 · 开始你的第一次出海</div>
+    <div class="main-menu-actions">
+      <button id="startGameBtn" class="menu-button menu-button-primary">🌊 开始游戏</button>
+      <button id="continueGameBtn" class="menu-button menu-button-secondary" disabled>▶ 继续游戏</button>
+      <button id="menuSettingsBtn" class="menu-button menu-button-ghost">⚙️ 设置</button>
+    </div>
+    <div class="main-menu-footnote">游戏进度自动保存 · 可随时保存并退出</div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="modalBack" class="modal-back"><div class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div><div class="modal-actions"><button id="modalSecondary">稍后再说</button><button id="modalPrimary" class="primary">好的</button></div></div></div>
+<style id="main-menu-save-exit-style">
+.main-menu-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;overflow:auto;padding:clamp(14px,4vw,34px);background:linear-gradient(180deg,#123b57 0%,#176b83 54%,#0d506b 100%);isolation:isolate}
+.main-menu-overlay::before{content:"";position:absolute;inset:auto -10% -20% -10%;height:48%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#45a9ae 0%,#14617b 72%);opacity:.9;z-index:-1}
+.main-menu-overlay::after{content:"";position:absolute;left:-5%;right:-5%;bottom:17%;height:2px;background:#b7e8df66;box-shadow:0 22px 0 #b7e8df30,0 44px 0 #b7e8df22;z-index:-1}
+.main-menu-backdrop-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#e8fbff;opacity:.28}
+.main-menu-backdrop-art span{position:absolute;font-size:clamp(54px,10vw,130px);filter:blur(1px)}
+.main-menu-backdrop-art span:first-child{left:8%;top:10%}.main-menu-backdrop-art span:nth-child(2){right:11%;top:17%;font-size:clamp(38px,7vw,92px)}.main-menu-backdrop-art span:nth-child(3){right:16%;top:8%;font-size:clamp(46px,8vw,100px)}
+.main-menu-backdrop-art i,.main-menu-backdrop-art b{position:absolute;bottom:25%;font-size:clamp(40px,7vw,90px);font-weight:400;color:#c2f1e8}.main-menu-backdrop-art i{left:16%}.main-menu-backdrop-art b{right:24%;bottom:13%}
+.main-menu-card{position:relative;width:min(92vw,430px);padding:clamp(24px,5vw,38px);border:1px solid #e7fbf2a8;border-radius:28px;background:linear-gradient(160deg,#f9fff4f2,#e6f8f1f0);box-shadow:0 24px 80px #062f4a77;text-align:center;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.main-menu-logo{width:78px;height:78px;margin:0 auto 12px;display:grid;place-items:center;border-radius:25px;background:linear-gradient(145deg,#f8d88a,#e7a94c);font-size:43px;box-shadow:0 9px 22px #a66b2a30;border:3px solid #fff7d9}
+.main-menu-kicker{font-size:9px;letter-spacing:3px;font-weight:900;color:#4a9a91}.main-menu-card h1{margin:6px 0 5px;font-size:clamp(32px,8vw,42px);letter-spacing:3px;color:#174f65}.main-menu-subtitle{margin:0 0 20px;color:#66838a;font-size:13px}
+.menu-save-info{padding:11px 12px;margin:0 0 16px;border-radius:12px;background:#dff2eb;color:#39766e;font-size:12px;font-weight:800}
+.main-menu-actions{display:grid;gap:10px}.menu-button{width:100%;min-height:52px;border-radius:15px;font-size:16px;font-weight:900;letter-spacing:.5px}.menu-button-primary{background:linear-gradient(135deg,#188aa0,#17647e);color:#fff;box-shadow:0 8px 18px #176e8238}.menu-button-secondary{background:#fff;color:#21677a;border:1px solid #b8dcd9}.menu-button-secondary:disabled{opacity:.42;filter:grayscale(.35)}.menu-button-ghost{min-height:44px;background:#e8f2eb;color:#527b75;font-size:14px}.main-menu-footnote{margin-top:17px;color:#8ba49e;font-size:10px}
+.settings-exit-btn{width:100%;margin-top:18px;padding:14px 12px;border-radius:12px;background:linear-gradient(135deg,#fff0d9,#ffe4b7);color:#98631e;font-weight:900;border:1px solid #f3d49e;box-shadow:0 4px 12px #9c6c2520}
+.settings-exit-btn:active{transform:scale(.985)}
+@media(max-height:520px) and (orientation:landscape){.main-menu-card{padding:16px 24px;width:min(72vw,520px);border-radius:20px}.main-menu-logo{width:48px;height:48px;border-radius:16px;font-size:28px;margin-bottom:5px}.main-menu-kicker{font-size:8px}.main-menu-card h1{font-size:28px;margin:2px}.main-menu-subtitle{margin-bottom:10px;font-size:11px}.menu-save-info{padding:7px;margin-bottom:9px}.main-menu-actions{grid-template-columns:1fr 1fr;gap:8px}.menu-button{min-height:42px;font-size:13px}.menu-button-ghost{grid-column:1/-1;min-height:34px}.main-menu-footnote{margin-top:8px}}
+</style>
+
+
+<style>
+/* 本次 HUD 调整：设置入口替代手机时间，强化统一放在商店内 */
+.settings-hud-btn{position:absolute;right:12px;top:10px;z-index:25;min-width:82px;background:#fffdf0ed}
+.restaurant-hud-btn{position:absolute;left:12px;top:190px;background:#fff4df;color:#9a6725;border-color:#f2d39e;z-index:25}
+@media(orientation:landscape) and (min-width:701px){.scene-hud-top .settings-hud-btn{right:12px!important;top:10px!important}.restaurant-hud-btn{left:12px;top:174px}}
+@media(orientation:landscape) and (max-height:620px){.settings-hud-btn{top:5px;padding:5px 9px;font-size:11px}.restaurant-hud-btn{top:157px;min-height:28px;padding:4px 8px;font-size:10px}}
+@media(orientation:landscape) and (max-width:700px){.scene-hud-top .settings-hud-btn{right:8px!important;top:8px!important;min-height:31px;padding:5px 8px;font-size:10px}.restaurant-hud-btn{left:9px;top:170px;min-height:31px;padding:5px 8px;font-size:10px}}
+</style>
+<style>
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 4px;border-bottom:1px solid #dcecf0;color:#28596a;font-weight:700}
+.settings-row input[type=range]{width:min(55%,260px);accent-color:#159dca}
+.settings-toggle{width:48px;height:27px;accent-color:#159dca}
+.settings-test{width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:#e4f6fb;color:#17657f;font-weight:800}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+// 免下载音效：使用 Web Audio 合成原创短音效；浏览器首次点击后才启动。
+const soundPrefs={enabled:gameStorage.getItem('hw_sound_enabled')!=='false',volume:Math.max(0,Math.min(1,Number(gameStorage.getItem('hw_sound_volume')??0.45)))};
+let audioCtx=null,ambientNode=null,ambientGain=null;
+const musicPrefs={enabled:gameStorage.getItem('hw_music_enabled')!=='false',volume:Math.max(0,Math.min(1,Number(gameStorage.getItem('hw_music_volume')??0.35)))};let musicTimer=null,musicNodes=[];
+// 原创海湾主题：轻快、放松的木琴/钢片琴旋律，循环播放。
+function musicNote(freq,at,dur,vol=.045,wave='sine'){if(!audioCtx||!soundPrefs.enabled||!musicPrefs.enabled||musicPrefs.volume<=0)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();o.type=wave;o.frequency.setValueAtTime(freq,at);f.type='lowpass';f.frequency.value=2400;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0001,vol*musicPrefs.volume),at+.025);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(f);f.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+dur+.04);musicNodes.push(o);o.onended=()=>{musicNodes=musicNodes.filter(n=>n!==o);};}
+function musicPhrase(){if(!audioCtx||!soundPrefs.enabled||!musicPrefs.enabled)return;const t=audioCtx.currentTime+.12;const melody=[659,784,988,784,587,659,784,659,523,659,784,659,587,523,440,523,659,784,880,784,659,587,523,587,440,523,659,523,392,440,523,440];melody.forEach((n,i)=>musicNote(n,t+i*.34,.28,.032,'sine'));const bass=[220,196,174.6,196];bass.forEach((n,i)=>{for(let j=0;j<2;j++)musicNote(n,t+i*2.72+j*1.36, .7,.018,'triangle');});musicTimer=setTimeout(musicPhrase,melody.length*340+180);}
+function startGameMusic(){if(!soundPrefs.enabled||!musicPrefs.enabled||musicTimer)return;const c=audioReady();if(!c)return;musicPhrase();}
+function stopGameMusic(){if(musicTimer){clearTimeout(musicTimer);musicTimer=null;}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[];}
+function audioReady(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC();}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function tone(freq,duration,type='sine',gain=.12,when=0){const c=audioReady();if(!c||!soundPrefs.enabled)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain*soundPrefs.volume),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.03);}
+function noiseBurst(duration=.22,gain=.12,filter=1500){const c=audioReady();if(!c||!soundPrefs.enabled)return;const n=Math.floor(c.sampleRate*duration),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=filter;g.gain.value=gain*soundPrefs.volume;src.connect(f);f.connect(g);g.connect(c.destination);src.start();}
+function playSfx(kind){if(!soundPrefs.enabled)return;switch(kind){case'cast':tone(620,.09,'triangle',.12);tone(390,.16,'sine',.08,.08);noiseBurst(.18,.06,2200);break;case'bite':tone(880,.09,'sine',.13);tone(1175,.14,'sine',.11,.1);break;case'hook':tone(520,.08,'triangle',.13);tone(760,.12,'triangle',.12,.07);break;case'reel':tone(310,.045,'square',.035);break;case'catch':noiseBurst(.32,.15,1100);tone(660,.12,'sine',.12,.08);tone(990,.2,'sine',.1,.2);break;case'click':tone(540,.045,'sine',.055);break;case'sell':tone(700,.08,'sine',.08);tone(950,.14,'sine',.1,.09);break;}}
+function startSeaAmbience(){const c=audioReady();if(!c||!soundPrefs.enabled||ambientNode)return;const n=Math.floor(c.sampleRate*2),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.18;ambientNode=c.createBufferSource();ambientNode.buffer=buf;ambientNode.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;ambientGain=c.createGain();ambientGain.gain.value=.035*soundPrefs.volume;ambientNode.connect(f);f.connect(ambientGain);ambientGain.connect(c.destination);ambientNode.start();}
+function stopSeaAmbience(){if(ambientNode){try{ambientNode.stop()}catch(e){}ambientNode=null;ambientGain=null;}}
+function applySoundPrefs(){gameStorage.setItem('hw_sound_enabled',String(soundPrefs.enabled));gameStorage.setItem('hw_sound_volume',String(soundPrefs.volume));if(!soundPrefs.enabled){stopSeaAmbience();stopGameMusic();}else if(audioCtx){startSeaAmbience();startGameMusic();}}
+function applyMusicPrefs(){gameStorage.setItem('hw_music_enabled',String(musicPrefs.enabled));if(musicPrefs.enabled&&soundPrefs.enabled){audioReady();startGameMusic();}else stopGameMusic();}
+const regions=[
+ {name:'新手海湾',desc:'风平浪静，适合练习抛竿。',sky:'#a8dfe0',sea:'#328fa2',fish:['sardine','seaBream','mullet','crabfish']},
+ {name:'珊瑚浅滩',desc:'珊瑚礁和暖流吸引了色彩斑斓的鱼群。',sky:'#9ddfd6',sea:'#238d9b',fish:['clownfish','grouper','parrotfish','coralTrout']},
+ {name:'红树林河口',desc:'淡咸水交汇的迷宫，弹涂鱼和伏击型掠食者在此出没。',sky:'#b9d8c1',sea:'#287b78',fish:[]},
+ {name:'海草牧场',desc:'海草摇曳的浅海草场，是海马、比目鱼和底栖鱼的家园。',sky:'#a8d8c8',sea:'#1d817f',fish:[]},
+ {name:'幽蓝深渊',desc:'阳光难以抵达的深海，发光鱼与奇异巨物等待被发现。',sky:'#829bb0',sea:'#123c61',fish:['tuna','swordfish','lanternfish','bluefin']},
+ {name:'寒流渔场',desc:'冰冷洋流带来肥美鱼群，鳕鱼、鲱鱼和鲑鱼在此巡游。',sky:'#b8d7e1',sea:'#24647d',fish:['salmon']},
+ {name:'无垠远洋',desc:'离岸很远的蓝色大洋，旗鱼、鲯鳅和大型洄游鱼类在此竞速。',sky:'#9fc9d8',sea:'#145776',fish:['marlin','yellowfin']},
+ {name:'极光冰海',desc:'极地冰缘与古老海域，珍稀鱼类和史前遗存般的生物出没。',sky:'#c5e4e9',sea:'#285c78',fish:['sunfish']}
+];
+const fishDB={
+ sardine:{name:'沙丁鱼',emoji:'🐟',rarity:'普通',stars:2,base:7,min:.2,max:.8,diff:1,desc:'成群活动的小型鱼，油脂丰富，常用于煎烤。',color:'#b8d5d4'},
+ seaBream:{name:'海鲷',emoji:'🐠',rarity:'普通',stars:4,base:19,min:.5,max:2.8,diff:1.2,desc:'肉质细嫩鲜甜，是餐桌上很受欢迎的海鱼。',color:'#efb58b'},
+ mullet:{name:'鲻鱼',emoji:'🐟',rarity:'普通',stars:2,base:9,min:.4,max:2.2,diff:1.1,desc:'常见的近岸鱼类，适合煎制或做鱼汤。',color:'#9eb6a7'},
+ crabfish:{name:'小鲳鱼',emoji:'🐟',rarity:'普通',stars:3,base:13,min:.3,max:1.5,diff:1.1,desc:'肉质细致，适合清蒸。',color:'#c6c7aa'},
+ clownfish:{name:'小丑鱼',emoji:'🐠',rarity:'普通',stars:2,base:12,min:.1,max:.5,diff:1,desc:'珊瑚礁里的小居民，颜色鲜艳。观赏价值高，食用价值一般。',color:'#f29a53'},
+ grouper:{name:'东星斑',emoji:'🐡',rarity:'稀有',stars:5,base:75,min:1,max:8,diff:2.2,desc:'肉质细嫩、鲜味浓郁，是高档海鲜餐厅的招牌鱼。',color:'#e1a6a0'},
+ parrotfish:{name:'鹦嘴鱼',emoji:'🐠',rarity:'普通',stars:3,base:22,min:.5,max:3,diff:1.5,desc:'色彩艳丽，肉质紧实，带有独特海味。',color:'#d6a8c9'},
+ coralTrout:{name:'珊瑚鳟',emoji:'🐟',rarity:'稀有',stars:4,base:48,min:.8,max:5,diff:2,desc:'生活在礁石边缘，肉质鲜嫩，适合香煎。',color:'#e8b38e'},
+ tuna:{name:'大目金枪鱼',emoji:'🐟',rarity:'稀有',stars:4,base:95,min:8,max:45,diff:3.1,desc:'游速极快，鱼肉适合制作刺身和寿司。',color:'#7a9eb8'},
+ swordfish:{name:'剑鱼',emoji:'🗡️',rarity:'稀有',stars:3,base:72,min:15,max:90,diff:3.5,desc:'体型修长、力量惊人，肉质厚实。',color:'#91a9b6'},
+ lanternfish:{name:'灯笼鱼',emoji:'✨',rarity:'珍稀',stars:1,base:38,min:.2,max:1.4,diff:2.3,desc:'深海发光的小鱼，外形奇特，食用价值不高。',color:'#8f9fd2'},
+ bluefin:{name:'蓝鳍金枪鱼',emoji:'💙',rarity:'传说',stars:5,base:210,min:35,max:180,diff:4.4,desc:'顶级食材，油脂细腻，优质鱼腩价格极高。',color:'#6688bb'},
+ salmon:{name:'帝王鲑',emoji:'🐟',rarity:'稀有',stars:4,base:105,min:4,max:25,diff:3,desc:'油脂丰厚、口感柔嫩，适合烟熏和煎烤。',color:'#ee9b83'},
+ marlin:{name:'蓝枪鱼',emoji:'🗡️',rarity:'珍稀',stars:3,base:130,min:35,max:220,diff:4.4,desc:'远洋巨物，肉质紧实，挑战性极高。',color:'#7ca8bb'},
+ yellowfin:{name:'黄鳍金枪鱼',emoji:'🐟',rarity:'稀有',stars:4,base:145,min:20,max:100,diff:3.8,desc:'鲜味突出，是刺身和烧烤的优质食材。',color:'#d4b56e'},
+ sunfish:{name:'翻车鱼',emoji:'🌕',rarity:'珍稀',stars:1,base:55,min:80,max:900,diff:4.8,desc:'海洋中的奇特巨鱼，体型惊人，但并非高档食材。',color:'#a8b9bd'}
+};
+// 海洋图鉴资料：栖息环境、活动时段与食用特点；游戏内的天气偏好同时影响咬钩概率。
+const fishFacts={
+ sardine:{habitat:'近岸表层与中层，常成群活动',depth:'约 0–200 米',times:['清晨','黄昏'],weather:['sunny','cloudy'],food:'浮游生物与小型甲壳类',cook:'香煎、盐烤、做鱼罐头',tip:'留意海面上的鱼群和追逐它们的海鸟。'},
+ seaBream:{habitat:'岩礁、沙泥底与近岸海床',depth:'约 10–200 米',times:['清晨','黄昏'],weather:['cloudy','sunny'],food:'贝类、虾蟹和小型底栖动物',cook:'清蒸最能体现细嫩鲜甜',tip:'礁石边缘和水流交汇处值得尝试。'},
+ mullet:{habitat:'河口、港湾和浅海沿岸',depth:'约 0–20 米',times:['白天'],weather:['sunny','rainy'],food:'藻类、有机碎屑和小型生物',cook:'煎制或煮汤',tip:'靠近河口与港湾的浅水区域更容易遇见。'},
+ crabfish:{habitat:'沿岸中上层水域',depth:'约 5–100 米',times:['黄昏','夜晚'],weather:['cloudy','rainy'],food:'浮游动物、小虾和小鱼',cook:'清蒸、葱姜烧',tip:'傍晚水面转暗时可以试试。'},
+ clownfish:{habitat:'热带浅水珊瑚礁，常与海葵共生',depth:'约 1–20 米',times:['白天'],weather:['sunny'],food:'浮游生物、藻类和小型甲壳类',cook:'本游戏以观赏价值为主，不建议作为食材',tip:'寻找温暖、清澈的珊瑚礁环境。'},
+ grouper:{habitat:'珊瑚礁、岩礁和海底洞穴附近',depth:'约 10–100 米',times:['黄昏','夜晚'],weather:['cloudy','rainy'],food:'鱼、虾和蟹',cook:'清蒸、煲汤，肉质细嫩',tip:'喜欢藏身礁石结构，耐心守候。'},
+ parrotfish:{habitat:'热带珊瑚礁浅水区',depth:'约 1–30 米',times:['白天'],weather:['sunny','cloudy'],food:'主要啃食藻类，也会摄食附着生物',cook:'部分地区会食用，游戏中以烤制为代表',tip:'白天珊瑚礁附近活动更明显。'},
+ coralTrout:{habitat:'珊瑚礁外缘与礁坡',depth:'约 10–100 米',times:['清晨','黄昏'],weather:['cloudy','windy'],food:'小鱼、虾和头足类',cook:'清蒸或香煎',tip:'礁坡与深浅水交界处是好位置。'},
+ tuna:{habitat:'远离海岸的开阔外海',depth:'表层至约 500 米',times:['清晨','白天'],weather:['cloudy','windy'],food:'鱼类、鱿鱼和甲壳类',cook:'刺身、寿司和炙烤',tip:'寻找海鸟、饵鱼群和海面追饵活动。'},
+ swordfish:{habitat:'温暖海域的开阔大洋',depth:'表层活动，也会潜至深水',times:['黄昏','夜晚'],weather:['windy','rainy'],food:'鱿鱼和各类鱼',cook:'厚切煎烤',tip:'夜间和深水环境更适合寻找它。'},
+ lanternfish:{habitat:'远洋深海的中层水域',depth:'常见于约 200–1,000 米及更深处',times:['夜晚'],weather:['sunny','cloudy','rainy','windy'],food:'浮游动物和小型甲壳类',cook:'体型小，主要以生态观察价值为主',tip:'昼夜垂直迁移是许多灯笼鱼的重要习性。'},
+ bluefin:{habitat:'温带与亚热带开阔海域',depth:'表层至数百米',times:['清晨','黄昏'],weather:['cloudy','windy'],food:'鱼类、鱿鱼和甲壳类',cook:'高品质鱼腩常用于寿司和刺身',tip:'需要更强钓竿和鱼线，留意大型鱼群。'},
+ salmon:{habitat:'北方海域与沿岸洄游通道',depth:'海洋中上层，随生长阶段变化',times:['清晨','白天'],weather:['rainy','cloudy'],food:'小鱼、虾和其他水生无脊椎动物',cook:'烟熏、煎烤和烘焙',tip:'洄游性鱼类，会在不同生命阶段更换栖息地。'},
+ marlin:{habitat:'热带和亚热带的开阔远洋',depth:'多在表层至中上层活动',times:['清晨','白天'],weather:['sunny','windy'],food:'金枪鱼类、鱿鱼和其他鱼',cook:'厚切烧烤或煎制',tip:'速度快、爆发力强，需要高等级装备。'},
+ yellowfin:{habitat:'热带与亚热带开阔海域',depth:'表层至约 250 米',times:['白天','黄昏'],weather:['sunny','cloudy'],food:'鱼类、鱿鱼和甲壳类',cook:'刺身、寿司或炙烤',tip:'暖水外海常能发现它们活动的踪迹。'},
+ sunfish:{habitat:'温带与热带的开阔海域',depth:'表层与深水之间往返',times:['白天'],weather:['sunny','windy'],food:'水母及其他软体动物',cook:'不同地区食用习惯差异很大，游戏中以稀奇收藏为主',tip:'体型巨大但游动缓慢，是很特别的海洋居民。'}
+};
+// 84 additional species bring the marine encyclopedia to exactly 100 entries.
+const extraFish = [
+  {"key":"anchovy","name":"凤尾鱼","emoji":"🐟","rarity":"普通","stars":2,"base":8,"min":0.08,"max":0.35,"diff":1.0,"desc":"体形细小，常组成庞大鱼群，是许多海鸟和大型鱼类的重要食物。","color":"#a9c5c8","depth":"0–150 米","food":"浮游动物、小型甲壳类","cook":"油炸、腌渍或做成鱼酱","region":0},
+  {"key":"horseMackerel","name":"竹荚鱼","emoji":"🐟","rarity":"普通","stars":3,"base":13,"min":0.3,"max":1.8,"diff":1.2,"desc":"侧线附近有硬鳞，喜欢结群巡游，肉质清爽。","color":"#9fb6bd","depth":"表层至 200 米","food":"小虾、浮游动物和小鱼","cook":"盐烤、香煎","region":0},
+  {"key":"yellowCroaker","name":"小黄鱼","emoji":"🐠","rarity":"普通","stars":4,"base":24,"min":0.2,"max":1.5,"diff":1.4,"desc":"金黄色体侧十分醒目，肉质细嫩，常见于近海底层。","color":"#e3c16f","depth":"10–100 米","food":"虾、蟹和小型鱼","cook":"清蒸、红烧","region":0},
+  {"key":"hairtail","name":"带鱼","emoji":"🐟","rarity":"稀有","stars":4,"base":32,"min":0.5,"max":4.5,"diff":2.0,"desc":"银白色带状身体，夜间常上浮觅食，是经典经济鱼类。","color":"#c6d2d7","depth":"20–400 米","food":"小鱼、虾和头足类","cook":"煎带鱼、红烧","region":0},
+  {"key":"halfbeak","name":"鱵鱼","emoji":"🐟","rarity":"普通","stars":2,"base":11,"min":0.1,"max":0.7,"diff":1.1,"desc":"下颌细长如针，常在温暖海域的表层成群活动。","color":"#b6c9b8","depth":"表层至 20 米","food":"浮游生物和小型甲壳类","cook":"盐烤、油炸","region":0},
+  {"key":"goby","name":"虾虎鱼","emoji":"🐟","rarity":"普通","stars":2,"base":10,"min":0.02,"max":0.25,"diff":1.0,"desc":"种类繁多，常贴近海底或躲在石缝中，体形通常较小。","color":"#b4a99b","depth":"0–30 米","food":"小型甲壳类、蠕虫和底栖生物","cook":"酥炸、煮汤","region":0},
+  {"key":"blackRockfish","name":"黑鲪","emoji":"🐟","rarity":"稀有","stars":4,"base":38,"min":0.4,"max":3.5,"diff":2.1,"desc":"常栖息于岩礁附近，体色深，善于利用礁石伏击猎物。","color":"#657b78","depth":"10–150 米","food":"小鱼、虾和蟹","cook":"清蒸、炖汤","region":0},
+  {"key":"needlefish","name":"尖嘴鱼","emoji":"🐟","rarity":"普通","stars":2,"base":12,"min":0.2,"max":1.1,"diff":1.2,"desc":"长而尖的上下颌像一把细长钳子，常在海面附近追逐小鱼。","color":"#9bb9ad","depth":"表层至 10 米","food":"小鱼和甲壳类","cook":"盐烤、香煎","region":0},
+  {"key":"butterflyfish","name":"蝴蝶鱼","emoji":"🐠","rarity":"普通","stars":2,"base":16,"min":0.05,"max":0.35,"diff":1.1,"desc":"身体侧扁、花纹鲜艳，常在珊瑚枝间穿梭，观赏价值很高。","color":"#e5c36f","depth":"1–30 米","food":"珊瑚虫、小型无脊椎动物和藻类","cook":"以观赏与生态观察为主","region":1},
+  {"key":"angelfish","name":"神仙鱼","emoji":"🐠","rarity":"稀有","stars":3,"base":28,"min":0.1,"max":0.8,"diff":1.6,"desc":"体型侧扁且色彩华丽，许多种类生活在珊瑚礁附近。","color":"#d5a9d7","depth":"3–60 米","food":"海绵、藻类和小型无脊椎动物","cook":"以观赏与生态观察为主","region":1},
+  {"key":"blueTang","name":"蓝倒吊","emoji":"🐠","rarity":"稀有","stars":2,"base":25,"min":0.1,"max":0.6,"diff":1.5,"desc":"亮蓝色身体与黄色尾部十分醒目，常在珊瑚礁间啃食藻类。","color":"#6b9fe0","depth":"2–40 米","food":"海藻和附着藻类","cook":"以观赏与生态观察为主","region":1},
+  {"key":"lionfish","name":"狮子鱼","emoji":"🦁","rarity":"珍稀","stars":2,"base":42,"min":0.2,"max":1.2,"diff":2.4,"desc":"胸鳍展开如扇，背鳍带有毒刺，行动缓慢却是高效伏击者。","color":"#d98e68","depth":"2–150 米","food":"小鱼和甲壳类","cook":"需专业处理；图鉴以生态观察为主","region":1},
+  {"key":"wrasse","name":"隆头鱼","emoji":"🐠","rarity":"普通","stars":3,"base":18,"min":0.1,"max":1.4,"diff":1.3,"desc":"隆头鱼家族外形多样，部分种类会随成长改变性别与体色。","color":"#bd8eb8","depth":"1–100 米","food":"软体动物、甲壳类和小鱼","cook":"清蒸或盐烤","region":1},
+  {"key":"triggerfish","name":"叉鼻鲀","emoji":"🐡","rarity":"稀有","stars":3,"base":35,"min":0.2,"max":2.5,"diff":2.0,"desc":"背鳍有可锁定的硬棘，能钻入礁缝躲避捕食者。","color":"#d6a36a","depth":"5–100 米","food":"贝类、海胆和甲壳类","cook":"香煎；部分种类不宜食用","region":1},
+  {"key":"morayEel","name":"海鳝","emoji":"🐍","rarity":"稀有","stars":3,"base":39,"min":0.4,"max":8,"diff":2.5,"desc":"身体细长，常把头探出礁洞，依靠嗅觉寻找猎物。","color":"#9d9d75","depth":"1–100 米","food":"鱼、章鱼和甲壳类","cook":"需谨慎处理，游戏中作为稀有鱼获","region":1},
+  {"key":"sweetlips","name":"石鲈","emoji":"🐠","rarity":"稀有","stars":4,"base":46,"min":0.5,"max":6,"diff":2.2,"desc":"厚唇和斑点花纹是常见特征，幼鱼常在礁区摆动身体游动。","color":"#c5a0a2","depth":"5–100 米","food":"虾、蟹和小鱼","cook":"清蒸、煲汤","region":1},
+  {"key":"barramundi","name":"金目鲈","emoji":"🐟","rarity":"稀有","stars":5,"base":58,"min":1,"max":12,"diff":2.5,"desc":"生活在河口与近岸，能适应淡水和海水环境，肉质细嫩。","color":"#9db7a0","depth":"1–40 米","food":"鱼、虾和甲壳类","cook":"清蒸、香煎","region":2},
+  {"key":"mangroveJack","name":"红树鲷","emoji":"🐟","rarity":"稀有","stars":4,"base":52,"min":0.5,"max":8,"diff":2.3,"desc":"幼鱼常利用红树林根系躲藏，成鱼会在礁区伏击猎物。","color":"#c47e68","depth":"1–50 米","food":"小鱼、虾和蟹","cook":"清蒸、烧烤","region":2},
+  {"key":"mudskipper","name":"弹涂鱼","emoji":"🐟","rarity":"普通","stars":2,"base":8,"min":0.02,"max":0.2,"diff":1.0,"desc":"能在潮湿泥滩短时间离水活动，依靠胸鳍在泥面移动。","color":"#a99b7d","depth":"潮间带泥滩","food":"藻类、小型甲壳类和底栖生物","cook":"以生态观察为主","region":2},
+  {"key":"milkfish","name":"虱目鱼","emoji":"🐟","rarity":"普通","stars":3,"base":17,"min":0.5,"max":6,"diff":1.5,"desc":"银亮流线型身体，常见于热带沿岸与养殖水域。","color":"#b7c8c4","depth":"0–30 米","food":"藻类、浮游生物和有机碎屑","cook":"盐烤、煮汤","region":2},
+  {"key":"tilapia","name":"罗非鱼","emoji":"🐟","rarity":"普通","stars":3,"base":12,"min":0.2,"max":3,"diff":1.2,"desc":"适应力强，常见于淡水和半咸水环境，生长速度较快。","color":"#9da99a","depth":"0–20 米","food":"藻类、浮游生物和小型无脊椎动物","cook":"煎烤、酸菜鱼","region":2},
+  {"key":"seaCatfish","name":"海鲶","emoji":"🐟","rarity":"普通","stars":2,"base":14,"min":0.2,"max":2.5,"diff":1.4,"desc":"嘴边有触须帮助感知食物，常在沿岸海底活动。","color":"#a4a6a0","depth":"1–80 米","food":"底栖甲壳类、蠕虫和小鱼","cook":"煮汤、炖煮","region":2},
+  {"key":"congerEel","name":"康吉鳗","emoji":"🐍","rarity":"稀有","stars":4,"base":45,"min":1,"max":15,"diff":2.7,"desc":"身体像蛇一样细长，常藏在岩缝中，夜间外出觅食。","color":"#8c9e91","depth":"10–300 米","food":"鱼、虾和头足类","cook":"蒲烧、炖煮","region":2},
+  {"key":"snakehead","name":"乌鳢","emoji":"🐟","rarity":"普通","stars":3,"base":16,"min":0.4,"max":5,"diff":1.7,"desc":"淡水伏击型掠食鱼，能利用辅助呼吸结构短暂离开水体。","color":"#6f8772","depth":"0–10 米","food":"鱼、虾和水生昆虫","cook":"煮汤、炖煮","region":2},
+  {"key":"seahorse","name":"海马","emoji":"🐴","rarity":"珍稀","stars":1,"base":44,"min":0.01,"max":0.08,"diff":1.8,"desc":"海马属于鱼类，雄性具有育儿囊并负责孵育幼体。","color":"#c5a47d","depth":"1–30 米","food":"小型甲壳类和浮游动物","cook":"受保护物种概念展示；仅作图鉴观察","region":3},
+  {"key":"pipefish","name":"海龙","emoji":"🐉","rarity":"珍稀","stars":1,"base":39,"min":0.01,"max":0.15,"diff":1.8,"desc":"身体细长并由骨环覆盖，常伪装成海草或海藻。","color":"#8eaf93","depth":"1–40 米","food":"桡足类和微小甲壳类","cook":"以生态观察为主","region":3},
+  {"key":"flounder","name":"比目鱼","emoji":"🐟","rarity":"普通","stars":3,"base":24,"min":0.3,"max":5,"diff":1.6,"desc":"成鱼双眼位于身体同一侧，善于伏在沙底伪装。","color":"#b8a78e","depth":"5–200 米","food":"虾、蟹和小鱼","cook":"香煎、清蒸","region":3},
+  {"key":"sole","name":"鳎鱼","emoji":"🐟","rarity":"普通","stars":3,"base":22,"min":0.2,"max":3,"diff":1.5,"desc":"身体扁平，常贴着海床生活，游动时动作轻柔。","color":"#b7a98e","depth":"5–150 米","food":"小型甲壳类和蠕虫","cook":"香煎、红烧","region":3},
+  {"key":"turbot","name":"大菱鲆","emoji":"🐟","rarity":"稀有","stars":4,"base":58,"min":1,"max":20,"diff":2.5,"desc":"身体近圆且扁平，常伏于沙泥底，肉质细嫩。","color":"#b2a18e","depth":"10–200 米","food":"鱼、虾和底栖动物","cook":"清蒸、香煎","region":3},
+  {"key":"gurnard","name":"鲂鮄","emoji":"🐟","rarity":"普通","stars":3,"base":21,"min":0.3,"max":2.5,"diff":1.5,"desc":"胸鳍宽大，部分鳍条可像手指一样撑在海底探寻食物。","color":"#c58a70","depth":"10–200 米","food":"虾、蟹和小鱼","cook":"煮汤、香煎","region":3},
+  {"key":"monkfish","name":"安康鱼","emoji":"🐡","rarity":"珍稀","stars":4,"base":86,"min":2,"max":45,"diff":3.4,"desc":"头部有诱饵状背鳍棘，能引诱猎物靠近再突然吞食。","color":"#a18b82","depth":"20–1,000 米","food":"鱼类和甲壳类","cook":"鱼头汤、炖煮","region":3},
+  {"key":"skate","name":"鳐鱼","emoji":"🪽","rarity":"稀有","stars":3,"base":34,"min":1,"max":18,"diff":2.7,"desc":"胸鳍与身体连成宽大的盘状，常在海底滑翔。","color":"#9daab1","depth":"10–600 米","food":"贝类、甲壳类和小鱼","cook":"部分种类可食，适合炖煮","region":3},
+  {"key":"gulperEel","name":"吞鳗","emoji":"🐍","rarity":"珍稀","stars":2,"base":92,"min":0.5,"max":2,"diff":3.8,"desc":"巨大的嘴和可扩张的胃帮助它吞下相对庞大的猎物。","color":"#554e78","depth":"500–3,000 米","food":"深海鱼和甲壳类","cook":"生态观察价值为主","region":4},
+  {"key":"anglerfish","name":"鮟鱇鱼","emoji":"🐡","rarity":"珍稀","stars":4,"base":110,"min":1,"max":30,"diff":3.6,"desc":"头顶发光诱饵能吸引猎物，深海生活方式十分独特。","color":"#6d6678","depth":"200–2,000 米","food":"鱼类和甲壳类","cook":"鱼头汤、火锅","region":4},
+  {"key":"viperfish","name":"蝰鱼","emoji":"🐟","rarity":"珍稀","stars":1,"base":78,"min":0.05,"max":0.3,"diff":3.1,"desc":"细长獠牙十分醒目，身体具有发光器官。","color":"#536b8b","depth":"200–1,500 米","food":"小型鱼和甲壳类","cook":"以生态观察为主","region":4},
+  {"key":"fangtooth","name":"牙鱼","emoji":"🐟","rarity":"珍稀","stars":1,"base":82,"min":0.03,"max":0.2,"diff":3.0,"desc":"相对于体型拥有极大的牙齿，是深海小型掠食者。","color":"#625b72","depth":"500–2,000 米","food":"小鱼和甲壳类","cook":"以生态观察为主","region":4},
+  {"key":"barreleye","name":"管眼鱼","emoji":"👀","rarity":"传说","stars":1,"base":180,"min":0.03,"max":0.2,"diff":3.2,"desc":"透明头部与可转动的管状眼睛是它最特别的特征。","color":"#75a7aa","depth":"400–2,500 米","food":"小型甲壳类和漂浮生物","cook":"珍稀观察收藏","region":4},
+  {"key":"blackDragonfish","name":"黑龙鱼","emoji":"🐉","rarity":"珍稀","stars":2,"base":105,"min":0.1,"max":0.6,"diff":3.5,"desc":"深色身体与发光器官帮助它在黑暗海域捕食和交流。","color":"#44435e","depth":"200–2,000 米","food":"小鱼和甲壳类","cook":"以生态观察为主","region":4},
+  {"key":"oarfish","name":"皇带鱼","emoji":"🐉","rarity":"传说","stars":2,"base":210,"min":2,"max":200,"diff":4.2,"desc":"极长的带状身体生活在深海中，罕见浮上海面。","color":"#b5c3d3","depth":"200–1,000 米","food":"浮游动物和小型鱼类","cook":"稀有收藏；不作为常规食材","region":4},
+  {"key":"grenadier","name":"长尾鳕","emoji":"🐟","rarity":"稀有","stars":3,"base":54,"min":0.5,"max":8,"diff":2.8,"desc":"头大尾细，常在大陆坡深水区寻找底栖食物。","color":"#8995a0","depth":"200–2,000 米","food":"虾、蟹和小鱼","cook":"煎制、炖煮","region":4},
+  {"key":"sablefish","name":"裸盖鱼","emoji":"🐟","rarity":"稀有","stars":5,"base":98,"min":1,"max":15,"diff":3.0,"desc":"富含油脂，肉质柔嫩，常被称为黑鳕。","color":"#4d5968","depth":"300–2,700 米","food":"鱼、鱿鱼和甲壳类","cook":"味噌烤、香煎","region":4},
+  {"key":"toothfish","name":"南极犬牙鱼","emoji":"🐟","rarity":"珍稀","stars":5,"base":125,"min":2,"max":100,"diff":3.9,"desc":"生活在南大洋冷水深海，肉质细腻且富含油脂。","color":"#7f9aa6","depth":"深水至 2,000 米","food":"鱼类和鱿鱼","cook":"香煎、烤制","region":4},
+  {"key":"opah","name":"月鱼","emoji":"🌙","rarity":"稀有","stars":4,"base":72,"min":5,"max":70,"diff":3.2,"desc":"圆盘状身体色彩鲜艳，是少数能维持较高体温的鱼类之一。","color":"#c77e82","depth":"50–500 米","food":"鱿鱼、鱼类和甲壳类","cook":"煎烤、刺身","region":4},
+  {"key":"cookiecutterShark","name":"雪茄达摩鲨","emoji":"🦈","rarity":"珍稀","stars":2,"base":115,"min":0.3,"max":0.8,"diff":3.4,"desc":"小型鲨鱼，会从大型海洋动物身上咬下圆形组织块。","color":"#596a80","depth":"表层至 3,500 米","food":"鱼类和大型动物组织","cook":"生态观察为主","region":4},
+  {"key":"sleeperShark","name":"睡鲨","emoji":"🦈","rarity":"传说","stars":4,"base":230,"min":80,"max":400,"diff":4.8,"desc":"冷水深海中的大型鲨鱼，游动缓慢且寿命可能很长。","color":"#687d88","depth":"200–2,000 米","food":"鱼类、鱿鱼和海洋动物残骸","cook":"珍稀生态观察，不作为食材","region":4},
+  {"key":"cod","name":"大西洋鳕","emoji":"🐟","rarity":"普通","stars":4,"base":32,"min":1,"max":25,"diff":2.0,"desc":"重要冷水经济鱼类，白色鱼肉细嫩，常用于多种料理。","color":"#a8b9bd","depth":"10–600 米","food":"小鱼、虾和底栖动物","cook":"烤制、炸鱼薯条","region":5},
+  {"key":"haddock","name":"黑线鳕","emoji":"🐟","rarity":"普通","stars":4,"base":29,"min":0.8,"max":12,"diff":1.9,"desc":"鳕形目鱼类，体侧有明显黑线，常见于北大西洋。","color":"#9eafb4","depth":"10–450 米","food":"甲壳类、软体动物和小鱼","cook":"烟熏、烤制","region":5},
+  {"key":"pollock","name":"狭鳕","emoji":"🐟","rarity":"普通","stars":3,"base":22,"min":0.5,"max":8,"diff":1.7,"desc":"北太平洋常见鱼类，鱼肉常用于鱼糜制品。","color":"#9eb4b7","depth":"0–1,000 米","food":"浮游动物和小鱼","cook":"鱼排、鱼糜","region":5},
+  {"key":"halibut","name":"大比目鱼","emoji":"🐟","rarity":"稀有","stars":5,"base":82,"min":5,"max":200,"diff":3.3,"desc":"大型底栖扁鱼，体型可十分巨大，肉质结实。","color":"#a6a69b","depth":"50–2,000 米","food":"鱼、鱿鱼和甲壳类","cook":"香煎、烤制","region":5},
+  {"key":"arcticChar","name":"北极红点鲑","emoji":"🐟","rarity":"稀有","stars":5,"base":76,"min":0.8,"max":15,"diff":2.7,"desc":"适应寒冷水域，部分种群在淡水与海洋之间洄游。","color":"#d98c85","depth":"0–200 米","food":"昆虫、甲壳类和小鱼","cook":"盐烤、烟熏","region":5},
+  {"key":"capelin","name":"毛鳞鱼","emoji":"🐟","rarity":"普通","stars":2,"base":9,"min":0.05,"max":0.25,"diff":1.1,"desc":"寒冷海域的小型鱼类，是鳕鱼、海鸟和海洋哺乳动物的重要饵鱼。","color":"#aabec1","depth":"表层至 300 米","food":"浮游动物和小型甲壳类","cook":"盐烤、煎制","region":5},
+  {"key":"herring","name":"鲱鱼","emoji":"🐟","rarity":"普通","stars":3,"base":14,"min":0.1,"max":0.6,"diff":1.3,"desc":"常形成庞大鱼群，是北方海域重要的基础鱼类。","color":"#a7bdc5","depth":"0–250 米","food":"浮游动物","cook":"腌渍、烟熏","region":5},
+  {"key":"mackerel","name":"鲭鱼","emoji":"🐟","rarity":"普通","stars":4,"base":21,"min":0.2,"max":4,"diff":1.7,"desc":"背部有波纹状深色条纹，游速快且富含油脂。","color":"#6f91a2","depth":"0–300 米","food":"浮游动物和小鱼","cook":"盐烤、味噌煮","region":5},
+  {"key":"lingcod","name":"长蛇齿单线鱼","emoji":"🐟","rarity":"稀有","stars":4,"base":58,"min":1,"max":30,"diff":3.0,"desc":"北太平洋岩礁掠食鱼，口大且牙齿明显。","color":"#78928c","depth":"10–450 米","food":"鱼、章鱼和甲壳类","cook":"烤制、香煎","region":5},
+  {"key":"wolffish","name":"狼鱼","emoji":"🐺","rarity":"珍稀","stars":3,"base":74,"min":2,"max":25,"diff":3.2,"desc":"拥有强壮的牙齿，可咬碎贝类和甲壳动物的硬壳。","color":"#7d8b91","depth":"20–500 米","food":"海胆、贝类和甲壳类","cook":"烤制、炖煮","region":5},
+  {"key":"lumpfish","name":"圆鳍鱼","emoji":"🐟","rarity":"普通","stars":2,"base":12,"min":0.2,"max":5,"diff":1.8,"desc":"身体短圆，腹部吸盘可帮助它附着在岩石上。","color":"#8b9f9d","depth":"0–300 米","food":"浮游动物和小型甲壳类","cook":"以生态观察为主","region":5},
+  {"key":"rockSole","name":"岩鲽","emoji":"🐟","rarity":"普通","stars":3,"base":19,"min":0.2,"max":3,"diff":1.5,"desc":"北太平洋常见扁鱼，常伏在沙泥底等待食物。","color":"#b1a58e","depth":"5–400 米","food":"多毛类和小型甲壳类","cook":"香煎、清蒸","region":5},
+  {"key":"pacificHake","name":"太平洋无须鳕","emoji":"🐟","rarity":"普通","stars":3,"base":18,"min":0.5,"max":6,"diff":1.6,"desc":"太平洋中东部重要鱼类，常在夜间上升到较浅水层觅食。","color":"#8fa9b0","depth":"50–1,000 米","food":"磷虾和小鱼","cook":"烤制、鱼排","region":5},
+  {"key":"mahiMahi","name":"鲯鳅","emoji":"🐠","rarity":"稀有","stars":4,"base":62,"min":2,"max":35,"diff":2.7,"desc":"体色金绿闪亮，游速快，常在漂浮物附近寻找猎物。","color":"#d7b75d","depth":"表层至 85 米","food":"飞鱼、鱿鱼和甲壳类","cook":"香煎、烤制","region":6},
+  {"key":"wahoo","name":"乳突鲅","emoji":"🐟","rarity":"稀有","stars":4,"base":78,"min":5,"max":80,"diff":3.4,"desc":"流线型身体和尖锐牙齿让它成为远洋高速掠食者。","color":"#91aeb7","depth":"表层至 200 米","food":"鱼类和鱿鱼","cook":"刺身、香煎","region":6},
+  {"key":"sailfish","name":"雨伞旗鱼","emoji":"⛵","rarity":"珍稀","stars":3,"base":145,"min":20,"max":100,"diff":4.1,"desc":"巨大的帆状背鳍十分醒目，是海洋中速度极快的鱼类之一。","color":"#789eb8","depth":"表层至 200 米","food":"沙丁鱼、鲭鱼和鱿鱼","cook":"运动渔获收藏为主","region":6},
+  {"key":"barracuda","name":"梭鱼","emoji":"🐟","rarity":"稀有","stars":3,"base":48,"min":1,"max":20,"diff":2.8,"desc":"身体细长、牙齿锋利，常在礁区和外海快速突袭小鱼。","color":"#9eabb0","depth":"表层至 100 米","food":"鱼类和头足类","cook":"需选择安全来源；游戏中可烤制","region":6},
+  {"key":"bonito","name":"鲣鱼","emoji":"🐟","rarity":"普通","stars":4,"base":26,"min":0.5,"max":8,"diff":2.0,"desc":"洄游性鱼类，常追逐饵鱼群并在海面形成沸腾鱼群。","color":"#6f8fa1","depth":"表层至 300 米","food":"小鱼和甲壳类","cook":"柴鱼片、炙烤","region":6},
+  {"key":"albacore","name":"长鳍金枪鱼","emoji":"🐟","rarity":"稀有","stars":4,"base":96,"min":5,"max":40,"diff":3.4,"desc":"胸鳍较长，广泛洄游于温带与热带开阔海域。","color":"#7b9eaf","depth":"表层至 600 米","food":"鱼、鱿鱼和甲壳类","cook":"刺身、罐头","region":6},
+  {"key":"skipjack","name":"正鲣","emoji":"🐟","rarity":"普通","stars":3,"base":38,"min":1,"max":18,"diff":2.2,"desc":"常见热带远洋鱼类，腹部有数条深色纵纹。","color":"#6c91a5","depth":"表层至 260 米","food":"小鱼、鱿鱼和甲壳类","cook":"柴鱼片、烧烤","region":6},
+  {"key":"dogtoothTuna","name":"犬牙金枪鱼","emoji":"🐟","rarity":"珍稀","stars":4,"base":138,"min":5,"max":80,"diff":4.2,"desc":"礁区外缘的大型掠食鱼，牙齿尖锐，爆发力强。","color":"#607f9c","depth":"10–250 米","food":"鱼类和鱿鱼","cook":"刺身、炙烤","region":6},
+  {"key":"rainbowRunner","name":"彩虹鲹","emoji":"🌈","rarity":"稀有","stars":3,"base":52,"min":1,"max":15,"diff":2.4,"desc":"身体侧面有彩色纵线，常组成小群在暖水海域巡游。","color":"#85aeb4","depth":"表层至 150 米","food":"小鱼和甲壳类","cook":"香煎、盐烤","region":6},
+  {"key":"cobia","name":"军曹鱼","emoji":"🐟","rarity":"稀有","stars":4,"base":66,"min":2,"max":60,"diff":3.0,"desc":"体型粗壮，常跟随漂浮物、鲨鱼或大型海洋动物活动。","color":"#8d9d98","depth":"0–200 米","food":"鱼、蟹和鱿鱼","cook":"烤制、清蒸","region":6},
+  {"key":"giantTrevally","name":"巨型鲹","emoji":"🐟","rarity":"珍稀","stars":4,"base":118,"min":5,"max":80,"diff":4.0,"desc":"强壮的礁区掠食鱼，能在浅滩和外海快速追击猎物。","color":"#899da4","depth":"1–200 米","food":"鱼类、甲壳类和头足类","cook":"烧烤、香煎","region":6},
+  {"key":"blueShark","name":"蓝鲨","emoji":"🦈","rarity":"珍稀","stars":2,"base":108,"min":20,"max":180,"diff":4.1,"desc":"身形修长、背部蓝色，广泛分布于温带和热带大洋。","color":"#5c91b4","depth":"表层至 350 米","food":"鱼、鱿鱼和甲壳类","cook":"以观察与放流为主","region":6},
+  {"key":"oceanicWhitetip","name":"远洋白鳍鲨","emoji":"🦈","rarity":"传说","stars":2,"base":195,"min":20,"max":150,"diff":4.6,"desc":"宽大的胸鳍和白色鳍尖是特征，属于远洋生态系统的重要掠食者。","color":"#718e9e","depth":"表层至 150 米","food":"鱼、鱿鱼和海龟等","cook":"珍稀生态观察；游戏设定为放流收藏","region":6},
+  {"key":"greenlandShark","name":"格陵兰鲨","emoji":"🦈","rarity":"传说","stars":3,"base":220,"min":100,"max":500,"diff":4.8,"desc":"生活在北大西洋与北冰洋冷水深处，生长缓慢且寿命极长。","color":"#71858d","depth":"200–2,200 米","food":"鱼类和海洋动物残骸","cook":"珍稀生态观察；游戏设定为放流收藏","region":7},
+  {"key":"salmonShark","name":"鼠鲨","emoji":"🦈","rarity":"珍稀","stars":3,"base":132,"min":20,"max":220,"diff":4.2,"desc":"北太平洋冷水掠食鲨，身体强壮并能维持较高体温。","color":"#607e91","depth":"表层至 700 米","food":"鲑鱼、鲱鱼和鱿鱼","cook":"生态观察与放流","region":7},
+  {"key":"sixgillShark","name":"六鳃鲨","emoji":"🦈","rarity":"珍稀","stars":3,"base":155,"min":30,"max":300,"diff":4.4,"desc":"拥有六对鳃裂，常在大陆坡深水区活动。","color":"#697f8a","depth":"200–2,500 米","food":"鱼类、鱿鱼和甲壳类","cook":"生态观察与放流","region":7},
+  {"key":"whaleShark","name":"鲸鲨","emoji":"🦈","rarity":"传说","stars":2,"base":260,"min":1,"max":12000,"diff":4.9,"desc":"世界上最大的鱼类，以滤食浮游生物和小型鱼为主。","color":"#668ba0","depth":"表层至 1,000 米","food":"浮游生物、鱼卵和小鱼","cook":"珍稀生态观察；游戏设定为放流收藏","region":7},
+  {"key":"mantaRay","name":"蝠鲼","emoji":"🪽","rarity":"珍稀","stars":2,"base":145,"min":50,"max":1300,"diff":4.0,"desc":"胸鳍展开如翅膀，利用头部的头鳍引导浮游生物入口。","color":"#718f9f","depth":"表层至 1,000 米","food":"浮游动物和小型鱼卵","cook":"生态观察与放流","region":7},
+  {"key":"sturgeon","name":"鲟鱼","emoji":"🐟","rarity":"珍稀","stars":4,"base":118,"min":2,"max":300,"diff":3.8,"desc":"古老的软骨硬鳞鱼类，部分种类洄游于河流和海洋之间。","color":"#849a91","depth":"河口至深水","food":"底栖无脊椎动物和小鱼","cook":"以保护与生态观察为主","region":7},
+  {"key":"paddlefish","name":"白鲟","emoji":"🐟","rarity":"传说","stars":2,"base":185,"min":5,"max":80,"diff":4.0,"desc":"长吻呈桨状，是古老的滤食性鱼类；现实中许多种群极度濒危。","color":"#819da4","depth":"淡水大河与河口","food":"浮游动物","cook":"珍稀图鉴收藏，不作为食材","region":7},
+  {"key":"arapaima","name":"巨骨舌鱼","emoji":"🐉","rarity":"珍稀","stars":4,"base":105,"min":5,"max":200,"diff":3.6,"desc":"亚马逊流域大型淡水鱼，能定期到水面吞气辅助呼吸。","color":"#9a8b77","depth":"淡水表层","food":"鱼、甲壳类和小型动物","cook":"烤制、煎制","region":7},
+  {"key":"coelacanth","name":"腔棘鱼","emoji":"🦕","rarity":"传说","stars":1,"base":300,"min":30,"max":100,"diff":4.7,"desc":"曾长期被认为已灭绝，现存种类是研究鱼类演化的重要对象。","color":"#6f879d","depth":"100–700 米","food":"鱼类和头足类","cook":"仅作珍稀科学观察收藏","region":7},
+  {"key":"icefish","name":"冰鱼","emoji":"🐟","rarity":"珍稀","stars":3,"base":78,"min":0.2,"max":5,"diff":3.0,"desc":"南极冰鱼类适应极寒海水，部分种类血液缺少血红蛋白。","color":"#a8c4cb","depth":"0–700 米","food":"磷虾和小型鱼类","cook":"以生态观察为主","region":7},
+  {"key":"antarcticSilverfish","name":"南极银鱼","emoji":"🐟","rarity":"普通","stars":3,"base":22,"min":0.05,"max":0.35,"diff":1.7,"desc":"南极海域重要的小型鱼类，是企鹅、海豹和大型鱼类的食物来源。","color":"#b6c9d0","depth":"0–700 米","food":"磷虾和浮游动物","cook":"以生态观察为主","region":7},
+  {"key":"sawfish","name":"锯鳐","emoji":"🪚","rarity":"传说","stars":2,"base":215,"min":2,"max":600,"diff":4.6,"desc":"吻部延长并带有锯齿状突起，属于极度受威胁的软骨鱼类。","color":"#8c9ca0","depth":"浅海、河口和海底","food":"鱼类和甲壳类","cook":"珍稀生态观察；游戏设定为放流收藏","region":7},
+  {"key":"zander","name":"梭鲈","emoji":"🐟","rarity":"稀有","stars":4,"base":52,"min":0.5,"max":15,"diff":2.5,"desc":"淡水掠食鱼，眼睛适应弱光环境，常在黄昏与夜间捕食。","color":"#8d9c87","depth":"淡水湖泊与河流","food":"小鱼和甲壳类","cook":"香煎、烤制","region":7},
+];
+const regionFishFacts = [
+  {habitat:"近岸浅水、港湾与沿岸沙泥底",depth:"0–200 米",times:['清晨','白天','黄昏'],weather:['sunny','cloudy','rainy'],tip:"沿岸水流与河口交汇处值得尝试。"},
+  {habitat:"热带珊瑚礁、礁坡与岩石缝隙",depth:"1–150 米",times:['白天','黄昏'],weather:['sunny','cloudy'],tip:"白天观察珊瑚结构，黄昏可试礁坡边缘。"},
+  {habitat:"红树林根系、河口咸淡水交界",depth:"0–50 米",times:['清晨','黄昏','夜晚'],weather:['rainy','cloudy','sunny'],tip:"潮汐变化时，河口与红树林边缘更有机会。"},
+  {habitat:"海草床、沙底与浅海礁盘",depth:"1–200 米",times:['白天','黄昏'],weather:['sunny','cloudy'],tip:"沿海草边缘和沙底交界处慢慢搜索。"},
+  {habitat:"大陆坡、深海中层与海底峡谷",depth:"200–3,000 米",times:['夜晚','黄昏'],weather:['cloudy','rainy','windy'],tip:"夜间和深水环境更适合寻找深海居民。"},
+  {habitat:"寒温带大陆架、冷水湾与海底坡地",depth:"0–2,700 米",times:['清晨','白天'],weather:['cloudy','windy','rainy'],tip:"冷流经过的海域常聚集饵鱼和大型鱼类。"},
+  {habitat:"热带与温带开阔远洋、漂浮物周边",depth:"表层至 700 米",times:['清晨','白天','黄昏'],weather:['sunny','windy','cloudy'],tip:"寻找海鸟、漂浮物和海面追饵的迹象。"},
+  {habitat:"极地冷水、冰缘、古老河流与深海",depth:"淡水至 2,500 米",times:['清晨','夜晚'],weather:['cloudy','windy','rainy'],tip:"冰缘与深水交界处常有特别的海洋居民。"},
+];
+for (const sp of extraFish) { fishDB[sp.key] = {name:sp.name,emoji:sp.emoji,rarity:sp.rarity,stars:sp.stars,base:sp.base,min:sp.min,max:sp.max,diff:sp.diff,desc:sp.desc,color:sp.color}; regions[sp.region].fish.push(sp.key); const rf=regionFishFacts[sp.region]; fishFacts[sp.key]={habitat:rf.habitat,depth:sp.depth||rf.depth,times:rf.times,weather:rf.weather,food:sp.food,cook:sp.cook,tip:rf.tip}; }
+
+// 基础鱼种也明确归属钓场，确保每个钓场都有自己的鱼群。
+const baseRegionMap={0:['sardine','seaBream','mullet','crabfish'],1:['clownfish','grouper','parrotfish','coralTrout'],4:['tuna','swordfish','lanternfish','bluefin'],5:['salmon'],6:['marlin','yellowfin'],7:['sunfish']};
+for(const [idx,keys] of Object.entries(baseRegionMap)){for(const key of keys){if(fishDB[key]&&!regions[+idx].fish.includes(key))regions[+idx].fish.push(key);}}
+if (Object.keys(fishDB).length !== 100) console.warn('Fish encyclopedia count mismatch:', Object.keys(fishDB).length);
+
+const EQUIP_MAX=30;
+const upgradeBase={rod:220,line:180,hook:260};
+function upgradeCost(key,nextLevel){return Math.round((upgradeBase[key]||220)*Math.pow(1.105,Math.max(0,nextLevel-2))*(1+Math.floor((nextLevel-1)/5)*.08));}
+function equipRank(level){return ['初级','精良','稀有','史诗','传说','海神'][Math.min(5,Math.floor((Math.max(1,level)-1)/5))];}
+const upgradeCosts={boat:[0,320,850,1900,3600,6200,9800,15000,0]};
+const nowAtStart=new Date();const defaults={money:120,level:1,xp:0,bait:10,premium:0,deepBait:0,mutantBait:0,baitMode:'normal',rod:1,line:1,hook:1,boat:1,region:0,unlockedRegions:[0],inventory:[],discovered:{},discoveredVariants:{},totalCaught:0,todayCaught:0,dayKey:new Date().toDateString(),bestFish:null,castCount:0,gameStartAt:Date.now(),gameStartMinute:nowAtStart.getHours()*60+nowAtStart.getMinutes(),gameElapsedMs:0,orderDay:-1,dailyOrders:[],lastOrderRefreshAt:0,restaurantLevel:1,restaurantXp:0,restaurantRep:0,restaurantCustomers:0,restaurantIncome:0};
+let state={...defaults};
+let hasSaveData=false;
+try{const saved=JSON.parse(gameStorage.getItem('bayStorySave')||'null');if(saved&&typeof saved==='object'){state={...defaults,...saved};hasSaveData=true;}}catch(e){}
+if(state.dayKey!==new Date().toDateString()){state.dayKey=new Date().toDateString();state.todayCaught=0;}
+if(!Number.isFinite(state.gameStartAt))state.gameStartAt=Date.now();if(!Number.isFinite(state.gameStartMinute))state.gameStartMinute=nowAtStart.getHours()*60+nowAtStart.getMinutes();if(state.gameClockVersion!==2){const oldElapsed=Math.max(0,Math.floor((Date.now()-state.gameStartAt)/1000));const oldTotal=state.gameStartMinute+oldElapsed;state.gameDayOffset=Math.floor(oldTotal/1440);state.gameStartMinute=((Math.floor(oldTotal)%1440)+1440)%1440;state.gameStartAt=Date.now();state.gameClockVersion=2;}if(!Number.isInteger(state.gameDayOffset))state.gameDayOffset=0;if(!Number.isFinite(state.gameElapsedMs))state.gameElapsedMs=hasSaveData?Math.max(0,Date.now()-state.gameStartAt):0;state.gameElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);state.gameStartAt=Date.now();let gameActive=false;let gameClockElapsedMs=state.gameElapsedMs;let gameClockStartedAt=Date.now();if(!state.discoveredVariants||typeof state.discoveredVariants!=='object')state.discoveredVariants={};if(!Array.isArray(state.dailyOrders))state.dailyOrders=[];if(!Number.isFinite(state.lastOrderRefreshAt))state.lastOrderRefreshAt=0;state.dailyOrders.forEach(o=>{if(!o.createdAt)o.createdAt=Date.now();delete o.expiresAt;});if(!Number.isInteger(state.orderDay))state.orderDay=-1;
+if(!Number.isFinite(state.hook))state.hook=1;if(!Number.isFinite(state.rod))state.rod=1;if(!Number.isFinite(state.line))state.line=1;state.hook=Math.min(EQUIP_MAX,Math.max(1,Number(state.hook)||1));state.rod=Math.min(EQUIP_MAX,Math.max(1,Number(state.rod)||1));state.line=Math.min(EQUIP_MAX,Math.max(1,Number(state.line)||1));
+const legacyUnlocked=Array.isArray(state.unlockedRegions)?state.unlockedRegions.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<8):[0];const legacyBoatNeed=Math.max(1,...legacyUnlocked.map(n=>n+1));state.boat=Math.min(8,Math.max(1,Number(state.boat)||1,legacyBoatNeed));state.unlockedRegions=Array.from({length:state.boat},(_,i)=>i);state.region=Math.min(7,Math.max(0,Number(state.region)||0));if(state.region>=state.boat)state.region=0;if(hasSaveData){try{gameStorage.setItem('bayStorySave',JSON.stringify(state));}catch(e){}}
+let phase='idle',biteTimer=null,biteDeadline=0,fightTimer=null,fightProgress=0,tension=0,selectedFish=null,selectedBaitPremium=false,selectedBaitType='normal',lastReel=0,anim=0,toastTimer=null,fightWeightEstimate=0;
+function save(){try{state.gameElapsedMs=Math.max(0,gameClockElapsedMs+(gameActive?Date.now()-gameClockStartedAt:0));gameStorage.setItem('bayStorySave',JSON.stringify(state));hasSaveData=true;updateMenuSaveInfo();}catch(e){}}
+function money(n){return Math.round(n).toLocaleString('zh-CN')}
+function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
+function totalInventory(){return state.inventory.reduce((s,f)=>s+f.value,0)}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+const weatherTypes=[
+ {id:'sunny',name:'晴朗',icon:'☀️',desc:'阳光明媚，表层鱼群更活跃'},
+ {id:'cloudy',name:'多云',icon:'⛅',desc:'云层遮阳，近岸鱼类更愿意觅食'},
+ {id:'rainy',name:'小雨',icon:'🌧️',desc:'雨滴落海，部分鱼类更靠近水面'},
+ {id:'windy',name:'大风',icon:'🌬️',desc:'海面浪涌明显，收线时要更稳'}
+];
+function worldInfo(){const elapsedMs=Math.max(0,(Number(state.gameElapsedMs)||0)+(gameActive?Date.now()-gameClockStartedAt:0));const elapsed=Math.floor(elapsedMs/1000);const totalExact=state.gameStartMinute+(elapsedMs/1000)*3;const totalWhole=Math.floor(totalExact);const day=(Number(state.gameDayOffset)||0)+Math.floor(totalWhole/1440);const minute=((totalWhole%1440)+1440)%1440;const hour=Math.floor(minute/60);const slot=hour>=5&&hour<9?'清晨':hour>=9&&hour<17?'白天':hour>=17&&hour<20?'黄昏':'夜晚';const phaseLabel=hour>=5&&hour<12?'早晨':hour>=12&&hour<18?'中午':'晚上';const progress=(((totalExact%1440)+1440)%1440)/1440;const weather=weatherTypes[(day*7+Math.floor(day/3))%weatherTypes.length];return {elapsed,day,minute,hour,slot,phaseLabel,progress,weather};}
+function clockText(info=worldInfo()){return String(info.hour).padStart(2,'0')+':'+String(info.minute%60).padStart(2,'0')}
+function fishPool(){return regions[state.region].fish.map(k=>fishDB[k]);}
+function generateDailyOrders(day){let keys=[...new Set(regions.filter((r,i)=>state.unlockedRegions.includes(i)).flatMap(r=>r.fish))];let seed=(day+1)*92821+state.boat*137+41+Math.floor(Math.random()*999999); const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};for(let i=keys.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]];}const orderCount=Math.min(3,Math.max(1,Math.floor(keys.length/2)));state.dailyOrders=Array.from({length:orderCount},(_,i)=>{const count=Math.min(2+(rnd()>.58?1:0),Math.max(1,keys.length));const chosen=keys.splice(0,count);const items=chosen.map(key=>{const f=fishDB[key];const qty=f.rarity==='普通'?(rnd()>.5?2:1):1;const avg=(f.min+f.max)/2;const rarity=f.rarity==='普通'?1:f.rarity==='稀有'?1.15:f.rarity==='珍稀'?1.35:1.6;const unit=Math.max(8,Math.round(f.base*avg*(.58+f.stars*.17)*rarity));return {fishKey:key,qty,unit};});const subtotal=items.reduce((sum,x)=>sum+x.unit*x.qty,0);const totalQty=items.reduce((sum,x)=>sum+x.qty,0);const comboBonus=Math.round(subtotal*(.35+items.length*.12));return {id:'d'+day+'-'+i+'-'+chosen.join('-'),items,reward:Math.round(subtotal*1.35+comboBonus+totalQty*10),xp:items.reduce((sum,x)=>sum+(24+fishDB[x.fishKey].stars*7+(x.qty-1)*8),0)+items.length*18,done:false,createdAt:Date.now()};});state.orderDay=day;}
+function ensureDailyOrders(){const info=worldInfo();if(state.orderDay!==info.day||!state.dailyOrders.length||state.dailyOrders.some(o=>!Array.isArray(o.items))){generateDailyOrders(info.day);save();}}
+function weightedFish(baitType='normal'){let usePremium=baitType!=='normal';let keys=regions[state.region].fish;let info=worldInfo();let weights=keys.map(key=>{let f=fishDB[key],fact=fishFacts[key];let w=f.rarity==='普通'?58:f.rarity==='稀有'?25:f.rarity==='珍稀'?11:5;if(baitType==='premium')w*=f.rarity==='普通'?.72:f.rarity==='传说'?1.9:1.35;if(baitType==='deep')w*=f.rarity==='普通'?.55:f.rarity==='稀有'?1.45:f.rarity==='珍稀'?2.15:2.6;if(baitType==='mutant')w*=f.rarity==='普通'?.8:1.35;if(state.rod>=3&&f.rarity!=='普通')w*=1+Math.min(.45,(state.rod-1)*.015);
+ if(f.max>=Math.max(...keys.map(k=>fishDB[k].max||0))*.62){const bigBoost=(state.rod-1)*.018+(state.line-1)*.012+(state.hook-1)*.02;w*=1+Math.min(1.8,bigBoost);}if(fact.times.includes(info.slot))w*=1.42;else if(!fact.times.includes('全天'))w*=.88;if(fact.weather.includes(info.weather.id))w*=1.28;else w*=.9;const maxSize=f.max||0;const regionMax=Math.max(...keys.map(k=>fishDB[k].max||0));const bigThreshold=regionMax*.62;if(maxSize>=bigThreshold){const bonus=(state.rod-1)*.006+(state.line-1)*.004+(state.hook-1)*.008;w*=1+bonus*3.5;}return w;});let r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<keys.length;i++){r-=weights[i];if(r<=0){const key=keys[i],base=fishDB[key];const roll=Math.random();let variant='普通',mult=1,emoji=base.emoji;const silverChance=Math.min(.38,(baitType==='mutant'?.16:baitType==='deep'?.075:.04)+(state.hook-1)*.0015);const goldChance=Math.min(.16,(baitType==='mutant'?.055:baitType==='deep'?.02:.008)+(state.hook-1)*.0007);if(roll<goldChance){variant='黄金变异';mult=8;emoji='🌟'+emoji;}else if(roll<goldChance+silverChance){variant='白银变异';mult=3;emoji='✨'+emoji;}return {...base,key,variant,variantMultiplier:mult,emoji};}}return {...fishDB[keys[0]],key:keys[0],variant:'普通',variantMultiplier:1};}
+function restaurantNeed(){return 120+(state.restaurantLevel-1)*95;}
+function renderRestaurantStats(){const need=restaurantNeed();const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};set('restaurantLevel','Lv.'+(state.restaurantLevel||1));set('restaurantRep',money(state.restaurantRep||0));set('restaurantCustomers',money(state.restaurantCustomers||0));set('restaurantIncome',money(state.restaurantIncome||0));set('restaurantXpText',(state.restaurantXp||0)+' / '+need);const bar=$('restaurantXpBar');if(bar)bar.style.width=Math.min(100,(state.restaurantXp||0)/need*100)+'%';const tip=$('restaurantLevelTip');if(tip)tip.textContent='餐厅每升一级都会提升口碑等级。继续完成随机组合订单，吸引更多顾客。';}
+function renderProfile(){const need=100+(state.level-1)*65;const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};set('profileLevel','Lv.'+state.level);set('profileXpText',state.xp+' / '+need);const bar=$('profileXpBar');if(bar)bar.style.width=Math.min(100,state.xp/need*100)+'%';set('profileCaught',money(state.totalCaught||0));set('profileDiscovered',Object.keys(state.discovered||{}).filter(k=>state.discovered[k]>0).length);set('profileMoney',money(state.money));set('profileBest',state.bestFish?state.bestFish.weight.toFixed(1)+' kg':'暂无');set('profileRod','Lv.'+state.rod);set('profileLine','Lv.'+state.line);set('profileHook','Lv.'+state.hook);set('profileBoat','Lv.'+state.boat);set('profileRestaurant','Lv.'+(state.restaurantLevel||1));set('profileTitle',state.level>=50?'传奇海湾钓手':state.level>=20?'资深海钓专家':state.level>=10?'经验丰富的渔夫':'初出茅庐的新手渔夫');const a=$('profileAchievements');if(a)a.innerHTML=[['🎣','初次出海',(state.totalCaught||0)>=1],['🐟','百鱼收藏',(state.totalCaught||0)>=100],['📖','鱼类学者',Object.keys(state.discovered||{}).filter(k=>state.discovered[k]>0).length>=20],['🍽️','餐厅合伙人',(state.restaurantCustomers||0)>=10],['🌟','黄金收藏家',Object.values(state.discoveredVariants||{}).some(v=>(v['黄金变异']||0)>0)]].map(x=>`<div class="achievement ${x[2]?'unlocked':''}"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]?'已达成':'尚未达成'}</small></div>`).join('');}
+function wormIconSvg(){return `<svg class="worm-icon" viewBox="0 0 64 64" role="img" aria-label="Q版蚯蚓鱼饵" xmlns="http://www.w3.org/2000/svg"><ellipse cx="31" cy="54" rx="23" ry="4" fill="#7ca9ad" opacity=".22"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#91434f" stroke-width="16" stroke-linecap="round"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#f28b82" stroke-width="11" stroke-linecap="round"/><path d="M15 35 Q17 37 19 40 M24 28 Q27 29 28 33 M37 39 Q39 42 42 43 M47 38 Q50 36 51 33" fill="none" stroke="#d96d70" stroke-width="2.2" stroke-linecap="round"/><path d="M13 37 Q15 33 18 31" fill="none" stroke="#ffc2a9" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="55" cy="24" rx="7.5" ry="8.5" fill="#f58f83" stroke="#91434f" stroke-width="1.6"/><circle cx="53.2" cy="22.2" r="1.55" fill="#263b45"/><circle cx="58.1" cy="22.8" r="1.45" fill="#263b45"/><circle cx="52.7" cy="21.7" r=".55" fill="#fff"/><circle cx="57.7" cy="22.3" r=".5" fill="#fff"/><ellipse cx="51.5" cy="26.2" rx="1.6" ry="1" fill="#ffb5a9"/><ellipse cx="59.4" cy="26.5" rx="1.4" ry=".9" fill="#ffb5a9"/><path d="M54.5 28 Q56.5 29.5 58.2 27.8" fill="none" stroke="#91434f" stroke-width="1.2" stroke-linecap="round"/><path d="M5 22 l2.2 3.8 4.2 1.2-4.2 1.2L5 32l-1.2-3.8L0 27l3.8-1.2z" fill="#ffd36e" stroke="#e8ad48" stroke-width=".7" transform="translate(5 -4)"/></svg>`;}
+function renderBaitControl(){const types=[['normal',wormIconSvg(),'普通蚯蚓',state.bait],['premium','🦐','鲜虾鱼饵',state.premium],['deep','🌌','深海诱饵',state.deepBait||0],['mutant','✨','变异闪光饵',state.mutantBait||0]];const current=types.find(x=>x[0]===(state.baitMode||'normal'))||types[0];const remaining=Math.max(0,Number(current[3])||0);$('baitLaunch').innerHTML=current[1]+'<span class="bait-count">剩余 '+remaining+'</span><span class="bait-label">使用饵料</span>';$('baitLaunch').setAttribute('aria-label','使用'+current[2]+'，剩余'+remaining+'份');$('baitLaunch').title=current[2]+' · 剩余 '+remaining+' 份';$('baitMenu').innerHTML=types.map(x=>`<button type="button" class="bait-option ${x[0]===current[0]?'active':''}" data-bait="${x[0]}" ${x[3]<=0?'disabled':''}>${x[1]} ${x[2]} · ${x[3]} 份 ${x[0]===current[0]?'✓':''}</button>`).join('');$('baitMenu').querySelectorAll('[data-bait]').forEach(b=>b.addEventListener('click',()=>{if(+types.find(x=>x[0]===b.dataset.bait)[3]<=0)return;state.baitMode=b.dataset.bait;$('baitMode').value=b.dataset.bait;save();renderBaitControl();$('baitMenu').classList.remove('open');updateAction();}));}
+function render(){
+ renderProfile();renderRestaurantStats();
+ $('money').textContent=money(state.money);$('sceneMoney').textContent=money(state.money);$('level').textContent=state.level;$('baitCount').textContent=state.bait;$('premiumCount').textContent=state.premium;$('bagCount').textContent=state.inventory.length;$('baitMode').value=state.baitMode||'normal';$('baitMode').querySelector('option[value="normal"]').textContent='普通蚯蚓（'+state.bait+'）';$('baitMode').querySelector('option[value="premium"]').textContent='鲜虾鱼饵（'+state.premium+'）';$('baitMode').querySelector('option[value="deep"]').textContent='深海诱饵（'+(state.deepBait||0)+'）';$('baitMode').querySelector('option[value="mutant"]').textContent='变异闪光饵（'+(state.mutantBait||0)+'）';renderBaitControl();
+ $('todayCount').textContent=state.todayCaught;$('rodStat').textContent='Lv.'+state.rod;$('lineStat').textContent='Lv.'+state.line;
+ const need=100+(state.level-1)*65;$('xpText').textContent=state.xp+' / '+need;$('xpBar').style.width=Math.min(100,state.xp/need*100)+'%';$('levelTip').textContent=state.level>=10?'你已经是经验丰富的海上老手了！':'再获得 '+(need-state.xp)+' 点经验即可升级。等级提升会略微提高收线效率。';
+ $('locationTitle').textContent=regions[state.region].name;$('locationDesc').textContent=regions[state.region].desc;
+ const sel=$('locationSelect');sel.innerHTML=regions.map((r,i)=>{const unlocked=i<state.boat;return `<option value="${i}" ${i===state.region?'selected':''}>${unlocked?'🗺️ ':'🔒 '}${r.name}${unlocked?'':' · 需要渔船 Lv.'+(i+1)}</option>`}).join('');
+ renderCatch();renderUpgrades();renderShop();renderBook();renderOrders();updateWorldLabel();updateAction();
+}
+function renderCatch(){const list=$('catchList');if(!state.inventory.length){list.innerHTML='<div class="empty">鱼篓还是空的，去海上试试手气吧！</div>';}else{list.innerHTML=state.inventory.slice(-5).reverse().map((f,i)=>`<div class="catch-row"><div class="fish-emoji">${f.emoji}</div><div class="catch-info"><b>${f.name} <span style="color:#9babb0;font-weight:500">${f.weight.toFixed(1)} kg</span></b><small>${f.variant&&f.variant!=='普通'?`<b style="color:${f.variant==='黄金变异'?'#c58a12':'#7895a8'}">${f.variant}</b> · `:''}${f.rarity} · 美味度 ${'★'.repeat(f.stars)}</small></div><div class="catch-price">${money(f.value)}🪙</div></div>`).join('')+(state.inventory.length>5?`<div class="subtle">还有 ${state.inventory.length-5} 条鱼在鱼篓里…</div>`:'');}
+ const total=totalInventory();$('sellBtn').disabled=!state.inventory.length;$('sellBtn').textContent=`卖出全部鱼获 · ${money(total)} 金币`;
+}
+function renderUpgrades(){
+ const data=[['rod','🎣','鱼竿','提高大型鱼出现率与可钓体型上限',state.rod],['line','🧵','鱼线','提高承重与韧性，降低大鱼挣脱风险',state.line],['hook','🪝','鱼钩','提高大型鱼咬钩率及白银、黄金变异机会',state.hook]];
+ $('upgradeSummary').innerHTML=data.map(([key,icon,name,desc,lvl])=>{
+   const max=EQUIP_MAX,cost=upgradeCost(key,lvl+1),nextStageLevel=Math.min(max,Math.floor((lvl-1)/5)*5+6);
+   const stageText=lvl>=max?'已达到最高品质':`下一品质：${equipRank(nextStageLevel)}（Lv.${nextStageLevel}）`;
+   return `<div class="upgrade"><div class="uhead"><div class="uicon">${icon}</div><div><b>${name}</b><div class="subtle">${equipRank(lvl)} · Lv.${lvl}/${max}</div></div></div><p>${desc}</p><p class="subtle">${stageText}</p><button class="buy" ${lvl>=max?'disabled':''} data-buy="${key}">${lvl>=max?'已达30级':'升级 · '+money(cost)+'🪙'}</button></div>`;
+ }).join('');
+}
+function renderShop(){const items=[{key:'bait',icon:wormIconSvg(),name:'普通蚯蚓 ×10',desc:'基础鱼饵，适合常见鱼种。',price:30},{key:'premium',icon:'🦐',name:'鲜虾鱼饵 ×5',desc:'提高稀有、珍稀和传说鱼出现率。',price:180},{key:'deep',icon:'🌌',name:'深海诱饵 ×5',desc:'更容易钓到大体型、高价值和高稀有度鱼。',price:650},{key:'mutant',icon:'✨',name:'变异闪光饵 ×3',desc:'显著提高白银与黄金变异鱼出现率。',price:1600},{key:'rod',icon:'🎣',name:'升级鱼竿',desc:'最高30级：提高大型鱼出现率与可钓体型上限。',price:upgradeCost('rod',state.rod+1),level:state.rod,max:30},{key:'line',icon:'🧵',name:'升级鱼线',desc:'最高30级：提升承重与韧性，降低大型鱼挣脱风险。',price:upgradeCost('line',state.line+1),level:state.line,max:30},{key:'hook',icon:'🪝',name:'升级鱼钩',desc:'最高30级：提高大鱼咬钩率及变异机会。',price:upgradeCost('hook',state.hook+1),level:state.hook,max:30},{key:'boat',icon:'⛵',name:'升级渔船',desc:'共8级；每升1级解锁对应的新海域。',price:upgradeCosts.boat[state.boat]||0,level:state.boat,max:8}];$('shopGrid').innerHTML=items.map(it=>`<div class="market-card"><div style="font-size:25px;margin-bottom:8px">${it.icon}</div><h4>${it.name}</h4><p>${it.desc}</p>${it.level?`<div class="subtle" style="font-size:11px;margin:2px 0 5px">当前等级：Lv.${it.level}/${it.max}</div>`:''}<div class="price">${it.level>=it.max?'已达到最高等级':money(it.price)+' 金币'}</div><button class="buy ${it.key==='boat'?'gold':''}" style="margin-top:10px" data-shop="${it.key}" ${it.level>=it.max?'disabled':''}>${it.level>=it.max?'已满级':'购买'}</button></div>`).join('');$('shopGrid').querySelectorAll('[data-shop]').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.shop)))}
+function renderBook(){
+ const q=($('fishSearch')?.value||'').trim().toLowerCase(),rarity=$('fishRarityFilter')?.value||'all';
+ const all=Object.entries(fishDB).map(([key,f])=>({key,f,regionIndex:regions.findIndex(r=>r.fish.includes(key))}));
+ const available=all.filter(x=>x.regionIndex>=0&&state.unlockedRegions.includes(x.regionIndex));
+ const caught=all.filter(x=>(state.discovered[x.key]||0)>0);
+ const variants=Object.values(state.discoveredVariants||{}).reduce((n,v)=>n+['普通','白银变异','黄金变异'].filter(k=>(v?.[k]||0)>0).length,0);
+ $('bookProgress').textContent=`已开放鱼种 ${available.length}/${all.length} · 已发现 ${caught.length} 种 · 已收集变异 ${variants} 类`;
+ const filtered=all.filter(({key,f,regionIndex})=>{const open=regionIndex>=0&&state.unlockedRegions.includes(regionIndex);const fact=fishFacts[key]||{};return (rarity==='all'||f.rarity===rarity)&&(!q||[f.name,f.desc,regions[regionIndex]?.name,fact.habitat].join(' ').toLowerCase().includes(q))&&(open||!q||[regions[regionIndex]?.name||''].join(' ').toLowerCase().includes(q));});
+ $('bookFilterCount').textContent=`当前显示 ${filtered.length} 种 · 已开放钓场中的鱼会显示名称`;
+ $('encyclopedia').innerHTML=filtered.map(({key,f,regionIndex})=>{
+  const open=regionIndex>=0&&state.unlockedRegions.includes(regionIndex),seen=(state.discovered[key]||0)>0,v=state.discoveredVariants?.[key]||{},fact=fishFacts[key]||{habitat:'海洋水域',depth:'未知',times:['全天'],food:'小型海洋生物',cook:'依种类而异',tip:'探索不同海域寻找它。'};
+  const fishName=open?f.name:'未解锁鱼种',emoji=open?(seen?f.emoji:'🐟'):'🔒';
+  const chip=(label,color,count)=>`<span style="display:inline-flex;gap:4px;align-items:center;border-radius:99px;padding:4px 7px;background:${color};font-size:10px;margin:2px">${label} ${count?'×'+count:'未收集'}</span>`;
+  const variantHTML=open?chip('普通','#eaf3f6',v['普通']||0)+chip('白银 ✨','#edf1f6',v['白银变异']||0)+chip('黄金 🌟','#fff3d6',v['黄金变异']||0):'<span>解锁对应钓场后查看鱼种和变异收集情况</span>';
+  return `<div class="fish-card ${open?'':'locked'}"><div class="big">${emoji}</div><b>${fishName}</b><div class="stars">${open?stars(f.stars):'🔒 未开放'}</div><small>${open?`${f.rarity} · ${regions[regionIndex].name}<br>${seen?`已钓获 ${state.discovered[key]} 次 · 参考价 ${f.base} 金币/kg`:'已开放，可在该钓场钓获'}<br>${f.desc}`:`解锁「${regions[regionIndex]?.name||'未知钓场'}」后开放`}</small><div style="margin-top:7px;line-height:1.9">${variantHTML}</div>${open?`<div class="fish-facts"><span><strong>栖息：</strong>${fact.habitat}</span><span><strong>水深：</strong>${fact.depth}</span><span><strong>活跃：</strong>${fact.times.join('、')}</span><span><strong>食物：</strong>${fact.food}</span></div>`:''}</div>`;
+ }).join('');
+}
+function renderOrders(){const info=worldInfo();if(!state.dailyOrders.length||state.orderDay!==info.day||state.dailyOrders.some(o=>!Array.isArray(o.items)))generateDailyOrders(info.day);$('orderDayText').textContent=`第 ${info.day+1} 天 · 每个游戏日自动刷新`;$('orderRefreshInfo').textContent='本批订单不会中途过期；进入新的一天后自动更换';$('orderGrid').innerHTML=state.dailyOrders.map((o,i)=>{const lines=o.items.map(it=>{const f=fishDB[it.fishKey],owned=state.inventory.filter(x=>x.key===it.fishKey).length;return `<div class="order-progress">${f.emoji} ${f.name} × ${it.qty}　·　鱼篓 ${owned}/${it.qty}</div>`}).join('');const ready=o.items.every(it=>state.inventory.filter(x=>x.key===it.fishKey).length>=it.qty);return `<div class="order-card ${o.done?'done':''}"><div class="order-top"><div class="order-fish">🍽️</div><div style="flex:1"><h4>随机组合收购单 #${i+1}</h4><div class="subtle">${o.items.length} 类鲜鱼 · 集齐全部种类才可交付</div></div></div><p>餐厅需要以下多种鱼获，全部备齐后可领取组合奖励。</p>${lines}<div class="order-tag">${o.done?'✓ 已完成':ready?'✓ 鱼获齐全':'组合订单 · 缺一不可'}</div><div class="order-reward">组合奖励：${money(o.reward)} 金币 · ${o.xp} 经验</div><div class="subtle">${o.done?'已交付':'本日订单 · 次日自动更新'}</div><button class="buy ${o.done?'':'gold'}" data-order="${o.id}" ${o.done||!ready?'disabled':''}>${o.done?'已交付':ready?'交付整张订单':'鱼获尚未集齐'}</button></div>`}).join('');$('orderIntro').textContent='餐厅每天按游戏内时间发布随机多鱼种组合订单。当前订单整天保留，不会中途过期；进入新的一天后自动刷新。';}
+function updateWorldLabel(){const info=worldInfo();$('weatherLabel').textContent=`${info.weather.icon} ${info.weather.name} · ${info.phaseLabel} ${clockText(info)} · ${info.weather.desc}`;const icon=info.phaseLabel==='早晨'?'🌅':info.phaseLabel==='中午'?'☀️':'🌙';$('gameClockIcon').textContent=icon;$('gameClockPhase').textContent=info.phaseLabel;$('gameClockText').textContent=clockText(info);$('gameDayText').textContent=`第${info.day+1}天`;$('gameDayProgress').style.width=(info.progress*100).toFixed(1)+'%';$('orderDayText').textContent=`第 ${info.day+1} 天 · 每个游戏日自动刷新`; }
+function buy(key){
+ let cost=0;
+ if(key==='bait')cost=30;else if(key==='premium')cost=180;else if(key==='deep')cost=650;else if(key==='mutant')cost=1600;else cost=key==='boat'?(upgradeCosts.boat[state.boat]||0):upgradeCost(key,(state[key]||1)+1);
+ const maxLevel=key==='boat'?8:EQUIP_MAX;
+ if(!['bait','premium','deep','mutant'].includes(key)&&state[key]>=maxLevel){toast(key==='boat'?'渔船已经达到8级，全部海域已开放！':'这件渔具已经达到30级满级！');return;}
+ if(state.money<cost){toast('金币不够，先去钓些鱼卖钱吧！');return;}
+ state.money-=cost;
+ if(key==='bait')state.bait+=10;
+ else if(key==='premium')state.premium+=5;
+ else if(key==='deep')state.deepBait=(state.deepBait||0)+5;
+ else if(key==='mutant')state.mutantBait=(state.mutantBait||0)+3;
+ else{
+   state[key]++;
+   if(key==='boat'){
+     state.unlockedRegions=Array.from({length:state.boat},(_,i)=>i);
+     const unlocked=regions[state.boat-1];
+     toast(`渔船升至 Lv.${state.boat}！已解锁海域「${unlocked.name}」！`);
+   }else toast(({rod:'鱼竿',line:'鱼线',hook:'鱼钩'}[key]||'装备')+'升级至 Lv.'+state[key]+'！属性已提升。');
+ }
+ save();render();
+}
+function setPhase(p){phase=p;updateAction();}
+function updateAction(){const b=$('actionBtn');b.className='action';const hk=$('hookKey');if(hk){const labels={idle:'抛竿',waiting:'等待咬钩',bite:'提竿！',fight:'收线！'};hk.innerHTML='🎣<span>'+(labels[phase]||'钓鱼')+'</span>';const gs=$('gameStatus');if(gs)gs.textContent=phase==='idle'?'鱼漂准备就绪 · 点击右下角抛竿':phase==='waiting'?'鱼饵已入水 · 留意鱼漂':phase==='bite'?'鱼咬钩了！马上提竿！':'点击收线 · 注意鱼线张力';}if(phase==='idle'){b.textContent='抛竿开始钓鱼';b.disabled=!([state.bait,state.premium,state.deepBait||0,state.mutantBait||0].some(v=>v>0));$('hint').textContent=(state.bait<=0&&state.premium<=0&&(state.deepBait||0)<=0&&(state.mutantBait||0)<=0)?'鱼饵用完了，去商店购买一些吧。':'点击抛竿，等待鱼咬钩。看到提示后及时提竿，再掌握节奏收线！';$('sceneStatus').textContent='鱼漂准备就绪，开始今天的收获吧。';$('catchProgressText').textContent='尚未上钩';$('catchProgress').style.width='0%';$('tensionText').textContent='—';$('tensionBar').style.width='0%';}
+ else if(phase==='waiting'){b.textContent='等待鱼咬钩…';b.disabled=true;$('hint').textContent='鱼饵已经入水，留意鱼漂的动静。鱼咬钩后，及时点击“提竿！”';$('sceneStatus').textContent='鱼漂轻轻晃动，耐心等待…';}
+ else if(phase==='bite'){b.textContent='⚡ 提竿！';b.disabled=false;b.classList.add('hook');$('hint').textContent='有鱼咬钩了！快点击提竿，错过时机鱼就会跑掉！';$('sceneStatus').textContent='有鱼上钩！快提竿！';}
+ else if(phase==='fight'){b.textContent='收线！';b.disabled=false;b.classList.add('reel');$('hint').textContent='点击“收线”增加进度，但张力太高会断线。松一松，等张力下降再收！';$('sceneStatus').textContent='鱼正在挣扎，稳住鱼线！';$('catchProgressText').textContent=Math.floor(fightProgress)+'%';$('catchProgress').style.width=fightProgress+'%';$('tensionText').textContent=Math.floor(tension)+'%';$('tensionBar').style.width=tension+'%';}}
+function cast(){if(phase!=='idle')return;selectedBaitType=state.baitMode||'normal';const baitKeys={normal:'bait',premium:'premium',deep:'deepBait',mutant:'mutantBait'};if((state[baitKeys[selectedBaitType]]||0)>0){state[baitKeys[selectedBaitType]]--;}else{const fallback=['normal','premium','deep','mutant'].find(t=>(state[baitKeys[t]]||0)>0);if(!fallback){toast('没有鱼饵了，去商店买一些吧。');return;}selectedBaitType=fallback;state.baitMode=fallback;state[baitKeys[fallback]]--;toast('所选鱼饵不足，已自动切换为'+({normal:'普通蚯蚓',premium:'鲜虾鱼饵',deep:'深海诱饵',mutant:'变异闪光饵'}[fallback]));}selectedBaitPremium=selectedBaitType!=='normal';state.castCount++;save();playSfx('cast');startSeaAmbience();setPhase('waiting');const wait=1600+Math.random()*3300;clearTimeout(biteTimer);biteTimer=setTimeout(()=>{if(phase!=='waiting')return;selectedFish=weightedFish(selectedBaitType);playSfx('bite');setPhase('bite');biteDeadline=Date.now()+2600;setTimeout(()=>{if(phase==='bite'&&Date.now()>=biteDeadline){setPhase('idle');toast('哎呀，鱼跑掉了！下次提竿快一点。');}},2650);},wait);render();}
+function hook(){if(phase!=='bite')return;if(Date.now()>biteDeadline){setPhase('idle');toast('慢了一步，鱼已经跑掉了！');return;}fightProgress=0;tension=18;lastReel=0;fightWeightEstimate=selectedFish.min+Math.random()*(selectedFish.max-selectedFish.min);fightWeightEstimate*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);playSfx('hook');setPhase('fight');clearInterval(fightTimer);fightTimer=setInterval(()=>{if(phase!=='fight')return;const load=(selectedFish?selectedFish.diff:1)+(selectedFish?({普通:0,稀有:.7,珍稀:1.4,传说:2.2}[selectedFish.rarity]||0):0)+Math.min(2,(fightWeightEstimate||0)/25);tension=Math.max(8,tension-(2.5+state.line*.3)+Math.sin(anim*5)*load*.55);fightProgress=Math.max(0,fightProgress-.08);if(tension>=100){endFight(false,'鱼线承受不住大鱼的冲击，断掉了！升级鱼线可以提高韧性。');return;}if(Date.now()-fightStarted>50000){endFight(false,'鱼挣脱了！下次试着更稳地控制收线节奏。');return;}updateAction();},100);fightStarted=Date.now();}
+let fightStarted=0;
+function reel(){if(phase!=='fight')return;let now=Date.now();if(now-lastReel<420)return;lastReel=now;playSfx('reel');const diff=selectedFish.diff;let gain=(9.5+state.rod*2.4+state.hook*1.15+state.level*.22)/diff;let massLoad=Math.min(7,(fightWeightEstimate||0)*.08);let rarityLoad=({普通:0,稀有:1.5,珍稀:3,传说:5}[selectedFish.rarity]||0);let strain=(13.5+diff*3.4+massLoad+rarityLoad)-state.line*2.0-state.hook*.65;if(worldInfo().weather.id==='windy')strain+=2.8;if(tension>78)gain*=.45;tension=Math.min(100,tension+strain);fightProgress=Math.min(100,fightProgress+gain);updateAction();if(fightProgress>=100)endFight(true);}
+function endFight(success,msg){clearInterval(fightTimer);if(!success){setPhase('idle');toast(msg);return;}let f=selectedFish;playSfx('catch');let weight=f.min+Math.random()*(f.max-f.min);weight*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);weight=Math.min(f.max*(1+Math.min(.8,(state.rod-1)*.008)),weight);let tasteFactor=.58+f.stars*.17;let rarityBonus=f.rarity==='普通'?1:f.rarity==='稀有'?1.15:f.rarity==='珍稀'?1.35:1.6;let value=Math.max(2,Math.round(f.base*weight*tasteFactor*rarityBonus*(f.variantMultiplier||1)));let fishKey=f.key||Object.keys(fishDB).find(k=>fishDB[k]===f);let caught={key:fishKey,name:f.name+(f.variant&&f.variant!=='普通'?'·'+f.variant:''),emoji:f.emoji,rarity:f.rarity,variant:f.variant||'普通',stars:f.stars,weight,value};const firstDiscovery=!state.discovered[caught.key];state.inventory.push(caught);state.discovered[caught.key]=(state.discovered[caught.key]||0)+1;state.discoveredVariants[caught.key]=state.discoveredVariants[caught.key]||{普通:0,白银变异:0,黄金变异:0};state.discoveredVariants[caught.key][caught.variant]=(state.discoveredVariants[caught.key][caught.variant]||0)+1;state.totalCaught++;state.todayCaught++;const discoveryBonus=firstDiscovery?30+f.stars*18+(f.rarity==='传说'?100:f.rarity==='珍稀'?45:f.rarity==='稀有'?20:0):0;state.money+=discoveryBonus;let xp=18+Math.round(weight*3)+f.stars*4+(firstDiscovery?25:0);state.xp+=xp;let need=100+(state.level-1)*65;let leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}if(!state.bestFish||weight>state.bestFish.weight)state.bestFish={name:f.name,weight};save();setPhase('idle');render();showCatchModal(caught,xp,leveled,discoveryBonus,firstDiscovery);}
+function showCatchModal(f,xp,leveled,discoveryBonus=0,firstDiscovery=false){$('modalContent').innerHTML=`<div style="font-size:42px;margin-bottom:8px">${f.emoji}</div><h2>钓到 ${f.name}！</h2><p>这条鱼重 <b>${f.weight.toFixed(1)} kg</b>，稀有度：${f.rarity}。<br>美味程度：<span class="stars">${stars(f.stars)}</span><br>餐馆估价：<b style="color:#ad7624">${money(f.value)} 金币</b><br>获得经验：+${xp}${firstDiscovery?'<br><b style="color:#24836a">📖 首次发现奖励：+'+money(discoveryBonus)+' 金币、额外经验！</b>':''}${leveled?'<br><b style="color:#24836a">🎉 等级提升！现在是渔夫 Lv.'+state.level+'</b>':''}</p>`;openModal('继续钓鱼','查看图鉴');$('modalPrimary').onclick=()=>{closeModal();};$('modalSecondary').onclick=()=>{closeModal();document.querySelector('[data-page="book"]').click();};}
+function deliverOrder(id){const order=state.dailyOrders.find(o=>o.id===id);if(!order||order.done||!Array.isArray(order.items))return;for(const it of order.items){const owned=state.inventory.filter(f=>f.key===it.fishKey).length;if(owned<it.qty){toast('组合鱼获还没有集齐，所有鱼种都要准备好！');return;}}for(const it of order.items){let removed=0;state.inventory=state.inventory.filter(f=>{if(f.key===it.fishKey&&removed<it.qty){removed++;return false;}return true;});}state.money+=order.reward;state.xp+=order.xp;state.restaurantIncome=(state.restaurantIncome||0)+order.reward;state.restaurantCustomers=(state.restaurantCustomers||0)+Math.max(2,order.items.length*3);state.restaurantRep=(state.restaurantRep||0)+order.items.length*12+Math.round(order.reward/100);state.restaurantXp=(state.restaurantXp||0)+order.xp+order.items.length*20;let rNeed=restaurantNeed();while(state.restaurantXp>=rNeed){state.restaurantXp-=rNeed;state.restaurantLevel=(state.restaurantLevel||1)+1;rNeed=restaurantNeed();}let need=100+(state.level-1)*65,leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}order.done=true;save();render();toast(`组合订单交付成功！餐厅获得口碑与顾客，收入 ${money(order.reward)} 金币${leveled?'，渔夫升级了！':''}`);}
+function openModal(primary,secondary){$('modalBack').classList.add('show');$('modalBack').querySelector('.modal').classList.remove('wide');$('modalPrimary').textContent=primary;$('modalSecondary').textContent=secondary;$('modalSecondary').style.display='';}
+function closeModal(){$('modalBack').classList.remove('show');}
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#soundTest'))playSfx('click');if(soundPrefs.enabled&&musicPrefs.enabled){audioReady();startGameMusic();}},{capture:true});
+$('closeModal').onclick=closeModal;$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeModal()});
+$('actionBtn').addEventListener('click',()=>{if(phase==='idle')cast();else if(phase==='bite')hook();else if(phase==='fight')reel();});
+$('baitLaunch').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const menu=$('baitMenu');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);menu.style.display=open?'grid':'none';menu.setAttribute('aria-hidden',String(!open));$('baitLaunch').setAttribute('aria-expanded',String(open));});$('baitMenu').addEventListener('click',e=>e.stopPropagation());document.addEventListener('click',e=>{if(!e.target.closest('#baitControl')){const m=$('baitMenu');if(m){m.classList.remove('open');m.style.display='none';m.setAttribute('aria-hidden','true');$('baitLaunch').setAttribute('aria-expanded','false');}}});
+$('baitMode').addEventListener('change',e=>{state.baitMode=e.target.value;const counts={normal:state.bait,premium:state.premium,deep:state.deepBait||0,mutant:state.mutantBait||0};if((counts[state.baitMode]||0)<=0){state.baitMode='normal';e.target.value='normal';toast('这种鱼饵数量不足，请先去商店购买。');}save();updateAction();});
+$('sellBtn').addEventListener('click',()=>{if(!state.inventory.length)return;let total=totalInventory(),count=state.inventory.length;state.money+=total;state.inventory=[];playSfx('sell');save();render();toast(`卖出了 ${count} 条鱼，获得 ${money(total)} 金币！`);});
+$('locationSelect').addEventListener('change',e=>{let n=+e.target.value;if(phase!=='idle'){toast('请先结束当前垂钓，再更换海域。');e.target.value=state.region;return;}const r=regions[n];if(n>=state.boat){toast('需要先将渔船升级到 Lv.'+(n+1)+'，才能前往「'+r.name+'」。');e.target.value=state.region;return;}state.region=n;save();render();toast('抵达 '+regions[n].name+'！');});
+$('hookKey').addEventListener('click',e=>{e.stopPropagation();if(phase==='idle'){const hasBait=[state.bait,state.premium,state.deepBait||0,state.mutantBait||0].some(v=>Number(v)>0);if(!hasBait){toast('鱼饵用完了，去商店购买一些吧。');return;}cast();}else if(phase==='bite')hook();else if(phase==='fight')reel();else if(phase==='waiting')toast('鱼漂正在等待咬钩，留意鱼漂！');});
+function openCodexModal(){
+ renderBook();$('modalBack').querySelector('.modal').classList.add('wide');
+ $('modalContent').innerHTML=`<h2>📖 海洋图鉴</h2><div class="modal-summary">已开放鱼种 ${regions.filter((r,i)=>state.unlockedRegions.includes(i)).reduce((n,r)=>n+r.fish.length,0)} 种 · 已发现 ${Object.values(state.discovered).filter(n=>n>0).length} 种</div><p>每种已开放鱼类分别记录普通、白银变异、黄金变异。锁定海域的鱼会显示解锁条件。</p><div class="encyclopedia">${$('encyclopedia').innerHTML}</div>`;
+ openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
+}
+function openShopModal(){
+ renderShop();
+ $('modalBack').querySelector('.modal').classList.add('wide');
+ $('modalContent').innerHTML=`<h2>🛒 渔具商店</h2><div class="modal-summary">当前金币：🪙 ${money(state.money)} · 购买鱼饵与渔具</div><div class="market-grid">${$('shopGrid').innerHTML}</div>`;
+ openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
+}
+function openRestaurantModal(){
+ renderOrders();
+ $('modalBack').querySelector('.modal').classList.add('wide');
+ $('modalContent').innerHTML=`<h2>🍽️ 海湾餐厅</h2><div class="modal-summary">随机组合订单 · 每个游戏日自动刷新一次（现实时间8分钟），订单整天保留，不会中途过期。</div><div class="market-grid" id="restaurantModalOrders">${$('orderGrid').innerHTML}</div>`;
+ openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
+}
+function openStrengthenModal(){
+ renderUpgrades();
+ $('modalContent').innerHTML=`<h2>⚙️ 装备强化</h2><div class="modal-summary">当前金币：🪙 ${money(state.money)} · 鱼竿、鱼线、鱼钩最高30级 · 每5级突破一个品质阶段</div><div class="upgrade-grid">${$('upgradeSummary').innerHTML}</div>`;
+ openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
+}
+function updateMenuSaveInfo(){
+ const info=$('menuSaveInfo'),cont=$('continueGameBtn');if(!info||!cont)return;
+ cont.disabled=!hasSaveData;
+ if(hasSaveData){info.textContent=`已保存进度 · 渔夫 Lv.${state.level||1} · ${money(state.money||0)} 金币 · 已钓获 ${money(state.totalCaught||0)} 条`;}
+ else{info.textContent='尚未开始游戏 · 开始你的第一次出海';}
+}
+function showMainMenu(){gameActive=false;gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||gameClockElapsedMs);clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();$('modalBack').classList.remove('show');$('mainMenu').style.display='flex';updateMenuSaveInfo();}
+function resumeSavedGame(){if(!hasSaveData){toast('还没有存档，先开始一场新游戏吧。');return;}gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameClockStartedAt=Date.now();gameActive=true;phase='idle';ensureDailyOrders();render();$('mainMenu').style.display='none';}
+function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},dailyOrders:[],unlockedRegions:[0],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);ensureDailyOrders();render();save();$('mainMenu').style.display='none';}
+function confirmNewGame(){
+ if(!hasSaveData){beginNewGame();return;}
+ $('modalContent').innerHTML='<h2>🌊 开始新游戏？</h2><p>开始新游戏会覆盖当前本机存档。你也可以选择“继续游戏”保留原来的金币、鱼获、装备和海域进度。</p>';
+ openModal('开始新游戏','返回');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=()=>{closeModal();beginNewGame();};
+}
+function saveAndExitToMenu(){save();gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameActive=false;clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();save();$('modalBack').classList.remove('show');$('mainMenu').style.display='flex';updateMenuSaveInfo();}
+function openSaveExitConfirm(){
+ $('modalContent').innerHTML=`<h2>💾 保存并退出</h2><div class="modal-summary">将保存你的金币、鱼获、鱼饵、装备等级、海域解锁和餐厅订单，并返回游戏主菜单。退出后游戏内时间暂停，继续游戏时从保存的位置接着走。</div>`;
+ openModal('保存并退出','继续游戏');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=saveAndExitToMenu;
+}
+function openSettingsModal(){
+ $('modalContent').innerHTML=`<h2>⚙️ 游戏设置</h2><div class="modal-summary">调整原创海湾背景音乐、海浪与钓鱼音效。背景音乐会循环播放，设置保存在当前浏览器。</div>
+ <div class="settings-row"><span>背景音乐（循环播放）</span><input class="settings-toggle" id="musicEnabled" type="checkbox" ${musicPrefs.enabled?'checked':''}></div>
+ <div class="settings-row"><span>音乐音量</span><input id="musicVolume" type="range" min="0" max="100" value="${Math.round(musicPrefs.volume*100)}"><b id="musicVolumeText">${Math.round(musicPrefs.volume*100)}%</b></div>
+ <div class="settings-row"><span>音效开关</span><input class="settings-toggle" id="soundEnabled" type="checkbox" ${soundPrefs.enabled?'checked':''}></div>
+ <div class="settings-row"><span>音量大小</span><input id="soundVolume" type="range" min="0" max="100" value="${Math.round(soundPrefs.volume*100)}"><b id="soundVolumeText">${Math.round(soundPrefs.volume*100)}%</b></div>
+ <button class="settings-test" id="soundTest">🔊 播放测试音效</button><p class="subtle">原创轻松海湾主题循环播放；另含抛竿、咬钩、提竿、收线、钓获和金币提示音。首次点击游戏后浏览器才允许播放声音。</p>${gameActive?'<button class="settings-exit-btn" id="saveExitBtn">💾 保存并退出到主菜单</button>':''}`;
+ openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
+ $('musicEnabled').addEventListener('change',e=>{musicPrefs.enabled=e.target.checked;applyMusicPrefs();});
+ $('musicVolume').addEventListener('input',e=>{musicPrefs.volume=Number(e.target.value)/100;$('musicVolumeText').textContent=e.target.value+'%';gameStorage.setItem('hw_music_volume',String(musicPrefs.volume));});
+ $('soundEnabled').addEventListener('change',e=>{soundPrefs.enabled=e.target.checked;applySoundPrefs();if(soundPrefs.enabled){audioReady();startSeaAmbience();startGameMusic();playSfx('click');}});
+ $('soundVolume').addEventListener('input',e=>{soundPrefs.volume=Number(e.target.value)/100;$('soundVolumeText').textContent=e.target.value+'%';if(ambientGain)ambientGain.gain.value=.035*soundPrefs.volume;applySoundPrefs();});
+ $('soundTest').addEventListener('click',()=>{if(!soundPrefs.enabled){toast('请先打开音效开关。');return;}audioReady();playSfx('catch');startSeaAmbience();});
+ const saveExit=$('saveExitBtn');if(saveExit)saveExit.addEventListener('click',openSaveExitConfirm);
+}
+$('settingsBtn').addEventListener('click',openSettingsModal);
+$('startGameBtn').addEventListener('click',confirmNewGame);
+$('continueGameBtn').addEventListener('click',resumeSavedGame);
+$('menuSettingsBtn').addEventListener('click',openSettingsModal);
+$('codexBtn').addEventListener('click',openCodexModal);
+$('shopBtn').addEventListener('click',openShopModal);
+function openBackpack(){
+ const total=totalInventory(),count=state.inventory.length;
+ const rows=count?state.inventory.slice().reverse().map(f=>`<div class="catch-row"><div class="fish-emoji">${f.emoji}</div><div class="catch-info"><b>${f.name} <span style="color:#9babb0;font-weight:500">${Number(f.weight).toFixed(1)} kg</span></b><small>${f.variant&&f.variant!=='普通'?`<b style="color:${f.variant==='黄金变异'?'#c58a12':'#7895a8'}">${f.variant}</b> · `:''}${f.rarity} · 美味度 ${'★'.repeat(f.stars)}</small></div><div class="catch-price">${money(f.value)}🪙</div></div>`).join(''):'<div class="empty">背包还是空的，去海上钓几条鱼吧！</div>';
+ $('modalContent').innerHTML=`<h2>🎒 我的背包</h2><div class="backpack-summary"><span>鱼获 ${count} 条</span><span>全部出售可得 ${money(total)} 金币</span></div><div class="backpack-modal-content">${rows}</div>`;
+ openModal('一键卖出全部','关闭背包');
+ $('modalPrimary').disabled=!count;$('modalPrimary').style.opacity=count?'1':'.5';
+ $('modalPrimary').onclick=()=>{if(!state.inventory.length){closeModal();return;}const sold=state.inventory.length,earned=totalInventory();state.money+=earned;state.inventory=[];save();render();closeModal();toast(`一键卖出 ${sold} 条鱼，获得 ${money(earned)} 金币！`);};
+ $('modalSecondary').onclick=closeModal;
+}
+$('backpackBtn').addEventListener('click',openBackpack);
+$('restaurantBtn').addEventListener('click',openRestaurantModal);
+function openProfileModal(){
+ renderProfile();
+ const page=$('page-profile');
+ $('modalContent').innerHTML=page?`<div class="profile-modal-copy">${page.innerHTML}</div>`:'<h2>👤 个人中心</h2><p>渔夫档案暂时无法显示。</p>';
+ openModal('关闭个人中心','');
+ $('modalSecondary').style.display='none';
+ $('modalPrimary').onclick=closeModal;
+}
+$('profileBtn').addEventListener('click',openProfileModal);
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+b.dataset.page));if(b.dataset.page==='profile')renderProfile();if(b.dataset.page==='orders'){renderRestaurantStats();renderOrders();}}));
+$('fishSearch').addEventListener('input',renderBook);$('fishRarityFilter').addEventListener('change',renderBook);
+$('upgradeSummary').addEventListener('click',e=>{let b=e.target.closest('[data-buy]');if(b)buy(b.dataset.buy)});
+$('modalContent').addEventListener('click',e=>{let order=e.target.closest('[data-order]');if(order){deliverOrder(order.dataset.order);openRestaurantModal();return;}let b=e.target.closest('[data-buy]');if(b){buy(b.dataset.buy);openStrengthenModal();return;}let shop=e.target.closest('[data-shop]');if(shop){buy(shop.dataset.shop);openShopModal();}});
+$('orderGrid').addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b)deliverOrder(b.dataset.order);});
+// 餐厅订单不再手动刷新；仅在游戏日切换时自动更新。
+// Canvas sea scene
+const canvas=$('seaCanvas'),ctx=canvas.getContext('2d');let W=1000,H=562;function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],world=worldInfo(),weather=world.weather;let skyTop=world.phaseLabel==='晚上'?'#172f4c':world.phaseLabel==='早晨'?'#e9bda6':reg.sky;let skyBottom=world.phaseLabel==='晚上'?'#657d91':world.phaseLabel==='早晨'?'#f2d6bd':'#d8eee2';if(weather.id==='rainy'){skyTop='#8199a4';skyBottom='#b4c9c9';}if(weather.id==='windy'){skyTop='#9bb9c2';skyBottom='#d0e0dc';}let sky=ctx.createLinearGradient(0,0,0,300);sky.addColorStop(0,skyTop);sky.addColorStop(1,skyBottom);ctx.fillStyle=sky;ctx.fillRect(0,0,W,280);
+ // sunrise, midday sun, and evening moon: three clear visual phases
+ if(world.phaseLabel==='晚上'){ctx.fillStyle='#e7f2f4';ctx.beginPath();ctx.arc(810,93,27,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(810,93,43,0,Math.PI*2);ctx.fill();}else{const sunX=world.phaseLabel==='早晨'?175:810;const sunY=world.phaseLabel==='早晨'?155:93;ctx.fillStyle=weather.id==='rainy'?'#e5e8dc':'#fff4c9';ctx.beginPath();ctx.arc(sunX,sunY,weather.id==='cloudy'?30:39,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff9df55';ctx.beginPath();ctx.arc(sunX,sunY,58,0,Math.PI*2);ctx.fill();}
+ for(let i=0;i<4;i++){let x=((i*275+anim*9)%(W+180))-80,y=55+(i%2)*55;ctx.fillStyle=weather.id==='rainy'?'#dce7e8aa':weather.id==='cloudy'?'#ffffffb0':'#ffffff85';ctx.beginPath();ctx.ellipse(x,y,44,13,0,0,Math.PI*2);ctx.ellipse(x+27,y-8,31,17,0,0,Math.PI*2);ctx.ellipse(x+53,y,39,12,0,0,Math.PI*2);ctx.fill();}
+ // layered tropical islands, cliffs and tiny lighthouse
+ ctx.fillStyle='#477f78';ctx.beginPath();ctx.moveTo(0,272);ctx.quadraticCurveTo(90,222,175,249);ctx.quadraticCurveTo(260,184,360,247);ctx.quadraticCurveTo(420,222,500,270);ctx.lineTo(510,310);ctx.lineTo(0,310);ctx.fill();
+ ctx.fillStyle='#75a98a';ctx.beginPath();ctx.moveTo(0,268);ctx.quadraticCurveTo(110,216,205,258);ctx.quadraticCurveTo(300,204,420,265);ctx.lineTo(450,305);ctx.lineTo(0,305);ctx.fill();
+ ctx.fillStyle='#8bb89a';ctx.beginPath();ctx.moveTo(650,280);ctx.quadraticCurveTo(730,235,800,250);ctx.quadraticCurveTo(880,184,1000,248);ctx.lineTo(1000,310);ctx.lineTo(650,310);ctx.fill();
+ ctx.fillStyle='#d7c69a';ctx.fillRect(878,215,13,48);ctx.fillStyle='#f6f0d8';ctx.beginPath();ctx.moveTo(874,216);ctx.lineTo(895,216);ctx.lineTo(891,206);ctx.lineTo(878,206);ctx.closePath();ctx.fill();ctx.fillStyle='#cf6654';ctx.fillRect(879,203,11,5);ctx.fillStyle='#fff4c7';ctx.fillRect(882,222,5,8);
+ // palm silhouettes on islands
+ for(const [px,py,sc] of [[120,235,.8],[340,232,.62],[932,235,.7]]){ctx.save();ctx.translate(px,py);ctx.scale(sc,sc);ctx.strokeStyle='#72583c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(7,-28,2,-58);ctx.stroke();ctx.strokeStyle='#397b61';ctx.lineWidth=5;for(let a=-2.8;a<.3;a+=.62){ctx.beginPath();ctx.moveTo(2,-58);ctx.quadraticCurveTo(Math.cos(a)*24,-78+Math.sin(a)*10,Math.cos(a)*48,-58+Math.sin(a)*18);ctx.stroke();}ctx.restore();}
+ let sea=ctx.createLinearGradient(0,270,0,H);sea.addColorStop(0,reg.sea);sea.addColorStop(1,'#0d4967');ctx.fillStyle=sea;ctx.fillRect(0,270,W,H-270);
+ // distant water bands
+ for(let j=0;j<8;j++){let y=294+j*35;ctx.strokeStyle=`rgba(220,250,238,${.10-j*.007})`;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=W;x+=10){let waveAmp=weather.id==='windy'?8:weather.id==='rainy'?6:4;let yy=y+Math.sin(x*.018+anim*1.3+j)*waveAmp; if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.stroke();}
+ // moving wave highlights
+ for(let j=0;j<24;j++){let x=(j*53+anim*22)%(W+70)-35,y=310+(j*37)%235;ctx.strokeStyle='rgba(213,247,237,.20)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+14,y-4,x+29,y);ctx.stroke();}
+ // rain streaks on stormy days
+ if(weather.id==='rainy'){ctx.strokeStyle='rgba(232,246,249,.38)';ctx.lineWidth=1.4;for(let i=0;i<75;i++){let x=(i*97+anim*95)%(W+30),y=(i*53+anim*155)%(H+20);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y+17);ctx.stroke();}}
+ // underwater fish silhouettes
+ for(let i=0;i<7;i++){let x=(i*177+anim*(18+i*3))%(W+100)-50,y=365+(i*31)%150;let s=.45+(i%3)*.17;ctx.save();ctx.translate(x,y);ctx.scale(s, s);ctx.fillStyle='rgba(9,48,67,.25)';ctx.beginPath();ctx.ellipse(0,0,27,12,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-43,-12);ctx.lineTo(-43,12);ctx.closePath();ctx.fill();ctx.restore();}
+ // Eight visual boat tiers: the ship evolves with each newly unlocked sea.
+ const boatLevel=Math.max(1,Math.min(8,state.boat||1));
+ const boatPalettes=[
+  {hull:['#d99a5b','#a9673e','#75452f','#493b35'],trim:'#f6d99d',water:'#fff0c5',deck:'#e8b56f',deckTop:'#f5d49a',deckBottom:'#c58a50',roofTop:'#d98255',roofBottom:'#a94f3c',accent:'#f6d17f'},
+  {hull:['#e5ad62','#b97943','#805039','#4e392d'],trim:'#ffe1a0',water:'#fff4d0',deck:'#f0c27d',deckTop:'#ffe0a7',deckBottom:'#d49a5c',roofTop:'#e68b58',roofBottom:'#b95b3d',accent:'#ffd36e'},
+  {hull:['#d9a45f','#a96d42','#386f70','#244d5c'],trim:'#f4d59a',water:'#d9fbef',deck:'#e8bd7e',deckTop:'#f8dfad',deckBottom:'#c98c55',roofTop:'#d77a55',roofBottom:'#9c4f40',accent:'#73d4cf'},
+  {hull:['#9bb7c5','#3d7188','#244e67','#18384f'],trim:'#d9edf1',water:'#eafcff',deck:'#d7c69c',deckTop:'#f0e1b9',deckBottom:'#b89c6e',roofTop:'#4d9aa8',roofBottom:'#28687d',accent:'#66d5e5'},
+  {hull:['#e0c18b','#527f85','#1d5369','#15384f'],trim:'#f7df9c',water:'#e8fbff',deck:'#dfc18a',deckTop:'#f8e5b5',deckBottom:'#b88a55',roofTop:'#4a9da7',roofBottom:'#286477',accent:'#f2c46c'},
+  {hull:['#8ab9c4','#315f7b','#1b4563','#122d4b'],trim:'#d7e8ed',water:'#e7ffff',deck:'#d9c9a1',deckTop:'#f1e2bd',deckBottom:'#b8a075',roofTop:'#5c8eac',roofBottom:'#315d7e',accent:'#75d9e8'},
+  {hull:['#a6a0c9','#5d5b91','#383c70','#20294f'],trim:'#e2d7ff',water:'#f0edff',deck:'#d5c6df',deckTop:'#f2e5f4',deckBottom:'#a58ab5',roofTop:'#9278bd',roofBottom:'#594d89',accent:'#d7b6ff'},
+  {hull:['#e5c77d','#355f7b','#142f53','#101f3b'],trim:'#ffe6a1',water:'#f8f4dc',deck:'#e8d29a',deckTop:'#fff0c4',deckBottom:'#b68a4b',roofTop:'#e3a94f',roofBottom:'#95602f',accent:'#ffe08a'}
+ ];
+ const boatSkin=boatPalettes[boatLevel-1];
+ // Level-based starter-to-flagship boat: hull and fittings evolve without changing the scene layout.
+ let bx=235,by=316+Math.sin(anim*1.5)*4;ctx.save();ctx.translate(bx,by);
+ // soft shadow and wake
+ ctx.fillStyle='rgba(5,42,58,.30)';ctx.beginPath();ctx.ellipse(0,48,165,18,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='rgba(218,248,239,.28)';ctx.lineWidth=3;for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(-5,43+k*5,145-k*17,8,0,0,Math.PI);ctx.stroke();}
+ // deep mahogany hull with a pointed bow and rounded stern
+ let hg=ctx.createLinearGradient(0,0,0,82);hg.addColorStop(0,boatSkin.hull[0]);hg.addColorStop(.24,boatSkin.hull[1]);hg.addColorStop(.72,boatSkin.hull[2]);hg.addColorStop(1,boatSkin.hull[3]);ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(-158,-4);ctx.quadraticCurveTo(-110,7,-75,8);ctx.lineTo(88,8);ctx.quadraticCurveTo(130,7,158,-5);ctx.lineTo(126,49);ctx.quadraticCurveTo(105,72,0,78);ctx.quadraticCurveTo(-105,72,-126,49);ctx.closePath();ctx.fill();
+ // bright gunwale and waterline trim
+ ctx.strokeStyle=boatSkin.trim;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-151,-2);ctx.quadraticCurveTo(-20,13,0,12);ctx.quadraticCurveTo(95,12,151,-2);ctx.stroke();ctx.strokeStyle=boatSkin.water;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-132,9);ctx.quadraticCurveTo(0,24,132,9);ctx.stroke();
+ // inner hull highlight
+ ctx.fillStyle=boatSkin.deck;ctx.beginPath();ctx.moveTo(-125,7);ctx.quadraticCurveTo(0,22,125,7);ctx.lineTo(99,39);ctx.quadraticCurveTo(0,57,-99,39);ctx.closePath();ctx.fill();
+ // deck boards
+ let dg=ctx.createLinearGradient(0,-8,0,31);dg.addColorStop(0,boatSkin.deckTop);dg.addColorStop(1,boatSkin.deckBottom);ctx.fillStyle=dg;ctx.beginPath();ctx.moveTo(-116,1);ctx.lineTo(116,1);ctx.lineTo(88,31);ctx.lineTo(-88,31);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(111,69,42,.35)';ctx.lineWidth=1.5;for(let y=9;y<29;y+=7){ctx.beginPath();ctx.moveTo(-105+(y-9)*.7,y);ctx.lineTo(105-(y-9)*.7,y);ctx.stroke();}
+ // cabin body with rounded trim
+ ctx.fillStyle='#fff0cf';rr(-43,-69,83,70,10);ctx.fill();ctx.strokeStyle='#b77b4d';ctx.lineWidth=3;ctx.stroke();
+ // cabin roof, fascia and roof tiles
+ let rg=ctx.createLinearGradient(0,-91,0,-66);rg.addColorStop(0,boatSkin.roofTop);rg.addColorStop(1,boatSkin.roofBottom);ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(-54,-68);ctx.lineTo(-9,-96);ctx.quadraticCurveTo(0,-101,10,-96);ctx.lineTo(53,-68);ctx.closePath();ctx.fill();ctx.strokeStyle='#f4c47c';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='rgba(255,230,185,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-39,-71);ctx.lineTo(39,-71);ctx.stroke();
+ // framed blue windows with glints
+ for(const wx of [-29,8]){ctx.fillStyle='#4c9eaa';rr(wx,-55,25,25,5);ctx.fill();ctx.strokeStyle='#fff8df';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#b7e8e6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(wx+5,-50);ctx.lineTo(wx+5,-37);ctx.stroke();}
+ // cabin door and brass handle
+ ctx.fillStyle='#87543a';rr(-5,-25,18,26,4);ctx.fill();ctx.strokeStyle='#f4d49b';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#f6d17f';ctx.beginPath();ctx.arc(8,-12,2,0,Math.PI*2);ctx.fill();
+ // bow mast and small cream pennant
+ ctx.strokeStyle='#f4dfad';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-72,-3);ctx.lineTo(-72,-105);ctx.stroke();ctx.strokeStyle='#fff5d5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-76,-99);ctx.lineTo(-76,-8);ctx.stroke();ctx.fillStyle='#f8e7b5';ctx.beginPath();ctx.moveTo(-69,-101);ctx.lineTo(-10,-83);ctx.lineTo(-69,-67);ctx.closePath();ctx.fill();ctx.strokeStyle='#d9b77b';ctx.lineWidth=1;ctx.stroke();
+ // safety rail, bollards, lifebuoy and storage crate
+ ctx.strokeStyle='#f7e1b2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-119,0);ctx.lineTo(-109,-17);ctx.lineTo(105,-17);ctx.lineTo(119,0);ctx.stroke();for(let x=-103;x<=96;x+=40){ctx.beginPath();ctx.moveTo(x,-17);ctx.lineTo(x,-2);ctx.stroke();}
+ ctx.fillStyle='#f8f0d9';ctx.beginPath();ctx.arc(72,-5,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e16d50';ctx.lineWidth=4;ctx.beginPath();ctx.arc(72,-5,8,Math.PI*.15,Math.PI*.85);ctx.stroke();
+ ctx.fillStyle='#a75e3b';rr(91,-2,28,20,4);ctx.fill();ctx.strokeStyle='#f4cb89';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(96,3);ctx.lineTo(114,13);ctx.moveTo(114,3);ctx.lineTo(96,13);ctx.stroke();
+ // polished brass cleats
+ ctx.fillStyle=boatSkin.accent;for(const x of [-132,130]){rr(x-5,-3,10,5,2);ctx.fill();}
+ // Each boat level adds a visible but compact upgrade detail.
+ if(boatLevel>=2){ctx.strokeStyle=boatSkin.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-118,34);ctx.quadraticCurveTo(0,65,118,34);ctx.stroke();}
+ if(boatLevel>=3){ctx.fillStyle=boatSkin.accent+'cc';ctx.beginPath();ctx.moveTo(-58,-69);ctx.lineTo(-8,-91);ctx.lineTo(55,-69);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff2c8';ctx.lineWidth=2;ctx.stroke();}
+ if(boatLevel>=4){ctx.strokeStyle=boatSkin.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(48,-70);ctx.lineTo(48,-112);ctx.stroke();ctx.beginPath();ctx.arc(48,-116,5,0,Math.PI*2);ctx.fillStyle=boatSkin.accent;ctx.fill();}
+ if(boatLevel>=5){ctx.strokeStyle=boatSkin.trim;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-105,-4);ctx.lineTo(-145,-28);ctx.moveTo(105,-4);ctx.lineTo(145,-28);ctx.stroke();ctx.fillStyle=boatSkin.hull[1];for(const x of [-151,151]){ctx.beginPath();ctx.ellipse(x,-25,15,5,0,0,Math.PI*2);ctx.fill();}}
+ if(boatLevel>=6){ctx.fillStyle=boatSkin.accent;for(const x of [-76,0,76]){ctx.beginPath();ctx.arc(x,39,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle=boatSkin.trim;ctx.lineWidth=2;ctx.stroke();}}
+ if(boatLevel>=7){ctx.strokeStyle=boatSkin.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-112,48);ctx.quadraticCurveTo(-82,30,-52,47);ctx.quadraticCurveTo(-22,62,8,46);ctx.quadraticCurveTo(38,30,68,46);ctx.stroke();}
+ if(boatLevel>=8){ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.moveTo(112,-85);ctx.lineTo(118,-72);ctx.lineTo(132,-70);ctx.lineTo(121,-61);ctx.lineTo(124,-47);ctx.lineTo(112,-55);ctx.lineTo(100,-47);ctx.lineTo(103,-61);ctx.lineTo(92,-70);ctx.lineTo(106,-72);ctx.closePath();ctx.fill();ctx.strokeStyle='#9a672d';ctx.lineWidth=1.5;ctx.stroke();}
+ ctx.restore();
+ // Responsive fishing rod: fish mass, rarity and live line tension bend the blank.
+ const fishMass=selectedFish?Math.min(1,Math.log1p(Math.max(0,fightWeightEstimate||selectedFish.max*.35))/Math.log1p(80)):0;
+ const rarityLoad=selectedFish?({普通:.08,稀有:.18,珍稀:.29,传说:.42}[selectedFish.rarity]||.1):0;
+ const fightLoad=phase==='fight'?Math.min(1,.18+fishMass*.52+rarityLoad+tension/190):phase==='bite'?.12:0;
+ const rodBend=fightLoad*(18+Math.min(22,(selectedFish?.diff||1)*4));
+ const tipX=414+rodBend*.72,tipY=250+rodBend;
+ const rodSkins=[['#70462f','#c78a4d','#f5d18b','#fff1c9','#334e58'],['#385a43','#77a57a','#c7e0a2','#f4ffda','#385d4b'],['#285b78','#3b9bb5','#8be1e6','#e8ffff','#245b73'],['#574c85','#8b78c9','#d6b8ff','#fff0ff','#514778'],['#80532a','#d49a36','#f6d57c','#fff6ce','#805c2b'],['#244e66','#2a9db1','#65e5d6','#fffbd4','#1d5d75']];
+ const rodSkin=rodSkins[Math.min(5,Math.floor((state.rod-1)/5))];
+ const lineSkins=['#e7f4ed','#bdefff','#dcecff','#e6d9ff','#fff0b8','#6ef7e8'];
+ const hookSkins=['#815b3c','#9bb8c4','#4ba6c6','#a68be0','#e3ad45','#52d7c8'];
+ const lineSkin=lineSkins[Math.min(5,Math.floor((state.line-1)/5))],hookSkin=hookSkins[Math.min(5,Math.floor((state.hook-1)/5))];
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle='#4b342d';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(286,276);ctx.quadraticCurveTo(330,235+rodBend*.12,375,245+rodBend*.55);ctx.quadraticCurveTo(395,249+rodBend*.85,tipX,tipY);ctx.stroke();let rodGrad=ctx.createLinearGradient(286,276,tipX,tipY);rodGrad.addColorStop(0,rodSkin[0]);rodGrad.addColorStop(.28,rodSkin[1]);rodGrad.addColorStop(.62,rodSkin[2]);rodGrad.addColorStop(1,rodSkin[3]);ctx.strokeStyle=rodGrad;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(286,276);ctx.quadraticCurveTo(330,235+rodBend*.12,375,245+rodBend*.55);ctx.quadraticCurveTo(395,249+rodBend*.85,tipX,tipY);ctx.stroke();
+ // guide rings follow the bent rod curve
+ ctx.strokeStyle='#e9d39c';ctx.lineWidth=2;for(const [gx,gy,gr] of [[315,254+rodBend*.12,4],[350,244+rodBend*.38,3],[385,247+rodBend*.68,2.5],[407,250+rodBend*.91,2]]){ctx.beginPath();ctx.arc(gx,gy,gr,0,Math.PI*2);ctx.stroke();}
+ // spinning reel body and crank
+ ctx.fillStyle=rodSkin[4];rr(315,258,22,27,7);ctx.fill();ctx.strokeStyle='#d8b46e';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#8ab5b5';ctx.beginPath();ctx.arc(326,269,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f0d18a';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#594438';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(315,277);ctx.lineTo(305,287);ctx.lineTo(299,287);ctx.stroke();ctx.fillStyle='#d5a76a';ctx.beginPath();ctx.arc(298,287,3,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=phase==='fight'?'#fff0bd':lineSkin;ctx.lineWidth=(phase==='fight'?1.8+fightLoad*1.8:1.35)+Math.min(.6,(state.line-1)*.018);ctx.beginPath();ctx.moveTo(tipX,tipY);let struggle=phase==='fight'?Math.sin(anim*(7+fishMass*13))* (3+fightLoad*15):0;let bobY=phase==='bite'?310+Math.sin(anim*20)*9:phase==='fight'?305+Math.sin(anim*(10+fishMass*8))*(5+fightLoad*13):315+Math.sin(anim*2)*2;let bobX=665+struggle*1.8;ctx.quadraticCurveTo(535,270+rodBend*.45,bobX,bobY);ctx.stroke();
+ // bobber with glossy highlight and ripple
+ ctx.fillStyle='rgba(11,59,78,.2)';ctx.beginPath();ctx.ellipse(bobX,bobY+13,18+fightLoad*12,5+fightLoad*3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f6f2db';ctx.beginPath();ctx.ellipse(bobX,bobY,9+fightLoad*2,13+fightLoad*3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e65d55';ctx.beginPath();ctx.arc(bobX,bobY-8,8,Math.PI,0);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bobX-3,bobY-10,2.5,0,Math.PI*2);ctx.fill();
+ // A visible hook under the float changes metal finish every five hook levels.
+ ctx.strokeStyle=hookSkin;ctx.lineWidth=2.2+Math.min(1,(state.hook-1)*.025);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bobX,bobY+10);ctx.quadraticCurveTo(bobX+8,bobY+21,bobX+1,bobY+25);ctx.quadraticCurveTo(bobX-7,bobY+28,bobX-7,bobY+19);ctx.stroke();ctx.beginPath();ctx.moveTo(bobX-7,bobY+19);ctx.lineTo(bobX-3,bobY+21);ctx.stroke();ctx.restore();
+ if(phase==='fight'){
+   // Surface struggle: stronger fish create wider splashes, foam arcs and choppy rings.
+   const splashPower=Math.min(1,.16+fishMass*.5+rarityLoad+tension/220);
+   const pulse=(Math.sin(anim*(8+fishMass*12))+1)/2;
+   ctx.save();ctx.translate(bobX,bobY+8);
+   for(let n=0;n<5;n++){const a=(-Math.PI*.92)+(n/4)*Math.PI*.84;const reach=(12+splashPower*34)*(.65+pulse*.45);ctx.strokeStyle=`rgba(231,255,250,${.28+splashPower*.55})`;ctx.lineWidth=1.5+splashPower*2;ctx.beginPath();ctx.moveTo(Math.cos(a)*5,Math.sin(a)*3);ctx.quadraticCurveTo(Math.cos(a)*reach*.7,-(8+splashPower*18)*pulse,Math.cos(a)*reach,-(5+splashPower*26)*pulse);ctx.stroke();}
+   ctx.strokeStyle=`rgba(235,255,250,${.22+splashPower*.4})`;ctx.lineWidth=2+splashPower*2;ctx.beginPath();ctx.ellipse(0,7,20+splashPower*30+ pulse*8,4+splashPower*7,0,0,Math.PI*2);ctx.stroke();
+   for(let n=0;n<3;n++){const dx=Math.sin(anim*(5+n)+n*2)* (10+splashPower*22);const dy=-Math.abs(Math.sin(anim*(7+n)+n))* (5+splashPower*23);ctx.fillStyle=`rgba(225,250,247,${.35+splashPower*.4})`;ctx.beginPath();ctx.arc(dx,dy,1.5+splashPower*2.5,0,Math.PI*2);ctx.fill();}
+   ctx.restore();
+   if(tension>72){ctx.fillStyle='#ffe5a3';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('鱼线吃紧！',bobX,bobY-48);}
+ }
+ if(phase==='bite'){ctx.strokeStyle='#fff5b0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(665,bobY,24+Math.sin(anim*16)*5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('咬钩！',665,bobY-42);}
+ if(phase==='fight'){ctx.strokeStyle='#ffd76d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(665,bobY,20+Math.sin(anim*10)*5,0,Math.PI*2);ctx.stroke();}
+ // decorative seabirds
+ ctx.strokeStyle='#477c7c';ctx.lineWidth=2;for(let i=0;i<3;i++){let x=540+i*55+Math.sin(anim+i)*5,y=110+i*18;ctx.beginPath();ctx.arc(x,y,9,Math.PI,Math.PI*1.8);ctx.arc(x+18,y,9,Math.PI*1.2,Math.PI*2);ctx.stroke();}
+ // Region name is shown only in the selectable HUD; do not paint a duplicate label over the scenery.
+ if(phase==='waiting'){ctx.fillStyle='#fff';ctx.font='13px sans-serif';ctx.fillText('鱼群正在靠近…',700,470);}
+ requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+// startup and cleanup
+render();updateMenuSaveInfo();$('mainMenu').style.display='flex';setInterval(()=>{if(!gameActive)return;const info=worldInfo();if(info.day!==state.orderDay){generateDailyOrders(info.day);save();renderOrders();toast('新的一天开始啦！海湾餐厅已发布今日全新订单。');}else if(document.querySelector('#page-orders.active'))renderOrders();updateWorldLabel();},1000);window.addEventListener('beforeunload',save);
+})();
+</script>
+
+<style>
+#pwaInstallButton{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99999;border:0;border-radius:999px;padding:12px 16px;background:#14536e;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(10,50,65,.25);display:none}
+</style>
+<script>
+(() => {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    let button = document.getElementById('pwaInstallButton');
+    if (!button) {
+      button = document.createElement('button');
+      button.id = 'pwaInstallButton';
+      button.type = 'button';
+      button.textContent = '＋ 安装到手机';
+      document.body.appendChild(button);
+      button.addEventListener('click', async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        button.remove();
+      });
+    }
+    button.style.display = 'block';
+  });
+  window.addEventListener('appinstalled', () => {
+    const button = document.getElementById('pwaInstallButton');
+    if (button) button.remove();
+  });
+})();
+</script>
+
+
+<style id="mini-fishing-meters-style">
+#miniFishingMeters{position:absolute;right:clamp(96px,10vw,138px);bottom:clamp(24px,4vh,42px);z-index:2147482500;width:clamp(132px,19vw,188px);padding:10px 11px;border-radius:15px;background:rgba(12,55,72,.48);border:1px solid rgba(226,249,255,.42);box-shadow:0 4px 16px rgba(0,25,38,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f5fcff;pointer-events:none}
+#miniFishingMeters .meter-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;margin:0 0 5px;text-shadow:0 1px 3px #123}
+#miniFishingMeters .meter-track{height:8px;border-radius:99px;background:rgba(235,249,250,.22);overflow:hidden;border:1px solid rgba(235,249,250,.25);margin-bottom:9px}
+#miniFishingMeters .meter-fill{height:100%;width:0%;border-radius:99px;background:#36d28b;transition:width .18s linear,background .18s linear;box-shadow:0 0 7px currentColor}
+#miniFishingMeters .meter-value{font-variant-numeric:tabular-nums;font-size:10px;min-width:28px;text-align:right}
+@media(max-height:430px){#miniFishingMeters{bottom:94px;width:128px;padding:7px 9px}#miniFishingMeters .meter-track{height:6px;margin-bottom:6px}}
+</style>
+<div id="miniFishingMeters" aria-label="实时钓鱼状态">
+ <div class="meter-head"><span>🎣 钓鱼进度</span><span class="meter-value" id="miniProgressValue">0%</span></div>
+ <div class="meter-track"><div class="meter-fill" id="miniProgressFill"></div></div>
+ <div class="meter-head"><span>🧵 鱼线张力</span><span class="meter-value" id="miniTensionValue">—</span></div>
+ <div class="meter-track" style="margin-bottom:0"><div class="meter-fill" id="miniTensionFill"></div></div>
+</div>
+<script id="mini-fishing-meters-script">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const pct=el=>{if(!el)return 0;const v=parseFloat(el.style.width)||0;return Math.max(0,Math.min(100,v));};
+ const paint=(fill,v,kind)=>{if(!fill)return;let c='#35d28b';if(kind==='progress'){c=v>=55?'#f2c34f':'#35d28b';}else{c=v>=80?'#ef6262':v>=50?'#f2c34f':'#35d28b';}fill.style.width=v+'%';fill.style.background=c;fill.style.color=c;};
+ const update=()=>{const p=pct($('catchProgress')),t=pct($('tensionBar'));const pt=$('catchProgressText')?.textContent||'';const tt=$('tensionText')?.textContent||'';$('miniProgressValue').textContent=pt.includes('尚未')?'0%':Math.round(p)+'%';$('miniTensionValue').textContent=(tt==='—'||!tt)?'—':Math.round(t)+'%';paint($('miniProgressFill'),p,'progress');paint($('miniTensionFill'),t,'tension');};
+ const stage=document.querySelector('.scene-stage');const meters=$('miniFishingMeters');if(stage&&meters)stage.appendChild(meters);
+ update();setInterval(update,120);
+})();
+</script>
+
+
+<style id="remove-duplicate-today-panel">
+/* Hide the legacy right-side fishing status panel; keep its DOM IDs alive for game logic and the mini HUD. */
+.side > .card.panel:first-child { display: none !important; }
+/* The mini meters are the sole visible fishing progress/tension display. */
+</style>
+
+
+<style id="polished-meters-and-cast-button">
+/* 双码表：去除外框，改为轻量悬浮文字与进度条；与抛竿键同一水平线并留出间距 */
+#miniFishingMeters{
+  position:absolute!important; right:clamp(112px,12vw,158px)!important; bottom:clamp(35px,6vh,58px)!important;
+  left:auto!important; top:auto!important; width:clamp(142px,19vw,190px)!important; max-width:calc(100% - 130px)!important;
+  padding:0!important; margin:0!important; border:0!important; border-radius:0!important;
+  background:transparent!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+  color:#f7fdff!important; pointer-events:none!important;
+}
+#miniFishingMeters .meter-head{font-size:11px!important;font-weight:800!important;margin:0 0 4px!important;text-shadow:0 1px 4px rgba(0,35,52,.9)!important}
+#miniFishingMeters .meter-track{height:7px!important;margin:0 0 9px!important;border:1px solid rgba(235,250,255,.48)!important;background:rgba(8,48,65,.28)!important;box-shadow:0 1px 4px rgba(0,20,32,.22)!important}
+#miniFishingMeters .meter-track:last-child{margin-bottom:0!important}
+#miniFishingMeters .meter-value{font-size:10px!important}
+/* 抛竿键：精致的海盐白与金色双层圆环，触控面积保持充足 */
+#hookKey{
+  width:clamp(82px,10vh,108px)!important;height:clamp(82px,10vh,108px)!important;
+  border:3px solid rgba(255,255,255,.96)!important;
+  outline:2px solid rgba(236,190,94,.88)!important; outline-offset:3px!important;
+  background:radial-gradient(circle at 34% 26%,#fffef5 0%,#fff5d9 58%,#f1d99d 100%)!important;
+  color:#146b87!important;
+  box-shadow:0 7px 0 rgba(126,88,34,.28),0 12px 25px rgba(0,31,49,.38),inset 0 2px 7px rgba(255,255,255,.95)!important;
+  gap:4px!important;
+}
+#hookKey span{font-weight:900!important;letter-spacing:.04em!important;font-size:clamp(12px,1.6vh,15px)!important;text-shadow:0 1px 0 #fff!important}
+#hookKey:active{transform:translateY(3px) scale(.97)!important;box-shadow:0 3px 0 rgba(126,88,34,.25),0 6px 14px rgba(0,31,49,.3),inset 0 2px 7px rgba(255,255,255,.9)!important}
+@media(max-height:520px){
+ #miniFishingMeters{right:clamp(86px,12vw,112px)!important;bottom:clamp(23px,5vh,34px)!important;width:clamp(126px,20vw,158px)!important}
+ #hookKey{width:68px!important;height:68px!important;right:13px!important;bottom:12px!important}
+}
+</style>
+
+
+<style id="hud-spacing-bait-centered-final">
+/* 顶部两个入口分开摆放，避免挤在一起 */
+.scene-hud-top .codex-btn{right:clamp(104px,11vw,138px)!important;top:max(8px,env(safe-area-inset-top))!important}
+.scene-hud-top .settings-hud-btn{right:max(10px,env(safe-area-inset-right))!important;top:max(8px,env(safe-area-inset-top))!important}
+.scene-hud-top .codex-btn,.scene-hud-top .settings-hud-btn{min-width:64px!important}
+/* 鱼饵入口移动到游戏画面右侧垂直中部，与抛竿键分开 */
+#baitControl{position:absolute!important;right:clamp(18px,3vw,38px)!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:clamp(54px,7vh,68px)!important;height:clamp(54px,7vh,68px)!important;z-index:80!important}
+#baitControl .bait-launch{width:100%!important;height:100%!important;border-radius:50%!important}
+#baitControl .bait-menu{right:calc(100% + 10px)!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+@media(orientation:landscape) and (max-height:420px){
+ .scene-hud-top .codex-btn{right:104px!important}
+ #baitControl{right:14px!important;top:50%!important;bottom:auto!important;width:48px!important;height:48px!important}
+}
+</style>
+
+
+<style id="bait-remaining-count-style">
+/* 鱼饵入口直接显示当前选中饵料的剩余数量 */
+#baitControl .bait-launch{gap:0!important;padding:4px 2px!important;overflow:visible!important;line-height:1.05}
+#baitControl .bait-launch .bait-count{display:block!important;font-size:clamp(8px,1.15vh,10px)!important;font-weight:900!important;line-height:1.1!important;white-space:nowrap!important;color:#174f66!important}
+#baitControl .bait-launch .bait-label{display:block!important;font-size:clamp(8px,1.15vh,10px)!important;font-weight:800!important;line-height:1.1!important;white-space:nowrap!important}
+</style>
+
+<style id="redmi-turbo4-touch-fix">
+/* REDMI Turbo 4 / Android WebView touch fix */
+html, body, #page-fishing, .scene-stage { touch-action: manipulation; }
+button, .hud-btn, .location-select, input, select, [role="button"] { touch-action: manipulation !important; -webkit-tap-highlight-color: transparent; }
+button { pointer-events: auto; }
+#hookKey, #baitControl, #baitControl .bait-launch, #baitControl .bait-option { pointer-events: auto !important; touch-action: manipulation !important; -webkit-user-select:none; user-select:none; }
+#hookKey { z-index: 2147483000 !important; }
+#hookKey::before, #hookKey::after, #baitControl::before, #baitControl::after { pointer-events:none !important; }
+</style>
+</body>
+</html>
+
+<style>
+/* 最终修复：抛竿操作键固定在屏幕右下角，避免被海景容器裁切或挤出画面 */
+#hookKey{
+  display:flex!important;
+  position:fixed!important;
+  right:clamp(18px,3vw,42px)!important;
+  bottom:clamp(18px,3vh,34px)!important;
+  left:auto!important;top:auto!important;
+  z-index:99999!important;
+  width:clamp(76px,9vh,104px)!important;
+  height:clamp(76px,9vh,104px)!important;
+  border:4px solid #fff4c9!important;
+  border-radius:50%!important;
+  background:#fff9e8f2!important;
+  color:#0876a5!important;
+  box-shadow:0 6px 24px #06394b99!important;
+  align-items:center!important;justify-content:center!important;
+  flex-direction:column!important;gap:3px!important;
+  cursor:pointer!important;
+  pointer-events:auto!important;
+}
+#hookKey span{display:block!important;font-size:clamp(11px,1.5vh,15px)!important;white-space:nowrap!important}
+@media(max-height:520px){
+  #hookKey{width:66px!important;height:66px!important;right:12px!important;bottom:10px!important;font-size:21px!important}
+  #hookKey span{font-size:10px!important}
+}
+
+/* 个人中心入口：固定在海上场景左侧菜单中，横屏和窄屏均可见 */
+.profile-hud-btn{position:absolute!important;left:12px!important;top:232px!important;z-index:26!important;background:#eef8ff!important;color:#28647a!important;border:2px solid #b5e5f0!important;display:block!important;pointer-events:auto!important}
+@media(orientation:landscape) and (max-height:620px){.profile-hud-btn{top:207px!important;min-height:29px!important;padding:4px 8px!important;font-size:10px!important}}
+@media(orientation:landscape) and (max-width:700px){.profile-hud-btn{left:9px!important;top:214px!important;min-height:31px!important;padding:5px 8px!important;font-size:10px!important}}
+
+/* 轻量半透明HUD：减少按钮遮挡海景，同时保持文字清晰和触控面积 */
+.scene-hud .hud-btn,
+.scene-hud .location-select,
+.restaurant-hud-btn,
+.profile-hud-btn {
+  background:rgba(239,250,255,.34)!important;
+  color:#f7fdff!important;
+  border:1px solid rgba(224,248,255,.48)!important;
+  box-shadow:0 2px 9px rgba(4,43,59,.16)!important;
+  -webkit-backdrop-filter:blur(7px) saturate(125%);
+  backdrop-filter:blur(7px) saturate(125%);
+  text-shadow:0 1px 3px rgba(3,39,55,.55);
+}
+.scene-hud .location-select option{background:#eaf7fb;color:#24566a;text-shadow:none}
+.scene-hud .hud-btn:active,.restaurant-hud-btn:active,.profile-hud-btn:active{background:rgba(226,247,255,.58)!important}
+/* 图鉴、设置、背包、商店、餐厅、个人中心统一采用轻量胶囊按钮 */
+.codex-btn,.settings-hud-btn,.backpack-btn,.shop-hud-btn{background:rgba(239,250,255,.34)!important;color:#f7fdff!important;border-color:rgba(224,248,255,.48)!important}
+.hook-key{background:rgba(255,249,232,.78)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+</style>
+
+<style id="bait-control-hard-fix">
+#baitControl{position:fixed!important;right:clamp(18px,4vw,48px)!important;top:46%!important;left:auto!important;bottom:auto!important;width:68px!important;height:68px!important;z-index:2147483000!important;display:block!important;pointer-events:auto!important;isolation:isolate!important;transform:none!important}
+#baitControl .bait-launch{position:absolute!important;inset:0!important;width:68px!important;height:68px!important;right:auto!important;top:auto!important;left:0!important;bottom:0!important;margin:0!important;z-index:2!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+#baitControl .bait-menu{position:absolute!important;right:0!important;bottom:calc(100% + 12px)!important;top:auto!important;z-index:3!important;width:min(230px,62vw)!important;max-height:55vh!important;overflow:auto!important;pointer-events:auto!important}
+#baitControl .bait-menu.open{display:grid!important}
+#baitControl .bait-option{min-height:42px!important;pointer-events:auto!important;touch-action:manipulation!important}
+</style>
+<style id="hide-duplicate-today-panel">
+/* 双码表已显示在抛竿键上方，隐藏右侧重复的今日垂钓面板；保留DOM供原有钓鱼逻辑读取 */
+#page-game .side > .card.panel:first-child{display:none!important;}
+</style>
+
+<style id="mini-meters-confined-to-game">
+.scene-stage{position:relative!important;overflow:hidden!important}
+#miniFishingMeters{position:absolute!important;right:clamp(96px,10vw,138px)!important;bottom:clamp(24px,4vh,42px)!important;left:auto!important;top:auto!important;z-index:30!important;width:clamp(132px,16vw,178px)!important;max-width:calc(100% - 150px)!important;box-sizing:border-box!important}
+@media(max-height:430px){#miniFishingMeters{right:84px!important;bottom:20px!important;width:128px!important}}
+</style>
+
+<style id="android-landscape-viewport-fit-final">
+/* Android 横屏：以真实可视窗口为唯一游戏画布，所有 HUD/弹窗均限制在画布内 */
+html,body{width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none;background:#0b526b}
+body{position:fixed;inset:0;width:100vw;height:100dvh;touch-action:pan-x pan-y}
+.shell{position:relative!important;display:block!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#page-fishing{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;overflow:hidden!important;flex:none!important}
+#page-fishing .layout,#page-fishing .layout>div{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#page-fishing .scene-card,.scene-stage{position:absolute!important;inset:0!important;left:0!important;top:0!important;transform:none!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+.scene-stage #seaCanvas{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;aspect-ratio:auto!important;object-fit:fill!important}
+/* 避免旧版右侧信息栏占用或跑出游戏画布；数据节点仍留在 DOM 供逻辑读取 */
+#page-fishing>.layout .side{display:none!important}
+/* 左侧入口在窄屏内按安全边距排列 */
+.scene-hud-top{position:absolute!important;inset:0!important;display:block!important;z-index:40!important;pointer-events:none!important}
+.scene-hud-top>*{pointer-events:auto!important}
+.scene-hud-top .location-select{position:absolute!important;left:max(8px,env(safe-area-inset-left))!important;top:max(8px,env(safe-area-inset-top))!important;width:clamp(112px,19vw,165px)!important;max-width:38vw!important;min-height:clamp(29px,8vh,36px)!important;font-size:clamp(10px,1.7vh,12px)!important}
+.scene-hud-top .backpack-btn{position:absolute!important;left:max(8px,env(safe-area-inset-left))!important;top:calc(max(8px,env(safe-area-inset-top)) + 38px)!important}
+.shop-hud-btn{position:absolute!important;left:max(8px,env(safe-area-inset-left))!important;top:calc(max(8px,env(safe-area-inset-top)) + 78px)!important}
+.restaurant-hud-btn{position:absolute!important;left:max(8px,env(safe-area-inset-left))!important;top:calc(max(8px,env(safe-area-inset-top)) + 118px)!important}
+.profile-hud-btn{position:absolute!important;left:max(8px,env(safe-area-inset-left))!important;top:calc(max(8px,env(safe-area-inset-top)) + 158px)!important}
+.scene-hud-top .codex-btn{position:absolute!important;right:calc(max(8px,env(safe-area-inset-right)) + 76px)!important;top:max(8px,env(safe-area-inset-top))!important}
+.scene-hud-top .settings-hud-btn{position:absolute!important;right:max(8px,env(safe-area-inset-right))!important;top:max(8px,env(safe-area-inset-top))!important}
+.hud-btn{min-height:clamp(29px,7.5vh,36px)!important;padding:5px 8px!important;font-size:clamp(10px,1.65vh,12px)!important;white-space:nowrap!important}
+/* 饵料键与抛竿键始终锚定在画布内 */
+#baitControl{position:absolute!important;right:calc(max(12px,env(safe-area-inset-right)) + clamp(66px,10vh,84px) + 16px)!important;top:auto!important;bottom:clamp(14px,4vh,30px)!important;width:clamp(48px,8vh,62px)!important;height:clamp(48px,8vh,62px)!important;z-index:60!important}
+.bait-launch{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;right:auto!important;top:auto!important;font-size:clamp(18px,3vh,23px)!important}
+.bait-launch span{font-size:clamp(8px,1.35vh,10px)!important}
+#hookKey{position:absolute!important;right:max(12px,env(safe-area-inset-right))!important;bottom:max(14px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;width:clamp(66px,10vh,84px)!important;height:clamp(66px,10vh,84px)!important;max-width:22vw!important;max-height:22vw!important;z-index:70!important}
+#miniFishingMeters{position:absolute!important;right:calc(max(12px,env(safe-area-inset-right)) + clamp(66px,10vh,84px) + 28px)!important;left:auto!important;bottom:clamp(24px,5vh,40px)!important;top:auto!important;width:clamp(112px,20vw,165px)!important;max-width:calc(100vw - 210px)!important;z-index:65!important}
+.game-status{position:absolute!important;left:50%!important;top:auto!important;bottom:max(5px,env(safe-area-inset-bottom))!important;max-width:45vw!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;z-index:35!important;font-size:clamp(8px,1.3vh,10px)!important;padding:4px 8px!important}
+/* 所有弹窗限制在可视区域内；内容内部滚动，底部操作按钮始终可见 */
+#modalBack,.modal-back{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;overflow:hidden!important;display:none;align-items:center!important;justify-content:center!important;z-index:10000!important;box-sizing:border-box!important}
+#modalBack.show,.modal-back.show{display:flex!important}
+#modalBack .modal{position:relative!important;width:min(94vw,760px)!important;max-width:94vw!important;max-height:88dvh!important;height:auto!important;min-height:0!important;margin:auto!important;padding:clamp(12px,2vh,20px)!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important}
+#modalBack #modalContent{min-height:0!important;max-height:calc(88dvh - 100px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+#modalBack .modal-actions{position:sticky!important;bottom:0!important;flex:0 0 auto!important;padding-top:8px!important;background:inherit!important}
+/* 纵向误打开时提示旋转，避免控件挤出屏幕 */
+@media(orientation:portrait){body:before{content:'请将手机横过来';position:fixed;z-index:20000;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#bcecff,#d7f5ed);color:#176e9c;font-size:22px;font-weight:900}}
+@media(orientation:landscape) and (max-height:420px){
+ .scene-hud-top .location-select{top:5px!important;min-height:27px!important}
+ .scene-hud-top .backpack-btn{top:35px!important}.shop-hud-btn{top:66px!important}.restaurant-hud-btn{top:97px!important}.profile-hud-btn{top:128px!important}
+ .hud-btn{min-height:27px!important;padding:4px 6px!important;font-size:9px!important}
+ #hookKey{width:62px!important;height:62px!important;right:8px!important;bottom:8px!important}
+ #baitControl{width:46px!important;height:46px!important;right:calc(8px + 62px + 14px)!important;bottom:10px!important}
+ #miniFishingMeters{width:108px!important;right:calc(8px + 62px + 14px + 54px)!important;bottom:18px!important}
+ .game-status{display:none!important}
+}
+
+/* 最终适配：桌面浏览器预览安卓横屏布局，但始终完整适配桌面视口 */
+html, body { width:100%; min-width:0; height:100%; min-height:100%; margin:0; overflow:hidden; }
+.shell {
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:100dvh !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:hidden !important;
+}
+#page-fishing {
+  flex:none !important;
+  width:min(100vw, 177.7778dvh) !important;
+  height:min(100dvh, 56.25vw) !important;
+  max-width:none !important;
+  max-height:none !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  aspect-ratio:16 / 9 !important;
+  margin:0 auto !important;
+  overflow:hidden !important;
+}
+#page-fishing .layout,
+#page-fishing .layout > div,
+#page-fishing .scene-card {
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  max-height:none !important;
+  min-width:0 !important;
+  min-height:0 !important;
+}
+#page-fishing .scene-card {
+  position:absolute !important;
+  inset:0 !important;
+  transform:none !important;
+}
+/* 桌面窗口较矮时仍保持完整16:9画布；手机横屏时铺满可用区域 */
+@media (orientation:landscape) {
+  .shell { padding:0 !important; }
+}
+
+/* 桌面端：完整显示手机横屏游戏画布，居中预览；不把整个游戏贴到屏幕底部 */
+html,body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body{display:block!important}
+.shell{
+  position:fixed!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100vw!important;height:100dvh!important;min-height:0!important;
+  max-width:none!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;background:#0b526b!important;
+}
+#page-fishing{
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;
+  width:min(100vw,177.7778dvh,1280px)!important;
+  height:min(100dvh,56.25vw,720px)!important;
+  max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+  aspect-ratio:16/9!important;margin:0!important;overflow:hidden!important;
+}
+#page-fishing .layout,#page-fishing .layout>div,#page-fishing .scene-card{
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  min-width:0!important;min-height:0!important;
+}
+#page-fishing .scene-card{position:absolute!important;inset:0!important;transform:none!important}
+@media(orientation:landscape) and (min-width:701px){
+  .shell{max-width:none!important}
+}
+@media(orientation:landscape) and (max-width:700px){
+  .shell{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important}
+  #page-fishing{width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;aspect-ratio:auto!important}
+}
+
+</style>
+<style id="bait-control-final-center-fix">
+/* 最终定位：鱼饵入口以游戏场景本身为参照，垂直居中；不再使用fixed视口定位 */
+#page-game .scene-stage{position:relative!important;}
+#page-game .scene-stage #baitControl{
+  position:absolute!important;
+  right:clamp(16px,3.2%,42px)!important;
+  left:auto!important;
+  top:50%!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  width:clamp(54px,7.2vh,70px)!important;
+  height:clamp(54px,7.2vh,70px)!important;
+  z-index:80!important;
+}
+#page-game .scene-stage #baitControl .bait-launch{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  right:auto!important;left:0!important;top:0!important;bottom:auto!important;
+  transform:none!important;
+}
+#page-game .scene-stage #baitControl .bait-menu{
+  right:calc(100% + 10px)!important;left:auto!important;
+  top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+}
+</style>
+
+<style id="bait-control-correct-stage-anchor-v2">
+/* 鱼饵入口：以实际钓鱼场景为定位参照，放在最右侧垂直中央；抛竿键保持右下角 */
+#page-fishing .scene-card .scene-stage{position:relative!important;overflow:hidden!important;}
+#page-fishing .scene-card .scene-stage > #baitControl{
+  position:absolute!important;
+  top:50%!important;
+  right:clamp(12px,2.8%,34px)!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  width:clamp(52px,7.2%,70px)!important;
+  height:clamp(52px,7.2%,70px)!important;
+  z-index:90!important;
+}
+#page-fishing .scene-card .scene-stage > #baitControl > .bait-launch{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  margin:0!important;transform:none!important;z-index:2!important;
+}
+#page-fishing .scene-card .scene-stage > #baitControl > .bait-menu{
+  position:absolute!important;right:calc(100% + 10px)!important;left:auto!important;
+  top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:3!important;
+}
+/* 操作键固定在右下，和中部鱼饵键分离 */
+#page-fishing .scene-card .scene-stage > #hookKey{
+  position:absolute!important;right:clamp(12px,2.8%,34px)!important;
+  left:auto!important;top:auto!important;bottom:clamp(12px,3%,28px)!important;
+  z-index:85!important;
+}
+</style>
+
+<style id="worm-icon-art-style">
+.worm-icon{display:inline-block;width:42px;height:42px;vertical-align:middle;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 2px 2px #34535a35)}
+.market-card .worm-icon{width:48px;height:48px}
+#baitControl .bait-launch .worm-icon{display:block;width:30px;height:30px;margin:0 auto 1px}
+#baitControl .bait-option .worm-icon{width:23px;height:23px;vertical-align:-7px;margin-right:5px}
+.worm-inline-icon{display:inline-flex;align-items:center;vertical-align:middle;margin-right:2px}
+.worm-inline-icon .worm-icon{width:19px;height:19px;filter:none}
+</style>
+
+<style>button,select,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent} @media (orientation:landscape){body{background:#0d5268} #page-fishing .scene-stage{touch-action:manipulation} .shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}} @media(hover:none){button:hover{filter:none;}}</style>
+<style id="ios-wide-final">
+@media (orientation:landscape){
+html,body,.shell{width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:0!important;overflow:hidden!important}
+#page-fishing,#page-fishing .scene-card,#page-fishing .scene-stage{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;}
+#page-fishing .scene-hud-top{left:max(12px,env(safe-area-inset-left))!important;right:max(12px,env(safe-area-inset-right))!important;}
+#page-fishing .scene-card .scene-stage > #hookKey,#page-fishing .scene-card .scene-stage > #baitControl{right:max(16px,env(safe-area-inset-right))!important;}
+}
+button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
+</style>
