@@ -767,6 +767,16 @@ function renderUpgrades(){
  }).join('');
 }
 function renderShop(){const items=[{key:'bait',icon:wormIconSvg(),name:'普通蚯蚓 ×10',desc:'基础鱼饵，适合常见鱼种。',price:30},{key:'premium',icon:'🦐',name:'鲜虾鱼饵 ×5',desc:'提高稀有、珍稀和传说鱼出现率。',price:180},{key:'deep',icon:'🌌',name:'深海诱饵 ×5',desc:'更容易钓到大体型、高价值和高稀有度鱼。',price:650},{key:'mutant',icon:'✨',name:'变异闪光饵 ×3',desc:'显著提高白银与黄金变异鱼出现率。',price:1600},{key:'rod',icon:'🎣',name:'升级鱼竿',desc:'最高30级：提高大型鱼出现率与可钓体型上限。',price:upgradeCost('rod',state.rod+1),level:state.rod,max:30},{key:'line',icon:'🧵',name:'升级鱼线',desc:'最高30级：提升承重与韧性，降低大型鱼挣脱风险。',price:upgradeCost('line',state.line+1),level:state.line,max:30},{key:'hook',icon:'🪝',name:'升级鱼钩',desc:'最高30级：提高大鱼咬钩率及变异机会。',price:upgradeCost('hook',state.hook+1),level:state.hook,max:30},{key:'boat',icon:'⛵',name:'升级渔船',desc:'共8级；每升1级解锁对应的新海域。',price:upgradeCosts.boat[state.boat]||0,level:state.boat,max:8}];$('shopGrid').innerHTML=items.map(it=>`<div class="market-card"><div style="font-size:25px;margin-bottom:8px">${it.icon}</div><h4>${it.name}</h4><p>${it.desc}</p>${it.level?`<div class="subtle" style="font-size:11px;margin:2px 0 5px">当前等级：Lv.${it.level}/${it.max}</div>`:''}<div class="price">${it.level>=it.max?'已达到最高等级':money(it.price)+' 金币'}</div><button class="buy ${it.key==='boat'?'gold':''}" style="margin-top:10px" data-shop="${it.key}" ${it.level>=it.max?'disabled':''}>${it.level>=it.max?'已满级':'购买'}</button></div>`).join('');$('shopGrid').querySelectorAll('[data-shop]').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.shop)))}
+function speciesArt(key,f){
+const n=f.name,c=f.color||'#8da9b8',h=[...key].reduce((a,b)=>(a*31+b.charCodeAt(0))>>>0,0);
+let body='',tail='',marks='',fin='',eye='<circle cx="25" cy="29" r="3.5" fill="#182d3a"/><circle cx="24" cy="28" r="1" fill="white"/>';
+const long=/带鱼|鳗|海鳝|海龙|黑龙|针|尖嘴|鱵鱼/.test(n),flat=/鲳|蝴蝶|神仙|翻车|月鱼|倒吊|鳎|鲽|比目|大菱/.test(n),shark=/鲨/.test(n),ray=/鳐|蝠鲼/.test(n),bill=/剑鱼|枪鱼|旗鱼|白鲟/.test(n),tuna=/金枪|鲣|鲭|鲅|鲹/.test(n);
+if(ray){body='<path d="M12 32 Q35 4 60 13 Q85 4 108 32 Q84 51 62 44 L58 60 L54 44 Q30 51 12 32Z" fill="'+c+'"/>';tail='<path d="M60 44 Q82 55 115 58" fill="none" stroke="'+c+'" stroke-width="3"/>';eye='<circle cx="48" cy="25" r="2" fill="#182d3a"/><circle cx="70" cy="25" r="2" fill="#182d3a"/>';}
+else if(long){body='<path d="M12 30 Q28 14 50 28 T110 31 Q90 49 57 36 T12 37Z" fill="'+c+'"/>';fin='<path d="M24 24 Q65 12 104 29" stroke="#526c80" fill="none" stroke-width="3"/>';eye='<circle cx="20" cy="30" r="2.5" fill="#182d3a"/>';}
+else if(/海马/.test(n)){body='<path d="M45 13 Q28 5 24 21 L13 25 L29 31 Q43 29 39 42 Q34 59 56 60 Q73 57 65 45 Q59 39 54 48" fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/>';eye='<circle cx="30" cy="19" r="3" fill="#182d3a"/>';}
+else {const y=flat?8:shark||bill||tuna?20:14;body='<path d="M12 32 Q25 '+y+' 56 '+y+' Q80 '+y+' 98 32 Q77 '+(64-y)+' 55 '+(64-y)+' Q25 '+(64-y)+' 12 32Z" fill="'+c+'"/>';tail='<path d="M91 32 L115 '+(tuna||shark?9:16)+' L109 32 L115 '+(tuna||shark?55:48)+'Z" fill="'+(/黄鳍|蓝倒吊/.test(n)?'#efc43f':c)+'"/>';fin='<path d="M42 '+(y+3)+' L'+(shark?56:51)+' '+(shark?3:Math.max(2,y-8))+' L72 '+(y+5)+'Z M45 38 L61 51 L68 37Z" fill="'+c+'" stroke="#36566b" stroke-opacity=".45"/>';if(bill)fin+='<path d="M15 31 L1 28 L16 35Z" fill="'+c+'"/>';if(/旗鱼/.test(n))fin+='<path d="M35 22 Q45 -3 76 7 L88 26Z" fill="#365d91"/>';if(/小丑/.test(n))marks='<path d="M39 15 L36 49 M69 16 L66 48" stroke="#fff" stroke-width="8"/>';else if(/斑|鳟|鲑|鲸鲨|石鲈/.test(n))marks=Array.from({length:9},(_,i)=>'<circle cx="'+(36+i%5*10)+'" cy="'+(25+Math.floor(i/5)*11)+'" r="2" fill="#42576d" opacity=".7"/>').join('');else if(/狮子|鲭|鲷|蝴蝶|神仙/.test(n))marks='<path d="M38 19 L44 44 M54 17 L60 46 M70 19 L76 43" stroke="#344b65" stroke-width="3" opacity=".5"/>';else marks='<path d="M31 35 Q60 '+(29+h%7)+' 88 33" fill="none" stroke="#f5fbff" stroke-width="2" opacity=".65"/>';if(/蓝倒吊/.test(n))marks='<path d="M38 20 Q70 16 80 32 Q60 47 43 35" fill="none" stroke="#203c79" stroke-width="6"/>';}
+return '<svg class="species-art" viewBox="0 0 120 64" role="img" aria-label="'+n+'">'+tail+body+fin+marks+eye+'</svg>';
+}
 function renderBook(){
  const q=($('fishSearch')?.value||'').trim().toLowerCase(),rarity=$('fishRarityFilter')?.value||'all';
  const all=Object.entries(fishDB).map(([key,f])=>({key,f,regionIndex:regions.findIndex(r=>r.fish.includes(key))}));
@@ -778,7 +788,7 @@ function renderBook(){
  $('bookFilterCount').textContent=`当前显示 ${filtered.length} 种 · 已开放钓场中的鱼会显示名称`;
  $('encyclopedia').innerHTML=filtered.map(({key,f,regionIndex})=>{
   const open=regionIndex>=0&&state.unlockedRegions.includes(regionIndex),seen=(state.discovered[key]||0)>0,v=state.discoveredVariants?.[key]||{},fact=fishFacts[key]||{habitat:'海洋水域',depth:'未知',times:['全天'],food:'小型海洋生物',cook:'依种类而异',tip:'探索不同海域寻找它。'};
-  const fishName=open?f.name:'未解锁鱼种',emoji=open?(seen?f.emoji:'🐟'):'🔒';
+  const fishName=open?f.name:'未解锁鱼种',emoji=open?speciesArt(key,f):'🔒';
   const chip=(label,color,count)=>`<span style="display:inline-flex;gap:4px;align-items:center;border-radius:99px;padding:4px 7px;background:${color};font-size:10px;margin:2px">${label} ${count?'×'+count:'未收集'}</span>`;
   const variantHTML=open?chip('普通','#eaf3f6',v['普通']||0)+chip('白银 ✨','#edf1f6',v['白银变异']||0)+chip('黄金 🌟','#fff3d6',v['黄金变异']||0):'<span>解锁对应钓场后查看鱼种和变异收集情况</span>';
   return `<div class="fish-card ${open?'':'locked'}"><div class="big">${emoji}</div><b>${fishName}</b><div class="stars">${open?stars(f.stars):'🔒 未开放'}</div><small>${open?`${f.rarity} · ${regions[regionIndex].name}<br>${seen?`已钓获 ${state.discovered[key]} 次 · 参考价 ${f.base} 金币/kg`:'已开放，可在该钓场钓获'}<br>${f.desc}`:`解锁「${regions[regionIndex]?.name||'未知钓场'}」后开放`}</small><div style="margin-top:7px;line-height:1.9">${variantHTML}</div>${open?`<div class="fish-facts"><span><strong>栖息：</strong>${fact.habitat}</span><span><strong>水深：</strong>${fact.depth}</span><span><strong>活跃：</strong>${fact.times.join('、')}</span><span><strong>食物：</strong>${fact.food}</span></div>`:''}</div>`;
@@ -1505,4 +1515,30 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const i
 #page-fishing #hookKey *,#page-fishing #baitLaunch span{color:#fff!important;text-shadow:0 1px 3px #123b4b!important}
 #page-fishing .scene-stage .hud-btn.hw-pressed,#page-fishing #hookKey.hw-pressed,#page-fishing #baitLaunch.hw-pressed{background:rgba(230,250,255,.48)!important;filter:brightness(1.12)!important}
 #page-fishing .scene-stage .hud-btn:active,#page-fishing #hookKey:active,#page-fishing #baitLaunch:active{background:rgba(230,250,255,.48)!important}
+</style><style id="compact-panels-v6">
+@media (orientation:landscape){
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#modalBack .modal{font-size:12px!important;width:min(94vw,920px)!important;max-height:95dvh!important;padding:6px 10px!important;border-radius:12px!important}
+#modalBack #modalContent{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important}
+#modalBack #closeModal{position:absolute!important;top:4px!important;right:7px!important;width:28px!important;height:28px!important;padding:0!important}
+#modalBack #modalContent h2{font-size:17px!important;margin:0 34px 4px 0!important}
+#modalBack #modalContent :is(.modal-summary,.backpack-summary){font-size:12px!important;padding:4px 6px!important;margin:3px 0!important}
+#modalBack #modalContent :is(.market-grid,.upgrade-grid,.encyclopedia){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;max-height:none!important;overflow:visible!important}
+#modalBack #modalContent :is(.market-card,.fish-card,.upgrade,.order-card){padding:5px!important;min-height:0!important;border-radius:7px!important;font-size:11px!important}
+#modalBack #modalContent :is(.market-card,.fish-card,.upgrade,.order-card) :is(h3,h4,b,p,small){font-size:11px!important;line-height:1.25!important;margin:2px 0!important;min-height:0!important}
+#modalBack #modalContent .market-card>div:first-child{font-size:18px!important;margin-bottom:0!important}
+#modalBack #modalContent .market-card .worm-icon{width:22px!important;height:22px!important}
+#modalBack #modalContent .catch-row{padding:3px 6px!important;margin-bottom:3px!important;min-height:0!important;font-size:12px!important}
+#modalBack #modalContent .catch-row .fish-emoji{width:26px!important;height:26px!important;font-size:19px!important}
+#modalBack #modalContent .backpack-modal-content{max-height:none!important;overflow:visible!important;margin-top:3px!important}
+#modalBack #modalContent .fish-facts{font-size:10px!important;line-height:1.2!important;margin:3px 0!important;padding:3px!important}
+#modalBack #modalContent .fish-card span{font-size:9px!important;padding:1px 3px!important;margin:1px!important}
+#modalBack #modalContent .fish-card .big{height:38px!important;display:flex;align-items:center;justify-content:center}
+#modalBack #modalContent .species-art{width:76px;height:38px}
+#modalBack #modalContent :is(.buy,button){min-height:30px!important;font-size:11px!important;padding:4px 6px!important}
+#modalBack .modal-actions{margin:3px 0 0!important;padding:2px 0 0!important}
+#modalBack .modal-actions button{min-height:32px!important;font-size:13px!important;padding:4px!important}
+}
+.species-art{width:100px;height:54px;vertical-align:middle}
+@media(orientation:landscape) and (max-width:680px){#modalBack #modalContent :is(.market-grid,.upgrade-grid,.encyclopedia){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style>
