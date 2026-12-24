@@ -344,7 +344,24 @@ body{font-family:ui-rounded,"Segoe UI","Microsoft YaHei",sans-serif}
 .scene-clock-display{gap:0!important}
 </style>
 
-</head>
+<style id="all-panels-v7">
+#modalBack .modal{width:min(94vw,900px)!important;max-height:94dvh!important;padding:8px 12px!important;font-size:12px!important}
+#modalBack #modalContent{zoom:.78;flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important;touch-action:pan-y!important}
+#modalBack #modalContent .profile-hero{padding:8px!important;gap:8px!important;margin:4px 0!important}
+#modalBack #modalContent .profile-avatar{width:44px!important;height:44px!important;font-size:24px!important}
+#modalBack #modalContent .profile-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;margin-top:5px!important}
+#modalBack #modalContent .profile-achievements{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+#modalBack #modalContent .profile-modal-copy :is(.card,.stat,.achievement){padding:6px!important;margin:3px 0!important;min-height:0!important}
+#modalBack #modalContent .settings-row{padding:5px 3px!important;gap:8px!important;font-size:14px!important}
+#modalBack #modalContent .order-card{gap:3px!important;padding:6px!important}
+#modalBack #modalContent .order-top{gap:5px!important}
+#modalBack #modalContent .order-fish{width:30px!important;height:30px!important;font-size:19px!important}
+#modalBack #modalContent .order-progress{padding:3px!important;margin:2px 0!important;font-size:12px!important}
+#modalBack #modalContent :is(.market-grid,.upgrade-grid,.encyclopedia,.backpack-modal-content){max-height:none!important;overflow:visible!important}
+#modalBack #modalContent button{min-height:44px!important}
+#modalBack .modal-actions{margin:4px 0 0!important;padding:2px 0 0!important}
+#modalBack .modal-actions button{min-height:36px!important;padding:5px!important;font-size:13px!important}
+</style></head>
 
 <style id="hud-glass-final">
 /* Remove the duplicate painted region title; keep the selectable region control. */
@@ -1541,4 +1558,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 .species-art{width:100px;height:54px;vertical-align:middle}
 @media(orientation:landscape) and (max-width:680px){#modalBack #modalContent :is(.market-grid,.upgrade-grid,.encyclopedia){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+</style><style id="all-panels-v7-final">
+#modalBack .modal{width:min(94vw,900px)!important;max-height:94dvh!important;padding:8px 12px!important;font-size:12px!important}
+#modalBack #modalContent{zoom:.78;flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important;touch-action:pan-y!important}
+#modalBack #modalContent .profile-hero{padding:8px!important;gap:8px!important;margin:4px 0!important}
+#modalBack #modalContent .profile-avatar{width:44px!important;height:44px!important;font-size:24px!important}
+#modalBack #modalContent .profile-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;margin-top:5px!important}
+#modalBack #modalContent .profile-achievements{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+#modalBack #modalContent .profile-modal-copy :is(.card,.stat,.achievement){padding:6px!important;margin:3px 0!important;min-height:0!important}
+#modalBack #modalContent .settings-row{padding:5px 3px!important;gap:8px!important;font-size:14px!important}
+#modalBack #modalContent .order-card{gap:3px!important;padding:6px!important}
+#modalBack #modalContent .order-top{gap:5px!important}
+#modalBack #modalContent .order-fish{width:30px!important;height:30px!important;font-size:19px!important}
+#modalBack #modalContent .order-progress{padding:3px!important;margin:2px 0!important;font-size:12px!important}
+#modalBack #modalContent :is(.market-grid,.upgrade-grid,.encyclopedia,.backpack-modal-content){max-height:none!important;overflow:visible!important}
+#modalBack #modalContent button{min-height:44px!important}
+#modalBack .modal-actions{margin:4px 0 0!important;padding:2px 0 0!important}
+#modalBack .modal-actions button{min-height:36px!important;padding:5px!important;font-size:13px!important}
 </style>
