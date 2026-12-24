@@ -962,28 +962,20 @@ function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],
  ctx.strokeStyle='rgba(218,248,239,.28)';ctx.lineWidth=3;for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(-5,43+k*5,145-k*17,8,0,0,Math.PI);ctx.stroke();}
  // deep mahogany hull with a pointed bow and rounded stern
  let hg=ctx.createLinearGradient(0,0,0,82);hg.addColorStop(0,boatSkin.hull[0]);hg.addColorStop(.24,boatSkin.hull[1]);hg.addColorStop(.72,boatSkin.hull[2]);hg.addColorStop(1,boatSkin.hull[3]);ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(-158,-4);ctx.quadraticCurveTo(-110,7,-75,8);ctx.lineTo(88,8);ctx.quadraticCurveTo(130,7,158,-5);ctx.lineTo(126,49);ctx.quadraticCurveTo(105,72,0,78);ctx.quadraticCurveTo(-105,72,-126,49);ctx.closePath();ctx.fill();
- // bright gunwale and waterline trim
- ctx.strokeStyle=boatSkin.trim;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-151,-2);ctx.quadraticCurveTo(-20,13,0,12);ctx.quadraticCurveTo(95,12,151,-2);ctx.stroke();ctx.strokeStyle=boatSkin.water;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-132,9);ctx.quadraticCurveTo(0,24,132,9);ctx.stroke();
- // inner hull highlight
- ctx.fillStyle=boatSkin.deck;ctx.beginPath();ctx.moveTo(-125,7);ctx.quadraticCurveTo(0,22,125,7);ctx.lineTo(99,39);ctx.quadraticCurveTo(0,57,-99,39);ctx.closePath();ctx.fill();
- // deck boards
- let dg=ctx.createLinearGradient(0,-8,0,31);dg.addColorStop(0,boatSkin.deckTop);dg.addColorStop(1,boatSkin.deckBottom);ctx.fillStyle=dg;ctx.beginPath();ctx.moveTo(-116,1);ctx.lineTo(116,1);ctx.lineTo(88,31);ctx.lineTo(-88,31);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(111,69,42,.35)';ctx.lineWidth=1.5;for(let y=9;y<29;y+=7){ctx.beginPath();ctx.moveTo(-105+(y-9)*.7,y);ctx.lineTo(105-(y-9)*.7,y);ctx.stroke();}
- // cabin body with rounded trim
- ctx.fillStyle='#fff0cf';rr(-43,-69,83,70,10);ctx.fill();ctx.strokeStyle='#b77b4d';ctx.lineWidth=3;ctx.stroke();
- // cabin roof, fascia and roof tiles
- let rg=ctx.createLinearGradient(0,-91,0,-66);rg.addColorStop(0,boatSkin.roofTop);rg.addColorStop(1,boatSkin.roofBottom);ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(-54,-68);ctx.lineTo(-9,-96);ctx.quadraticCurveTo(0,-101,10,-96);ctx.lineTo(53,-68);ctx.closePath();ctx.fill();ctx.strokeStyle='#f4c47c';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='rgba(255,230,185,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-39,-71);ctx.lineTo(39,-71);ctx.stroke();
- // framed blue windows with glints
- for(const wx of [-29,8]){ctx.fillStyle='#4c9eaa';rr(wx,-55,25,25,5);ctx.fill();ctx.strokeStyle='#fff8df';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#b7e8e6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(wx+5,-50);ctx.lineTo(wx+5,-37);ctx.stroke();}
- // cabin door and brass handle
- ctx.fillStyle='#87543a';rr(-5,-25,18,26,4);ctx.fill();ctx.strokeStyle='#f4d49b';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#f6d17f';ctx.beginPath();ctx.arc(8,-12,2,0,Math.PI*2);ctx.fill();
- // bow mast and small cream pennant
- ctx.strokeStyle='#f4dfad';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-72,-3);ctx.lineTo(-72,-105);ctx.stroke();ctx.strokeStyle='#fff5d5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-76,-99);ctx.lineTo(-76,-8);ctx.stroke();ctx.fillStyle='#f8e7b5';ctx.beginPath();ctx.moveTo(-69,-101);ctx.lineTo(-10,-83);ctx.lineTo(-69,-67);ctx.closePath();ctx.fill();ctx.strokeStyle='#d9b77b';ctx.lineWidth=1;ctx.stroke();
- // safety rail, bollards, lifebuoy and storage crate
- ctx.strokeStyle='#f7e1b2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-119,0);ctx.lineTo(-109,-17);ctx.lineTo(105,-17);ctx.lineTo(119,0);ctx.stroke();for(let x=-103;x<=96;x+=40){ctx.beginPath();ctx.moveTo(x,-17);ctx.lineTo(x,-2);ctx.stroke();}
- ctx.fillStyle='#f8f0d9';ctx.beginPath();ctx.arc(72,-5,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e16d50';ctx.lineWidth=4;ctx.beginPath();ctx.arc(72,-5,8,Math.PI*.15,Math.PI*.85);ctx.stroke();
- ctx.fillStyle='#a75e3b';rr(91,-2,28,20,4);ctx.fill();ctx.strokeStyle='#f4cb89';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(96,3);ctx.lineTo(114,13);ctx.moveTo(114,3);ctx.lineTo(96,13);ctx.stroke();
- // polished brass cleats
- ctx.fillStyle=boatSkin.accent;for(const x of [-132,130]){rr(x-5,-3,10,5,2);ctx.fill();}
+ // textured timber, shaded cabin and metallic fittings
+ ctx.save();ctx.beginPath();ctx.moveTo(-158,-4);ctx.quadraticCurveTo(0,22,158,-5);ctx.lineTo(126,49);ctx.quadraticCurveTo(105,72,0,78);ctx.quadraticCurveTo(-105,72,-126,49);ctx.closePath();ctx.clip();
+ for(let y=10;y<80;y+=8){ctx.strokeStyle='rgba(30,17,12,.48)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-160,y-8);ctx.quadraticCurveTo(0,y+14,160,y-8);ctx.stroke();ctx.strokeStyle='rgba(255,211,149,.32)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-160,y-6);ctx.quadraticCurveTo(0,y+16,160,y-6);ctx.stroke();}
+ for(let n=0;n<180;n++){let x=(n*73)%320-160,y=(n*37)%75;ctx.strokeStyle=n%2?'rgba(255,220,170,.15)':'rgba(30,15,8,.18)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+12,y+1,x+24+n%18,y);ctx.stroke();}
+ ctx.restore();
+ ctx.strokeStyle='#39271d';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-153,-3);ctx.quadraticCurveTo(0,20,153,-4);ctx.stroke();ctx.strokeStyle='#d6a36a';ctx.lineWidth=3;ctx.stroke();
+ let deckG=ctx.createLinearGradient(0,-15,0,12);deckG.addColorStop(0,'#b78c58');deckG.addColorStop(1,'#5d4029');ctx.fillStyle=deckG;ctx.beginPath();ctx.moveTo(-143,-5);ctx.lineTo(-111,-19);ctx.lineTo(111,-19);ctx.lineTo(143,-5);ctx.quadraticCurveTo(0,14,-143,-5);ctx.fill();
+ let cab=ctx.createLinearGradient(-55,-65,48,0);cab.addColorStop(0,'#f4d9a5');cab.addColorStop(.55,'#bda17b');cab.addColorStop(1,'#6e6555');ctx.fillStyle=cab;ctx.fillRect(-55,-67,98,56);ctx.fillStyle='#655748';ctx.beginPath();ctx.moveTo(43,-67);ctx.lineTo(64,-53);ctx.lineTo(64,-14);ctx.lineTo(43,-11);ctx.fill();
+ let roof=ctx.createLinearGradient(0,-82,0,-61);roof.addColorStop(0,'#a66d45');roof.addColorStop(.45,'#69402d');roof.addColorStop(1,'#382b27');ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(-67,-65);ctx.lineTo(-48,-83);ctx.lineTo(39,-83);ctx.lineTo(69,-61);ctx.closePath();ctx.fill();ctx.strokeStyle='#d5a16a';ctx.lineWidth=2;ctx.stroke();
+ for(let x=-45;x<40;x+=9){ctx.strokeStyle='#4e3428';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x,-81);ctx.lineTo(x-7,-65);ctx.stroke();}
+ for(let x of [-45,-6]){let glass=ctx.createLinearGradient(x,-58,x+30,-29);glass.addColorStop(0,'#c9e5e0');glass.addColorStop(.3,'#527b83');glass.addColorStop(1,'#172f3a');ctx.fillStyle=glass;ctx.fillRect(x,-57,31,24);ctx.strokeStyle='#544334';ctx.lineWidth=3;ctx.strokeRect(x,-57,31,24);ctx.strokeStyle='#e7cda4';ctx.lineWidth=1;ctx.strokeRect(x+2,-55,27,20);}
+ ctx.strokeStyle='#d4b99a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-105,-13);ctx.lineTo(-105,-35);ctx.lineTo(-65,-35);ctx.moveTo(69,-35);ctx.lineTo(117,-35);ctx.lineTo(117,-13);ctx.stroke();for(let x of [-105,-85,75,95,117]){ctx.beginPath();ctx.moveTo(x,-35);ctx.lineTo(x,-13);ctx.stroke();}
+ ctx.strokeStyle='#6e5941';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-77,-17);ctx.lineTo(-77,-106);ctx.stroke();ctx.strokeStyle='#d2b17d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-78,-105);ctx.lineTo(-78,-20);ctx.stroke();ctx.strokeStyle='#8c7860';ctx.beginPath();ctx.moveTo(-77,-104);ctx.lineTo(-132,-12);ctx.moveTo(-77,-104);ctx.lineTo(34,-81);ctx.stroke();
+ ctx.strokeStyle='#e5c9a0';ctx.lineWidth=6;ctx.beginPath();ctx.arc(83,-16,10,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#a84d32';ctx.lineWidth=6;for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(83,-16,10,k*Math.PI/2,k*Math.PI/2+.45);ctx.stroke();}
  // Each boat level adds a visible but compact upgrade detail.
  if(boatLevel>=2){ctx.strokeStyle=boatSkin.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-118,34);ctx.quadraticCurveTo(0,65,118,34);ctx.stroke();}
  if(boatLevel>=3){ctx.fillStyle=boatSkin.accent+'cc';ctx.beginPath();ctx.moveTo(-58,-69);ctx.lineTo(-8,-91);ctx.lineTo(55,-69);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff2c8';ctx.lineWidth=2;ctx.stroke();}
@@ -1004,9 +996,7 @@ function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],
  const lineSkins=['#e7f4ed','#bdefff','#dcecff','#e6d9ff','#fff0b8','#6ef7e8'];
  const hookSkins=['#815b3c','#9bb8c4','#4ba6c6','#a68be0','#e3ad45','#52d7c8'];
  const lineSkin=lineSkins[Math.min(5,Math.floor((state.line-1)/5))],hookSkin=hookSkins[Math.min(5,Math.floor((state.hook-1)/5))];
- ctx.save();ctx.lineCap='round';ctx.strokeStyle='#4b342d';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(286,276);ctx.quadraticCurveTo(330,235+rodBend*.12,375,245+rodBend*.55);ctx.quadraticCurveTo(395,249+rodBend*.85,tipX,tipY);ctx.stroke();let rodGrad=ctx.createLinearGradient(286,276,tipX,tipY);rodGrad.addColorStop(0,rodSkin[0]);rodGrad.addColorStop(.28,rodSkin[1]);rodGrad.addColorStop(.62,rodSkin[2]);rodGrad.addColorStop(1,rodSkin[3]);ctx.strokeStyle=rodGrad;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(286,276);ctx.quadraticCurveTo(330,235+rodBend*.12,375,245+rodBend*.55);ctx.quadraticCurveTo(395,249+rodBend*.85,tipX,tipY);ctx.stroke();
- // guide rings follow the bent rod curve
- ctx.strokeStyle='#e9d39c';ctx.lineWidth=2;for(const [gx,gy,gr] of [[315,254+rodBend*.12,4],[350,244+rodBend*.38,3],[385,247+rodBend*.68,2.5],[407,250+rodBend*.91,2]]){ctx.beginPath();ctx.arc(gx,gy,gr,0,Math.PI*2);ctx.stroke();}
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle='#4b342d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(286,276);ctx.quadraticCurveTo(330,235+rodBend*.12,375,245+rodBend*.55);ctx.quadraticCurveTo(395,249+rodBend*.85,tipX,tipY);ctx.stroke();let rodGrad=ctx.createLinearGradient(286,276,tipX,tipY);rodGrad.addColorStop(0,rodSkin[0]);rodGrad.addColorStop(.28,rodSkin[1]);rodGrad.addColorStop(.62,rodSkin[2]);rodGrad.addColorStop(1,rodSkin[3]);ctx.strokeStyle=rodGrad;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(286,276);ctx.quadraticCurveTo(330,235+rodBend*.12,375,245+rodBend*.55);ctx.quadraticCurveTo(395,249+rodBend*.85,tipX,tipY);ctx.stroke();
  // spinning reel body and crank
  ctx.fillStyle=rodSkin[4];rr(315,258,22,27,7);ctx.fill();ctx.strokeStyle='#d8b46e';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#8ab5b5';ctx.beginPath();ctx.arc(326,269,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f0d18a';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#594438';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(315,277);ctx.lineTo(305,287);ctx.lineTo(299,287);ctx.stroke();ctx.fillStyle='#d5a76a';ctx.beginPath();ctx.arc(298,287,3,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle=phase==='fight'?'#fff0bd':lineSkin;ctx.lineWidth=(phase==='fight'?1.8+fightLoad*1.8:1.35)+Math.min(.6,(state.line-1)*.018);ctx.beginPath();ctx.moveTo(tipX,tipY);let struggle=phase==='fight'?Math.sin(anim*(7+fishMass*13))* (3+fightLoad*15):0;let bobY=phase==='bite'?310+Math.sin(anim*20)*9:phase==='fight'?305+Math.sin(anim*(10+fishMass*8))*(5+fightLoad*13):315+Math.sin(anim*2)*2;let bobX=665+struggle*1.8;ctx.quadraticCurveTo(535,270+rodBend*.45,bobX,bobY);ctx.stroke();
@@ -1027,8 +1017,6 @@ function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],
  }
  if(phase==='bite'){ctx.strokeStyle='#fff5b0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(665,bobY,24+Math.sin(anim*16)*5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('咬钩！',665,bobY-42);}
  if(phase==='fight'){ctx.strokeStyle='#ffd76d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(665,bobY,20+Math.sin(anim*10)*5,0,Math.PI*2);ctx.stroke();}
- // decorative seabirds
- ctx.strokeStyle='#477c7c';ctx.lineWidth=2;for(let i=0;i<3;i++){let x=540+i*55+Math.sin(anim+i)*5,y=110+i*18;ctx.beginPath();ctx.arc(x,y,9,Math.PI,Math.PI*1.8);ctx.arc(x+18,y,9,Math.PI*1.2,Math.PI*2);ctx.stroke();}
  // Region name is shown only in the selectable HUD; do not paint a duplicate label over the scenery.
  if(phase==='waiting'){ctx.fillStyle='#fff';ctx.font='13px sans-serif';ctx.fillText('鱼群正在靠近…',700,470);}
  requestAnimationFrame(draw);}
@@ -1441,4 +1429,4 @@ html,body,.shell{width:100vw!important;height:100vh!important;height:100dvh!impo
 }
 button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 </style>
-<style> .scene-hud-top button,#hookKey,#baitControl{background:linear-gradient(145deg,rgba(11,38,59,.84),rgba(12,31,49,.58))!important;color:#fff2c8!important;border:1px solid #c9a76c!important;box-shadow:0 2px 8px #071b3066!important} #hookKey{border:2px solid #e9c57c!important;} </style>
+<style> .scene-hud-top button,#hookKey,#baitControl{background:linear-gradient(145deg,rgba(11,38,59,.84),rgba(12,31,49,.58))!important;color:#fff2c8!important;border:1px solid #c9a76c!important;box-shadow:0 2px 8px #071b3066!important} #hookKey{border:2px solid #e9c57c!important;} </style><style id="hd-polish-2">#baitControl{background:none!important;border:0!important;box-shadow:none!important}#baitControl .bait-launch,.scene-stage button:not(.bait-option),.scene-hud-top select{background:linear-gradient(145deg,rgba(12,42,65,.83),rgba(9,29,45,.68))!important;color:#fff0cc!important;border:1px solid #c9a76c!important}#baitControl .bait-launch{border-radius:50%!important}#hookKey{border:2px solid #e9c57c!important}</style>
