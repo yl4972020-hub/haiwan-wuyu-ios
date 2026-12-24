@@ -990,30 +990,29 @@ function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],
  // soft shadow and wake
  ctx.fillStyle='rgba(5,42,58,.30)';ctx.beginPath();ctx.ellipse(0,48,165,18,0,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='rgba(218,248,239,.28)';ctx.lineWidth=3;for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(-5,43+k*5,145-k*17,8,0,0,Math.PI);ctx.stroke();}
- // deep mahogany hull with a pointed bow and rounded stern
- let hg=ctx.createLinearGradient(0,0,0,82);hg.addColorStop(0,boatSkin.hull[0]);hg.addColorStop(.24,boatSkin.hull[1]);hg.addColorStop(.72,boatSkin.hull[2]);hg.addColorStop(1,boatSkin.hull[3]);ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(-158,-4);ctx.quadraticCurveTo(-110,7,-75,8);ctx.lineTo(88,8);ctx.quadraticCurveTo(130,7,158,-5);ctx.lineTo(126,49);ctx.quadraticCurveTo(105,72,0,78);ctx.quadraticCurveTo(-105,72,-126,49);ctx.closePath();ctx.fill();
- // textured timber, shaded cabin and metallic fittings
- ctx.save();ctx.beginPath();ctx.moveTo(-158,-4);ctx.quadraticCurveTo(0,22,158,-5);ctx.lineTo(126,49);ctx.quadraticCurveTo(105,72,0,78);ctx.quadraticCurveTo(-105,72,-126,49);ctx.closePath();ctx.clip();
- for(let y=10;y<80;y+=8){ctx.strokeStyle='rgba(30,17,12,.48)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-160,y-8);ctx.quadraticCurveTo(0,y+14,160,y-8);ctx.stroke();ctx.strokeStyle='rgba(255,211,149,.32)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-160,y-6);ctx.quadraticCurveTo(0,y+16,160,y-6);ctx.stroke();}
- for(let n=0;n<180;n++){let x=(n*73)%320-160,y=(n*37)%75;ctx.strokeStyle=n%2?'rgba(255,220,170,.15)':'rgba(30,15,8,.18)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+12,y+1,x+24+n%18,y);ctx.stroke();}
- ctx.restore();
- ctx.strokeStyle='#39271d';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-153,-3);ctx.quadraticCurveTo(0,20,153,-4);ctx.stroke();ctx.strokeStyle='#d6a36a';ctx.lineWidth=3;ctx.stroke();
- let deckG=ctx.createLinearGradient(0,-15,0,12);deckG.addColorStop(0,'#b78c58');deckG.addColorStop(1,'#5d4029');ctx.fillStyle=deckG;ctx.beginPath();ctx.moveTo(-143,-5);ctx.lineTo(-111,-19);ctx.lineTo(111,-19);ctx.lineTo(143,-5);ctx.quadraticCurveTo(0,14,-143,-5);ctx.fill();
- let cab=ctx.createLinearGradient(-55,-65,48,0);cab.addColorStop(0,'#f4d9a5');cab.addColorStop(.55,'#bda17b');cab.addColorStop(1,'#6e6555');ctx.fillStyle=cab;ctx.fillRect(-55,-67,98,56);ctx.fillStyle='#655748';ctx.beginPath();ctx.moveTo(43,-67);ctx.lineTo(64,-53);ctx.lineTo(64,-14);ctx.lineTo(43,-11);ctx.fill();
- let roof=ctx.createLinearGradient(0,-82,0,-61);roof.addColorStop(0,'#a66d45');roof.addColorStop(.45,'#69402d');roof.addColorStop(1,'#382b27');ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(-67,-65);ctx.lineTo(-48,-83);ctx.lineTo(39,-83);ctx.lineTo(69,-61);ctx.closePath();ctx.fill();ctx.strokeStyle='#d5a16a';ctx.lineWidth=2;ctx.stroke();
- for(let x=-45;x<40;x+=9){ctx.strokeStyle='#4e3428';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x,-81);ctx.lineTo(x-7,-65);ctx.stroke();}
- for(let x of [-45,-6]){let glass=ctx.createLinearGradient(x,-58,x+30,-29);glass.addColorStop(0,'#c9e5e0');glass.addColorStop(.3,'#527b83');glass.addColorStop(1,'#172f3a');ctx.fillStyle=glass;ctx.fillRect(x,-57,31,24);ctx.strokeStyle='#544334';ctx.lineWidth=3;ctx.strokeRect(x,-57,31,24);ctx.strokeStyle='#e7cda4';ctx.lineWidth=1;ctx.strokeRect(x+2,-55,27,20);}
- ctx.strokeStyle='#d4b99a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-105,-13);ctx.lineTo(-105,-35);ctx.lineTo(-65,-35);ctx.moveTo(69,-35);ctx.lineTo(117,-35);ctx.lineTo(117,-13);ctx.stroke();for(let x of [-105,-85,75,95,117]){ctx.beginPath();ctx.moveTo(x,-35);ctx.lineTo(x,-13);ctx.stroke();}
- ctx.strokeStyle='#6e5941';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-77,-17);ctx.lineTo(-77,-106);ctx.stroke();ctx.strokeStyle='#d2b17d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-78,-105);ctx.lineTo(-78,-20);ctx.stroke();ctx.strokeStyle='#8c7860';ctx.beginPath();ctx.moveTo(-77,-104);ctx.lineTo(-132,-12);ctx.moveTo(-77,-104);ctx.lineTo(34,-81);ctx.stroke();
- ctx.strokeStyle='#e5c9a0';ctx.lineWidth=6;ctx.beginPath();ctx.arc(83,-16,10,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#a84d32';ctx.lineWidth=6;for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(83,-16,10,k*Math.PI/2,k*Math.PI/2+.45);ctx.stroke();}
- // Each boat level adds a visible but compact upgrade detail.
- if(boatLevel>=2){ctx.strokeStyle=boatSkin.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-118,34);ctx.quadraticCurveTo(0,65,118,34);ctx.stroke();}
- if(boatLevel>=3){ctx.fillStyle=boatSkin.accent+'cc';ctx.beginPath();ctx.moveTo(-58,-69);ctx.lineTo(-8,-91);ctx.lineTo(55,-69);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff2c8';ctx.lineWidth=2;ctx.stroke();}
- if(boatLevel>=4){ctx.strokeStyle=boatSkin.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(48,-70);ctx.lineTo(48,-112);ctx.stroke();ctx.beginPath();ctx.arc(48,-116,5,0,Math.PI*2);ctx.fillStyle=boatSkin.accent;ctx.fill();}
- if(boatLevel>=5){ctx.strokeStyle=boatSkin.trim;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-105,-4);ctx.lineTo(-145,-28);ctx.moveTo(105,-4);ctx.lineTo(145,-28);ctx.stroke();ctx.fillStyle=boatSkin.hull[1];for(const x of [-151,151]){ctx.beginPath();ctx.ellipse(x,-25,15,5,0,0,Math.PI*2);ctx.fill();}}
- if(boatLevel>=6){ctx.fillStyle=boatSkin.accent;for(const x of [-76,0,76]){ctx.beginPath();ctx.arc(x,39,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle=boatSkin.trim;ctx.lineWidth=2;ctx.stroke();}}
- if(boatLevel>=7){ctx.strokeStyle=boatSkin.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-112,48);ctx.quadraticCurveTo(-82,30,-52,47);ctx.quadraticCurveTo(-22,62,8,46);ctx.quadraticCurveTo(38,30,68,46);ctx.stroke();}
- if(boatLevel>=8){ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.moveTo(112,-85);ctx.lineTo(118,-72);ctx.lineTo(132,-70);ctx.lineTo(121,-61);ctx.lineTo(124,-47);ctx.lineTo(112,-55);ctx.lineTo(100,-47);ctx.lineTo(103,-61);ctx.lineTo(92,-70);ctx.lineTo(106,-72);ctx.closePath();ctx.fill();ctx.strokeStyle='#9a672d';ctx.lineWidth=1.5;ctx.stroke();}
+ 
+ const path=(d,fill,stroke='#52657a',width=1.5)=>{const p=new Path2D(d);if(fill){ctx.fillStyle=fill;ctx.fill(p);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p);}};
+ const grad=(y1,y2,stops)=>{let g=ctx.createLinearGradient(0,y1,0,y2);stops.forEach(([p,c])=>g.addColorStop(p,c));return g;};
+ const sail=grad(-190,-40,[[0,'#fffdf8'],[.65,'#f5f4f4'],[1,'#aabbd4']]);
+ path('M -9 -195 Q -74 -115 -126 -38 Q -62 -57 -12 -48 Q -29 -112 -9 -195 Z',sail);
+ path('M 5 -184 Q 65 -140 118 -48 Q 61 -65 10 -48 Q 24 -114 5 -184 Z',sail);
+ path('M -105 -68 Q -65 -91 -22 -88 M -78 -110 Q -48 -126 -17 -126 M 20 -128 Q 54 -123 76 -110 M 18 -83 Q 62 -90 100 -69',null,'#c5cbd6',1.2);
+ path('M -3 -202 L -3 -28 M -7 -48 L 122 -48 M -5 -194 L -139 -15 M 4 -190 L 143 -12',null,'#596779',4);
+ path('M -4 -202 L -4 -29 M -6 -49 L 122 -49',null,'#f4f5f6',2);
+ path('M 2 -201 Q 30 -207 42 -188 Q 27 -183 2 -190 Z','#e8f4ff');
+ const hull=grad(-4,76,[[0,'#ffffff'],[.38,'#f1f3f8'],[.8,'#c4d2e6'],[1,'#718baa']]);
+ path('M -158 -8 Q -80 7 80 2 Q 136 -1 158 -13 L 132 43 Q 114 69 45 73 L -88 65 Q -130 52 -158 -8 Z',hull,'#52657a',2);
+ path('M -140 22 Q -10 47 144 16 L 137 29 Q 0 57 -133 35 Z','#3567a5',null);
+ path('M -143 -6 Q 0 12 148 -7 L 142 1 Q 0 22 -139 2 Z','#c9a779');
+ path('M -66 -10 L -54 -48 Q -46 -58 -24 -58 L 49 -58 Q 66 -55 75 -41 L 86 -7 Z','#f6f5f1');
+ path('M -62 -47 Q -50 -65 -20 -65 L 52 -65 Q 73 -60 80 -47 Z','#ffffff');
+ const glass=grad(-46,-16,[[0,'#263f5b'],[1,'#6289a6']]);
+ for(let i=0;i<3;i++){let x=-49+i*39;path('M '+x+' -43 L '+(x+30)+' -43 L '+(x+34)+' -19 L '+(x-5)+' -19 Z',glass,'#64788c');path('M '+(x+6)+' -41 L '+(x+13)+' -41 L '+(x+1)+' -21 L '+(x-3)+' -21 Z','#a9c5dc88',null);}
+ path('M -148 -9 L -154 -30 Q -153 -37 -140 -36 L -75 -24 M 83 -20 L 145 -31 Q 153 -31 150 -12 M -126 -29 L -120 -4 M -98 -26 L -94 0 M 103 -23 L 103 0 M 130 -27 L 130 -4',null,'#536579',5);
+ path('M -148 -10 L -154 -30 Q -153 -37 -140 -36 L -75 -24 M 83 -20 L 145 -31 Q 153 -31 150 -12 M -126 -29 L -120 -4 M -98 -26 L -94 0 M 103 -23 L 103 0 M 130 -27 L 130 -4',null,'#e9eef4',2);
+ for(const x of [-75,104]){ctx.beginPath();ctx.arc(x,11,13,0,Math.PI*2);ctx.strokeStyle='#78899a';ctx.lineWidth=10;ctx.stroke();for(let j=0;j<8;j++){ctx.beginPath();ctx.arc(x,10,12,j*Math.PI/4,(j+1)*Math.PI/4);ctx.strokeStyle=j%2?'#e76c4f':'#fffaf0';ctx.lineWidth=8;ctx.stroke();}}
+ path('M -111 9 L -111 35 M -120 18 L -102 18 M -124 27 Q -111 43 -98 27 M -124 27 L -124 34 M -98 27 L -98 34',null,'#365879',3);
+ if(boatLevel>1){ctx.fillStyle='#365879';ctx.font='bold 10px sans-serif';ctx.fillText('LV.'+boatLevel,35,36);}
  ctx.restore();
  // Responsive fishing rod: fish mass, rarity and live line tension bend the blank.
  const fishMass=selectedFish?Math.min(1,Math.log1p(Math.max(0,fightWeightEstimate||selectedFish.max*.35))/Math.log1p(80)):0;
