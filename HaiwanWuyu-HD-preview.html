@@ -934,7 +934,18 @@ function cleanBayBackground(){
  const seaMask=y>=268?smooth((y-268)/12)*(1-smooth((Math.abs(x-570)-25)/(60+(y-268)*.13))):0;
  if(skyMask>.001){const l=(y*W+Math.max(0,x-145))*4,r=(y*W+Math.min(W-1,x+145))*4;for(let k=0;k<3;k++)d[i+k]=src[i+k]*(1-skyMask)+(src[l+k]*.5+src[r+k]*.5)*skyMask;}
  if(seaMask>.001){const l=(y*W+Math.max(0,x-155))*4,r=(y*W+Math.min(W-1,x+155))*4;const lum=(src[i]+src[i+1]+src[i+2])/3;const base=(src[l]+src[l+1]+src[l+2]+src[r]+src[r+1]+src[r+2])/6;const detail=Math.max(-24,Math.min(24,(lum-base)*.20));for(let k=0;k<3;k++){const target=(src[l+k]+src[r+k])*.5+detail;d[i+k]=src[i+k]*(1-seaMask)+target*seaMask;}}
- }g.putImageData(im,0,0);hdCleanBay=c;return c;
+ } 
+ // Remove remaining warm glare across the open water, preserving wave luminance.
+ for(let y=268;y<H;y++)for(let x=340;x<810;x++){
+ const i=(y*W+x)*4,R=d[i],G=d[i+1],B=d[i+2];
+ const warm=smooth((R-B+8)/45)*smooth((G-B+12)/35);
+ const center=1-smooth((Math.abs(x-570)-90)/145);
+ const m=Math.max(warm*center,center*.22)*smooth((y-268)/8);
+ const lum=.2126*R+.7152*G+.0722*B;
+ const v=Math.min(170,lum*.72);
+ d[i]=R*(1-m)+v*.42*m;d[i+1]=G*(1-m)+v*.91*m;d[i+2]=B*(1-m)+Math.min(205,v*1.14+15)*m;
+ }
+ g.putImageData(im,0,0);hdCleanBay=c;return c;
 }
 function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],world=worldInfo(),weather=world.weather;let skyTop=world.phaseLabel==='晚上'?'#172f4c':world.phaseLabel==='早晨'?'#e9bda6':reg.sky;let skyBottom=world.phaseLabel==='晚上'?'#657d91':world.phaseLabel==='早晨'?'#f2d6bd':'#d8eee2';if(weather.id==='rainy'){skyTop='#8199a4';skyBottom='#b4c9c9';}if(weather.id==='windy'){skyTop='#9bb9c2';skyBottom='#d0e0dc';}let sky=ctx.createLinearGradient(0,0,0,300);sky.addColorStop(0,skyTop);sky.addColorStop(1,skyBottom);ctx.fillStyle=sky;ctx.fillRect(0,0,W,280);
  const solarT=world.progress*24, solarP=(solarT-6)/12, daylight=Math.max(0,Math.sin(Math.PI*solarP)), sunVisible=solarP>=0&&solarP<=1;
