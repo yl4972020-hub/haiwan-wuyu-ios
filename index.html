@@ -9,7 +9,7 @@
 
 
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>海湾物语 · 横屏海上钓鱼</title>
 <style>
 :root{--ink:#16364a;--muted:#698391;--sea:#1b7891;--deep:#14536e;--foam:#e9f7f7;--sand:#f6e7c9;--card:#fffdf8;--line:#dce9e8;--gold:#f0b64d;--green:#3c9b79;--shadow:0 14px 40px rgba(24,74,91,.11)}
@@ -1438,4 +1438,25 @@ html,body,.shell{width:100vw!important;height:100vh!important;height:100dvh!impo
 #page-fishing .scene-card .scene-stage > #hookKey,#page-fishing .scene-card .scene-stage > #baitControl{right:max(16px,env(safe-area-inset-right))!important;}
 }
 button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
+</style>
+<style id="ios-fullscreen-v2">
+@media (orientation:landscape){
+html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important}
+.shell{position:fixed!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+#page-fishing,#page-fishing .layout,#page-fishing .layout>div:not(.side),#page-fishing .scene-card,#page-fishing .scene-card .scene-stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;aspect-ratio:auto!important}
+#page-fishing .scene-stage #seaCanvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important}
+#page-fishing .scene-hud-top{inset:0!important;--lx:max(12px,env(safe-area-inset-left));--rx:max(12px,env(safe-area-inset-right));--ty:max(8px,env(safe-area-inset-top));--step:clamp(43px,12dvh,54px)}
+#page-fishing .scene-stage .hud-btn{min-height:40px!important;padding:7px 13px!important;font-size:15px!important;color:#174c61!important;background:#fff9e9ed!important;text-shadow:none!important}
+#page-fishing .scene-hud-top .location-select{left:var(--lx)!important;top:var(--ty)!important;width:clamp(145px,22vw,200px)!important;min-height:40px!important;font-size:15px!important;color:#174c61!important;background:#fff9e9ed!important}
+#page-fishing .scene-hud-top .backpack-btn{left:var(--lx)!important;top:calc(var(--ty) + var(--step))!important}
+#page-fishing .scene-stage .shop-hud-btn{left:max(12px,env(safe-area-inset-left))!important;top:calc(max(8px,env(safe-area-inset-top)) + 2 * clamp(43px,12dvh,54px))!important}
+#page-fishing .scene-stage .restaurant-hud-btn{left:max(12px,env(safe-area-inset-left))!important;top:calc(max(8px,env(safe-area-inset-top)) + 3 * clamp(43px,12dvh,54px))!important}
+#page-fishing .scene-stage .profile-hud-btn{left:max(12px,env(safe-area-inset-left))!important;top:calc(max(8px,env(safe-area-inset-top)) + 4 * clamp(43px,12dvh,54px))!important}
+#page-fishing .scene-hud-top .settings-hud-btn{right:var(--rx)!important;top:var(--ty)!important}
+#page-fishing .scene-hud-top .codex-btn{right:calc(var(--rx) + 92px)!important;top:var(--ty)!important}
+#page-fishing .scene-card .scene-stage > #hookKey{width:clamp(84px,24dvh,112px)!important;height:clamp(84px,24dvh,112px)!important;right:max(12px,env(safe-area-inset-right))!important;bottom:max(12px,env(safe-area-inset-bottom))!important;font-size:16px!important}
+#page-fishing .scene-card .scene-stage > #baitControl{width:clamp(72px,20dvh,92px)!important;height:clamp(72px,20dvh,92px)!important;right:max(12px,env(safe-area-inset-right))!important}
+#page-fishing #baitControl .bait-launch span{font-size:12px!important}
+#page-fishing #miniFishingMeters{right:calc(max(12px,env(safe-area-inset-right)) + clamp(84px,24dvh,112px) + 12px)!important;width:clamp(120px,18vw,180px)!important;bottom:max(18px,env(safe-area-inset-bottom))!important}
+}
 </style>
