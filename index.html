@@ -553,7 +553,7 @@ function stopGameMusic(){if(musicTimer){clearTimeout(musicTimer);musicTimer=null
 function audioReady(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC();}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
 function tone(freq,duration,type='sine',gain=.12,when=0){const c=audioReady();if(!c||!soundPrefs.enabled)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain*soundPrefs.volume),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.03);}
 function noiseBurst(duration=.22,gain=.12,filter=1500){const c=audioReady();if(!c||!soundPrefs.enabled)return;const n=Math.floor(c.sampleRate*duration),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=filter;g.gain.value=gain*soundPrefs.volume;src.connect(f);f.connect(g);g.connect(c.destination);src.start();}
-function playSfx(kind){if(!soundPrefs.enabled)return;switch(kind){case'cast':tone(620,.09,'triangle',.12);tone(390,.16,'sine',.08,.08);noiseBurst(.18,.06,2200);break;case'bite':tone(880,.09,'sine',.13);tone(1175,.14,'sine',.11,.1);break;case'hook':tone(520,.08,'triangle',.13);tone(760,.12,'triangle',.12,.07);break;case'reel':tone(310,.045,'square',.035);break;case'catch':noiseBurst(.32,.15,1100);tone(660,.12,'sine',.12,.08);tone(990,.2,'sine',.1,.2);break;case'click':tone(540,.045,'sine',.055);break;case'sell':tone(700,.08,'sine',.08);tone(950,.14,'sine',.1,.09);break;}}
+function playSfx(kind){if(!soundPrefs.enabled)return;switch(kind){case'cast':tone(620,.09,'triangle',.12);tone(390,.16,'sine',.08,.08);noiseBurst(.18,.06,2200);break;case'bite':tone(880,.09,'sine',.13);tone(1175,.14,'sine',.11,.1);break;case'hook':tone(520,.08,'triangle',.13);tone(760,.12,'triangle',.12,.07);break;case'reel':tone(310,.045,'square',.035);break;case'catch':noiseBurst(.32,.15,1100);tone(660,.12,'sine',.12,.08);tone(990,.2,'sine',.1,.2);break;case'click':tone(760,.035,'triangle',.075);tone(420,.025,'sine',.045,.018);break;case'sell':tone(700,.08,'sine',.08);tone(950,.14,'sine',.1,.09);break;}}
 function startSeaAmbience(){const c=audioReady();if(!c||!soundPrefs.enabled||ambientNode)return;const n=Math.floor(c.sampleRate*2),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.18;ambientNode=c.createBufferSource();ambientNode.buffer=buf;ambientNode.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;ambientGain=c.createGain();ambientGain.gain.value=.035*soundPrefs.volume;ambientNode.connect(f);f.connect(ambientGain);ambientGain.connect(c.destination);ambientNode.start();}
 function stopSeaAmbience(){if(ambientNode){try{ambientNode.stop()}catch(e){}ambientNode=null;ambientGain=null;}}
 function applySoundPrefs(){gameStorage.setItem('hw_sound_enabled',String(soundPrefs.enabled));gameStorage.setItem('hw_sound_volume',String(soundPrefs.volume));if(!soundPrefs.enabled){stopSeaAmbience();stopGameMusic();}else if(audioCtx){startSeaAmbience();startGameMusic();}}
@@ -1482,4 +1482,20 @@ html,body{margin:0!important;padding:0!important;width:100%!important;height:100
 #modalBack .modal-actions button{min-height:34px!important;padding:5px 8px!important;font-size:14px!important;border-radius:8px!important}
 }
 @media(orientation:landscape) and (max-width:650px){#modalBack #modalContent .market-grid,#modalBack #modalContent .upgrade-grid,#modalBack #modalContent .encyclopedia{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style> 
+<style id="ios-button-feedback-v4">
+button:not(:disabled),[role=button]{transition:scale 130ms cubic-bezier(.2,.8,.3,1.4),filter 100ms,box-shadow 100ms!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:not(:disabled):active,button.hw-pressed:not(:disabled),[role=button].hw-pressed{scale:.94!important;filter:brightness(.83)!important;box-shadow:inset 0 3px 8px #123b4b55!important;transition:scale 45ms,filter 45ms!important}
+#hookKey.hw-pressed:not(:disabled),#baitLaunch.hw-pressed:not(:disabled),#hookKey:active,#baitLaunch:active{scale:.88!important;filter:brightness(.85) saturate(1.2)!important}
 </style>
+<script>
+(function(){
+const selector='button:not(:disabled),[role="button"]:not([aria-disabled="true"])';
+const held=new Map();
+function clear(id){const b=held.get(id);if(b){b.classList.remove('hw-pressed');held.delete(id);}}
+document.addEventListener('pointerdown',function(e){const b=e.target.closest(selector);if(!b)return;clear(e.pointerId);held.set(e.pointerId,b);b.classList.add('hw-pressed');},{capture:true,passive:true});
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>document.addEventListener(type,e=>clear(e.pointerId),{capture:true,passive:true}));
+window.addEventListener('blur',()=>{for(const id of held.keys())clear(id);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const id of held.keys())clear(id);});
+})();
+</script>
