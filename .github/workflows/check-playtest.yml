@@ -15,18 +15,18 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=ed68568';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=18270df';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("function serveAtCounter")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function dragStick")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
             const browser=await chromium.launch({args:['--no-sandbox']});
             try {
-              const page=await browser.newPage({viewport:{width:932,height:430}});
+              const page=await browser.newPage({hasTouch:true,viewport:{width:932,height:430}});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
               page.setDefaultTimeout(7000);
@@ -42,30 +42,45 @@ jobs:
               await page.addStyleTag({content:css+' #bistro *{font-family:"Noto Sans SC",sans-serif!important}'});
               await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#bistro img')].map(i=>i.decode()));await document.fonts.ready;});
               const use=page.locator('#interact');
-              const walk=async x=>{
-                await page.locator('[data-stop="'+x+'"]').click();
-                await page.waitForFunction(n=>Math.abs(parseFloat(document.querySelector('#server').style.left)-n)<.2,x);
-              };
+              const session=await page.context().newCDPSession(page);
+              async function drag(x,y){
+                const box=await page.locator('#walkStick').boundingBox();
+                const point={x:box.x+box.width/2,y:box.y+box.height/2};
+                await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+                await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+x*box.width*.4,y:point.y+y*box.width*.4}]});
+              }
+              async function stop(){
+                await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+              }
+              async function walk(x){
+                const pos=await page.locator('#server').evaluate(el=>parseFloat(el.style.left));
+                await drag(Math.sign(x-pos),0);
+                await page.waitForFunction(n=>Math.abs(parseFloat(document.querySelector('#server').style.left)-n)<1.6,x);
+                await stop();
+              }
+              await drag(0,-1);
+              await page.waitForFunction(()=>parseFloat(document.querySelector('#server').style.top)<56);
+              await stop();
+              await drag(0,1);
+              await page.waitForFunction(()=>parseFloat(document.querySelector('#server').style.top)>62);
+              await stop();
               const shot=await page.screenshot({type:'jpeg',quality:80});
               for(const line of shot.toString('base64').match(/.{1,1100}/g))console.log('room.png'+line);
               const box=await use.boundingBox();
-              await page.mouse.move(box.x+12,box.y+12);
-              await page.mouse.down();
+              await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+20,y:box.y+20}]});
               await page.waitForTimeout(1220);
-              await page.mouse.up();
-              await page.keyboard.down('ArrowRight');
-              await page.waitForFunction(()=>parseFloat(document.querySelector('#server').style.left)>46);
-              await page.keyboard.up('ArrowRight');
-              await use.click();
+              await stop();
+              await walk(49);
+              await use.tap();
               await walk(9);
-              await use.click();
+              await use.tap();
               await page.locator('#recipeChoices button').first().click();
               await page.waitForFunction(()=>document.getElementById('dishTag').textContent==='取菜');
-              await use.click();
+              await use.tap();
               await walk(49);
-              await use.click();
+              await use.tap();
               await page.waitForFunction(()=>document.querySelector('.seat.dirty'));
-              await use.click();
+              await use.tap();
               await page.locator('#backToBay').click();
               await page.locator('#bistro').waitFor({state:'hidden'});
               const result=await page.evaluate(()=>JSON.parse(localStorage.bayStoryTestSave));
