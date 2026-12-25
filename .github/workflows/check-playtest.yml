@@ -15,23 +15,23 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=4ea0d25';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=0c4973e';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("z-index:3;top:13%")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function bindMenuWheel")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
             const browser=await chromium.launch({args:['--no-sandbox']});
             try {
-              const page=await browser.newPage({hasTouch:true,viewport:{width:932,height:430}});
+              const page=await browser.newPage({hasTouch:true,viewport:{width:844,height:335}});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
               page.setDefaultTimeout(7000);
               await page.addInitScript(()=>{
-                if(!localStorage.bayStoryTestSave)localStorage.bayStoryTestSave=JSON.stringify({money:120,inventory:[{key:'mullet',name:'鲻鱼',value:100,weight:1.44}],boat:8});
+                if(!localStorage.bayStoryTestSave)localStorage.bayStoryTestSave=JSON.stringify({money:120,inventory:[{key:'butterflyfish',name:'蝴蝶鱼',weight:0.27,value:4},{key:'mullet',name:'鲻鱼',value:100,weight:1.44}],boat:8});
               });
               await page.goto(url,{waitUntil:'domcontentloaded'});
               await page.locator('#continueGameBtn').click();
@@ -72,7 +72,26 @@ jobs:
               await use.tap();await page.waitForTimeout(200); console.log('ACT',await page.evaluate(()=>[document.querySelector('#server').style.cssText,document.querySelector('#serviceTip').textContent,document.querySelector('#interact').textContent,document.querySelector('#carrying').textContent,document.querySelector('.seat .request').textContent].join('|')));
               await walk(9);
               await use.tap();await page.waitForTimeout(200); console.log('ACT',await page.evaluate(()=>[document.querySelector('#server').style.cssText,document.querySelector('#serviceTip').textContent,document.querySelector('#interact').textContent,document.querySelector('#carrying').textContent,document.querySelector('.seat .request').textContent].join('|')));
-              await page.locator('#recipeChoices button').first().click();
+              const swipe=async id=>{
+                const b=await page.locator(id).boundingBox();
+                const x=b.x+b.width*.65,y=b.y+b.height/2;
+                await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+                await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-58,y}]});
+                await stop();
+              };
+              const label=id=>page.locator(id).textContent();
+              if(await label('#fishLabel')!=='鲻鱼')throw Error('sort');
+              await swipe('#fishWheel');
+              if(await label('#fishLabel')!=='蝴蝶鱼')throw Error('fish');
+              for(const name of ['清蒸','红烧','芥末生鲜','鲜亮鱼汤','碳烤']){
+                if(await label('#methodLabel')!==name)throw Error('wrong recipe '+name);
+                await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#prepPanel img')].map(i=>i.decode()));});
+                if(name!=='碳烤')await swipe('#methodWheel');
+              }
+              const shot=await page.locator('#prepPanel').screenshot({type:'jpeg',quality:88});
+              for(const line of shot.toString('base64').match(/.{1,1100}/g))console.log('room.png'+line);
+              await page.locator('#fishWheel button').first().tap();
+              await page.locator('#confirmDish').tap();
               await page.waitForFunction(()=>document.getElementById('dishTag').textContent==='取菜');
               await use.tap();await page.waitForTimeout(200); console.log('ACT',await page.evaluate(()=>[document.querySelector('#server').style.cssText,document.querySelector('#serviceTip').textContent,document.querySelector('#interact').textContent,document.querySelector('#carrying').textContent,document.querySelector('.seat .request').textContent].join('|')));
               await walk(49);
@@ -83,7 +102,7 @@ jobs:
               await page.locator('#bistro').waitFor({state:'hidden'});
               const result=await page.evaluate(()=>JSON.parse(localStorage.bayStoryTestSave));
               console.log('REPORT',result.money,result.restaurantCustomers,result.restaurantIncome,result.inventory.length,errors);
-              if(errors.length||result.money!==266||result.restaurantCustomers!==1||result.inventory.length)throw Error('Invalid service result');
+              if(errors.length||result.money!==266||result.restaurantCustomers!==1||result.inventory.length!==1||result.inventory[0].key!=='butterflyfish')throw Error('Invalid service result');
             }finally{await browser.close();}
           })().catch(error=>{console.error(error);process.exitCode=1});
           JS
