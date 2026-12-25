@@ -834,8 +834,99 @@ function cast(){if(phase!=='idle')return;selectedBaitType=state.baitMode||'norma
 function hook(){if(phase!=='bite')return;if(Date.now()>biteDeadline){setPhase('idle');toast('慢了一步，鱼已经跑掉了！');return;}fightProgress=0;tension=18;lastReel=0;fightWeightEstimate=selectedFish.min+Math.random()*(selectedFish.max-selectedFish.min);fightWeightEstimate*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);playSfx('hook');setPhase('fight');clearInterval(fightTimer);fightTimer=setInterval(()=>{if(phase!=='fight')return;const load=(selectedFish?selectedFish.diff:1)+(selectedFish?({普通:0,稀有:.7,珍稀:1.4,传说:2.2}[selectedFish.rarity]||0):0)+Math.min(2,(fightWeightEstimate||0)/25);tension=Math.max(8,tension-(2.5+state.line*.3)+Math.sin(anim*5)*load*.55);fightProgress=Math.max(0,fightProgress-.08);if(tension>=100){endFight(false,'鱼线承受不住大鱼的冲击，断掉了！升级鱼线可以提高韧性。');return;}if(Date.now()-fightStarted>50000){endFight(false,'鱼挣脱了！下次试着更稳地控制收线节奏。');return;}updateAction();},100);fightStarted=Date.now();}
 let fightStarted=0;
 function reel(){if(phase!=='fight')return;let now=Date.now();if(now-lastReel<420)return;lastReel=now;playSfx('reel');const diff=selectedFish.diff;let gain=(9.5+state.rod*2.4+state.hook*1.15+state.level*.22)/diff;let massLoad=Math.min(7,(fightWeightEstimate||0)*.08);let rarityLoad=({普通:0,稀有:1.5,珍稀:3,传说:5}[selectedFish.rarity]||0);let strain=(13.5+diff*3.4+massLoad+rarityLoad)-state.line*2.0-state.hook*.65;if(worldInfo().weather.id==='windy')strain+=2.8;if(tension>78)gain*=.45;tension=Math.min(100,tension+strain);fightProgress=Math.min(100,fightProgress+gain);updateAction();if(fightProgress>=100)endFight(true);}
-function endFight(success,msg){clearInterval(fightTimer);if(!success){setPhase('idle');toast(msg);return;}let f=selectedFish;playSfx('catch');let weight=f.min+Math.random()*(f.max-f.min);weight*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);weight=Math.min(f.max*(1+Math.min(.8,(state.rod-1)*.008)),weight);let tasteFactor=.58+f.stars*.17;let rarityBonus=f.rarity==='普通'?1:f.rarity==='稀有'?1.15:f.rarity==='珍稀'?1.35:1.6;let value=Math.max(2,Math.round(f.base*weight*tasteFactor*rarityBonus*(f.variantMultiplier||1)));let fishKey=f.key||Object.keys(fishDB).find(k=>fishDB[k]===f);let caught={key:fishKey,name:f.name+(f.variant&&f.variant!=='普通'?'·'+f.variant:''),emoji:f.emoji,rarity:f.rarity,variant:f.variant||'普通',stars:f.stars,weight,value};const firstDiscovery=!state.discovered[caught.key];state.inventory.push(caught);state.discovered[caught.key]=(state.discovered[caught.key]||0)+1;state.discoveredVariants[caught.key]=state.discoveredVariants[caught.key]||{普通:0,白银变异:0,黄金变异:0};state.discoveredVariants[caught.key][caught.variant]=(state.discoveredVariants[caught.key][caught.variant]||0)+1;state.totalCaught++;state.todayCaught++;const discoveryBonus=firstDiscovery?30+f.stars*18+(f.rarity==='传说'?100:f.rarity==='珍稀'?45:f.rarity==='稀有'?20:0):0;state.money+=discoveryBonus;let xp=18+Math.round(weight*3)+f.stars*4+(firstDiscovery?25:0);state.xp+=xp;let need=100+(state.level-1)*65;let leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}if(!state.bestFish||weight>state.bestFish.weight)state.bestFish={name:f.name,weight};save();setPhase('idle');render();showCatchModal(caught,xp,leveled,discoveryBonus,firstDiscovery);}
-function showCatchModal(f,xp,leveled,discoveryBonus=0,firstDiscovery=false){$('modalContent').innerHTML=`<div style="font-size:25px;margin-bottom:2px">${f.emoji}</div><h2>钓到 ${f.name}！</h2><p>这条鱼重 <b>${f.weight.toFixed(1)} kg</b>，稀有度：${f.rarity}。<br>美味程度：<span class="stars">${stars(f.stars)}</span><br>餐馆估价：<b style="color:#ad7624">${money(f.value)} 金币</b><br>获得经验：+${xp}${firstDiscovery?'<br><b style="color:#24836a">📖 首次发现奖励：+'+money(discoveryBonus)+' 金币、额外经验！</b>':''}${leveled?'<br><b style="color:#24836a">🎉 等级提升！现在是渔夫 Lv.'+state.level+'</b>':''}</p>`;openModal('继续钓鱼','查看图鉴');$('modalPrimary').onclick=()=>{closeModal();};$('modalSecondary').onclick=()=>{closeModal();document.querySelector('[data-page="book"]').click();};}
+function endFight(success,msg){clearInterval(fightTimer);if(!success){setPhase('idle');toast(msg);return;}let f=selectedFish;playSfx('catch');let weight=f.min+Math.random()*(f.max-f.min);weight*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);weight=Math.min(f.max*(1+Math.min(.8,(state.rod-1)*.008)),weight);let tasteFactor=.58+f.stars*.17;let rarityBonus=f.rarity==='普通'?1:f.rarity==='稀有'?1.15:f.rarity==='珍稀'?1.35:1.6;let value=Math.max(2,Math.round(f.base*weight*tasteFactor*rarityBonus*(f.variantMultiplier||1)));let fishKey=f.key||Object.keys(fishDB).find(k=>fishDB[k]===f);let caught={key:fishKey,name:f.name+(f.variant&&f.variant!=='普通'?'·'+f.variant:''),emoji:f.emoji,rarity:f.rarity,variant:f.variant||'普通',stars:f.stars,weight,value,lengthCm:estimateCatchLength(fishKey,weight)};const firstDiscovery=!state.discovered[caught.key];state.inventory.push(caught);state.discovered[caught.key]=(state.discovered[caught.key]||0)+1;state.discoveredVariants[caught.key]=state.discoveredVariants[caught.key]||{普通:0,白银变异:0,黄金变异:0};state.discoveredVariants[caught.key][caught.variant]=(state.discoveredVariants[caught.key][caught.variant]||0)+1;state.totalCaught++;state.todayCaught++;const discoveryBonus=firstDiscovery?30+f.stars*18+(f.rarity==='传说'?100:f.rarity==='珍稀'?45:f.rarity==='稀有'?20:0):0;state.money+=discoveryBonus;let xp=18+Math.round(weight*3)+f.stars*4+(firstDiscovery?25:0);state.xp+=xp;let need=100+(state.level-1)*65;let leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}if(!state.bestFish||weight>state.bestFish.weight)state.bestFish={name:f.name,weight};save();setPhase('idle');render();showCatchModal(caught,xp,leveled,discoveryBonus,firstDiscovery);}
+// Game lengths use weight-based scaling with different proportions by body type.
+const breamProfiles=new Set(['seaBream','crabfish','clownfish','triggerfish','sunfish','turbot','flounder','sole','tilapia','lionfish']);
+const eelProfiles=new Set(['morayEel','congerEel','gulperEel','pipefish','snakehead']);
+const billfishProfiles=new Set(['swordfish','marlin','sailfish']);
+const lengthAtOneKg={sardine:32,seaBream:35,mullet:43,crabfish:34,clownfish:16,grouper:37,
+ tuna:49,bluefin:49,yellowfin:48,swordfish:69,marlin:66,seahorse:33,sunfish:36,salmon:52};
+function estimateCatchLength(key,weight){
+ const reference=lengthAtOneKg[key]??(eelProfiles.has(key)?76:breamProfiles.has(key)?34:billfishProfiles.has(key)?66:44);
+ return Math.max(1,Math.round(reference*Math.cbrt(weight)));
+}
+
+function catchScale(length){
+ const target=length/5;
+ const decade=10**Math.floor(Math.log10(target));
+ const step=decade*[1,2,2.5,5,10].find(n=>n*decade>=target);
+ const maximum=Math.ceil(length/step)*step;
+ return {step,maximum};
+}
+
+function catchRuler(length){
+ const {step,maximum}=catchScale(length);
+ const percent=length/maximum*100;
+ const ticks=Array.from({length:Math.round(maximum/step)+1},(_,index)=>{
+  const value=Number((index*step).toFixed(1));
+  return `<span style="left:${value/maximum*100}%">${value}</span>`;
+ }).join('');
+ return `<div class="catch-display">
+   <canvas id="catchFishArt" width="560" height="176" role="img" aria-label="钓获鱼的侧面示意图"></canvas>
+   <div class="catch-ruler" aria-hidden="true" style="--catch-end:${percent}%">${ticks}<i></i><small>cm</small></div>
+ </div>`;
+}
+
+function drawCatchFish(f,length){
+ const canvas=$('catchFishArt');
+ const pen=canvas.getContext('2d');
+ if(!pen)return;
+ const {maximum}=catchScale(length);
+ const isEel=eelProfiles.has(f.key),isBill=billfishProfiles.has(f.key);
+ const h=breamProfiles.has(f.key)?36:isEel?13:isBill?23:26;
+ const color=f.variant==='黄金变异'?'#e5af57':f.variant==='白银变异'?'#bacfda':fishDB[f.key]?.color||'#9bb8be';
+ const drawPath=(shape,fill,line,width=1.2)=>{
+  const path=new Path2D(shape);
+  if(fill){pen.fillStyle=fill;pen.fill(path);}
+  if(line){pen.strokeStyle=line;pen.lineWidth=width;pen.stroke(path);}
+  return path;
+ };
+ pen.save();
+ // The snout and tail align with zero and the highlighted mark below.
+ pen.translate(39,83);
+ pen.scale((482*length/maximum)/240,1);
+ pen.shadowColor='#03141b88';
+ pen.shadowBlur=14;
+ const fin=pen.createLinearGradient(0,-65,0,60);
+ fin.addColorStop(0,'#234c5b');
+ fin.addColorStop(.65,color);
+ fin.addColorStop(1,'#d2e0df');
+ if(!isEel){
+  drawPath('M 181 -6 Q 217 -12 239 -34 Q 236 -10 223 0 Q 236 11 240 32 Q 208 15 181 8 Z',fin,'#507078');
+  drawPath(`M 64 ${-h+7} Q 81 ${-h-13} 115 ${-h-22} Q 104 ${-h-10} 154 ${-h+3} Z`,fin,'#507078');
+  drawPath(`M 117 ${h-9} Q 144 ${h+17} 171 ${h+10} L 160 ${h-8} Z`,fin,'#507078');
+ }
+ const body=pen.createLinearGradient(0,-h,0,h);
+ body.addColorStop(0,'#354c61');
+ body.addColorStop(.39,color);
+ body.addColorStop(.78,'#e0e4da');
+ body.addColorStop(1,'#a0b6b9');
+ const front=isBill?'M 0 7 L 41 -3 Q 48 -14 62 -16':'M 0 1 Q 13 -18 45 -'+(h-5);
+ const bodyShape=`${front} C 95 ${-h-11} 152 ${-h+9} 194 -6 ${isEel?'Q 221 -8 240 -3 Q 227 2 203 5':'Q 198 0 194 7'} C 151 ${h-6} 83 ${h+11} 40 ${h-8} Q 12 12 0 ${isBill?7:1} Z`;
+ const outline=drawPath(bodyShape,body,'#566e78');
+ pen.shadowBlur=0;
+ pen.save();
+ pen.clip(outline);
+ if(['seaBream','clownfish','crabfish','mullet'].includes(f.key)){
+  for(let x=68;x<165;x+=27){
+   drawPath(`M ${x} ${-h-3} Q ${x+16} 0 ${x-1} ${h+6}`,null,f.key==='clownfish'?'#fff3d8':'#39576640',f.key==='clownfish'?11:5);
+  }
+ }
+ drawPath('M 52 3 Q 104 -9 179 1',null,'#fff7e26d',1.5);
+ pen.restore();
+ const eyeX=isBill?59:28;
+ drawPath(`M ${eyeX+19} -14 Q ${eyeX+30} 1 ${eyeX+17} 15`,null,'#415e6a99',1.6);
+ drawPath('M 55 4 Q 83 4 101 23 Q 73 23 55 8 Z',fin,'#607e83');
+ pen.beginPath();pen.arc(eyeX,-7,5.1,0,Math.PI*2);pen.fillStyle='#ffe6ad';pen.fill();
+ pen.beginPath();pen.arc(eyeX-1,-7,3,0,Math.PI*2);pen.fillStyle='#122833';pen.fill();
+ pen.beginPath();pen.arc(eyeX-2,-8,1.1,0,Math.PI*2);pen.fillStyle='#fff';pen.fill();
+ pen.restore();
+}
+
+function showCatchModal(f,xp,leveled,discoveryBonus=0,firstDiscovery=false){
+ const length=f.lengthCm??estimateCatchLength(f.key,f.weight);
+ const weight=f.weight<.1?`${Math.round(f.weight*1000)} g`:`${f.weight.toFixed(2)} kg`;
+ $('modalContent').innerHTML=`${catchRuler(length)}<div class="catch-measurements"><span>体长 <b>${length} cm</b></span><span>单尾重量 <b>${weight}</b></span></div><h2>钓到 ${f.name}！</h2><p>稀有度：${f.rarity}。<br>美味程度：<span class="stars">${stars(f.stars)}</span><br>餐馆估价：<b style="color:#ad7624">${money(f.value)} 金币</b><br>获得经验：+${xp}${firstDiscovery?'<br><b style="color:#24836a">📖 首次发现奖励：+'+money(discoveryBonus)+' 金币、额外经验！</b>':''}${leveled?'<br><b style="color:#24836a">🎉 等级提升！现在是渔夫 Lv.'+state.level+'</b>':''}</p>`;drawCatchFish(f,length);openModal('继续钓鱼','查看图鉴');$('modalPrimary').onclick=()=>{closeModal();};$('modalSecondary').onclick=()=>{closeModal();document.querySelector('[data-page="book"]').click();};}
 function deliverOrder(id){const order=state.dailyOrders.find(o=>o.id===id);if(!order||order.done||!Array.isArray(order.items))return;for(const it of order.items){const owned=state.inventory.filter(f=>f.key===it.fishKey).length;if(owned<it.qty){toast('组合鱼获还没有集齐，所有鱼种都要准备好！');return;}}for(const it of order.items){let removed=0;state.inventory=state.inventory.filter(f=>{if(f.key===it.fishKey&&removed<it.qty){removed++;return false;}return true;});}state.money+=order.reward;state.xp+=order.xp;state.restaurantIncome=(state.restaurantIncome||0)+order.reward;state.restaurantCustomers=(state.restaurantCustomers||0)+Math.max(2,order.items.length*3);state.restaurantRep=(state.restaurantRep||0)+order.items.length*12+Math.round(order.reward/100);state.restaurantXp=(state.restaurantXp||0)+order.xp+order.items.length*20;let rNeed=restaurantNeed();while(state.restaurantXp>=rNeed){state.restaurantXp-=rNeed;state.restaurantLevel=(state.restaurantLevel||1)+1;rNeed=restaurantNeed();}let need=100+(state.level-1)*65,leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}order.done=true;save();render();toast(`组合订单交付成功！餐厅获得口碑与顾客，收入 ${money(order.reward)} 金币${leveled?'，渔夫升级了！':''}`);}
 function openModal(primary,secondary){$('modalBack').classList.toggle('hd-catch',primary==='继续钓鱼');$('modalBack').classList.add('show');$('modalBack').querySelector('.modal').classList.remove('wide');$('modalPrimary').textContent=primary;$('modalSecondary').textContent=secondary;$('modalSecondary').style.display='';}
 function closeModal(){$('modalBack').classList.remove('show');}
@@ -1200,8 +1291,7 @@ function draw(frameTime){
    ctx.restore();
    if(tension>72){ctx.fillStyle='#ffe5a3';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('鱼线吃紧！',bobX,bobY-48);}
  }
- if(phase==='bite'){ctx.strokeStyle='#fff5b0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bobX,bobY,24+Math.sin(anim*16)*5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('咬钩！',bobX,bobY-42);}
- if(phase==='fight'){ctx.strokeStyle='#ffd76d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bobX,bobY,20+Math.sin(anim*10)*5,0,Math.PI*2);ctx.stroke();}
+ if(phase==='bite'){ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('咬钩！',bobX,bobY-42);}
  // Region name is shown only in the selectable HUD; do not paint a duplicate label over the scenery.
  if(phase==='waiting'){ctx.fillStyle='#fff';ctx.font='13px sans-serif';ctx.fillText('鱼群正在靠近…',700,470);}
  requestAnimationFrame(draw);}
@@ -1659,3 +1749,16 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 #page-fishing .scene-card .scene-stage > #hookKey{right:max(8px,env(safe-area-inset-right))!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
 #page-fishing .scene-card .scene-stage > #baitControl{right:max(8px,env(safe-area-inset-right))!important}
 }</style><style id="hd-meters-v7">@media(orientation:landscape){#miniFishingMeters,#page-fishing #miniFishingMeters,#page-fishing .scene-stage #miniFishingMeters{position:absolute!important;right:calc(max(8px,env(safe-area-inset-right)) + clamp(94px,14vw,126px) + 18px)!important;bottom:max(12px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;transform:none!important;width:clamp(110px,18vw,160px)!important;max-width:160px!important;z-index:84!important;pointer-events:none!important;box-sizing:border-box!important}}</style><style id="hd-bait-clear-v8">@media(orientation:landscape){#page-fishing .scene-card .scene-stage > #baitControl{top:auto!important;bottom:calc(max(8px,env(safe-area-inset-bottom)) + clamp(94px,14vw,126px) + 12px)!important;transform:none!important;right:max(8px,env(safe-area-inset-right))!important;width:68px!important;height:68px!important}#page-fishing .scene-card .scene-stage > #baitControl > .bait-menu{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}}</style><style id="hd-dialog-v9">@media(orientation:landscape){#modalBack.show:not(.hd-catch) .modal{width:min(38vw,320px)!important;max-width:38vw!important;max-height:78dvh!important;background:rgba(218,234,235,.56)!important;backdrop-filter:blur(3px)!important;padding:8px!important;overflow:auto!important}#modalBack.show:not(.hd-catch) #modalContent{max-height:calc(78dvh - 55px)!important;overflow:auto!important}#modalBack #modalContent :is(.card,.panel,.upgrade,.market-card,.fish-card,.statbox,.modal-summary,.order-card,.book-card){background:rgba(255,255,255,.19)!important}#modalBack.hd-catch.show .modal{background:rgba(12,39,55,.53)!important}#page-fishing .scene-stage .hud-btn,#page-fishing .scene-stage .location-select,#page-fishing .scene-stage #hookKey,#page-fishing .scene-stage #baitLaunch{background:rgba(15,49,66,.40)!important;box-shadow:none!important}#page-fishing .scene-stage .hud-btn:active,#page-fishing .scene-stage #hookKey:active,#page-fishing .scene-stage #baitLaunch:active{background:rgba(15,49,66,.75)!important}}</style><style id="hd-bait-count-v10">#page-fishing .scene-stage #baitLaunch{overflow:visible!important}#page-fishing .scene-stage #baitLaunch .bait-count{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;right:calc(100% + 9px)!important;top:50%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;white-space:nowrap!important;width:max-content!important;max-width:none!important;font-size:14px!important;font-weight:800!important;line-height:1.4!important;padding:4px 8px!important;border-radius:8px!important;background:rgba(10,35,49,.48)!important;color:#fff4d7!important;text-shadow:0 1px 3px #123!important;pointer-events:none!important}</style><style id="rebuild-ui">@media(orientation:landscape){#page-fishing .scene-stage .hud-btn{background:rgba(12,38,55,.35)!important;border:1px solid #e6d3a688!important;box-shadow:none!important}#page-fishing .scene-stage #hookKey{background:rgba(12,38,55,.38)!important;border:2px solid #e6d3a6!important;box-shadow:none!important}#modalBack.show:not(.hd-catch) .modal{background:rgba(220,237,241,.62)!important}#page-fishing .scene-stage #baitLaunch .bait-count{display:block!important;visibility:visible!important;opacity:1!important}}</style>
+<style id="catch-measurement-style">
+#modalBack.hd-catch.show .modal{width:min(342px,calc(100vw - 24px))!important;max-width:min(342px,calc(100vw - 24px))!important}
+.catch-display{padding:5px 0 4px;margin:0 0 6px;border:1px solid #6c9aa66b;border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#356979b0,#113344ef)}
+.catch-display canvas{display:block;width:100%;height:auto;aspect-ratio:560/176}
+.catch-ruler{position:relative;margin:0 7%;height:26px;border-top:1px solid #b6d2da9c;font-variant-numeric:tabular-nums}
+.catch-ruler>span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;color:#dce9e9;text-align:center}
+.catch-ruler>span::before{content:"";display:block;margin:0 auto 3px;width:1px;height:5px;background:#b6d2da}
+.catch-ruler>i{position:absolute;left:var(--catch-end);top:-9px;height:9px;width:2px;background:#ffd68b;transform:translateX(-50%)}
+.catch-ruler>small{position:absolute;right:0;bottom:0;font-size:8px;line-height:1;color:#acccd6}
+.catch-measurements{display:flex;justify-content:space-between;gap:6px;margin-bottom:5px;color:#c4dce1;font-size:11px}
+.catch-measurements b{color:#ffe2a8;font-size:13px;white-space:nowrap}
+@media(max-height:390px){.catch-display canvas{height:65px}.catch-ruler{height:21px}}
+</style>
