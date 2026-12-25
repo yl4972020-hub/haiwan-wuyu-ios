@@ -1,4 +1,4 @@
-name: Check playtest restaurant
+name: Check table service
 on:
   push:
     branches: [check-test-launch-cb82449]
@@ -11,16 +11,16 @@ jobs:
     steps:
       - name: Play a catch in Chromium
         run: |
-          npm install playwright
+          npm install playwright @fontsource/noto-sans-sc
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=74faad1';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=ed68568';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("function enterBistro")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function serveAtCounter")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -29,40 +29,48 @@ jobs:
               const page=await browser.newPage({viewport:{width:932,height:430}});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
-              page.setDefaultTimeout(6000);
-              await page.goto(url,{waitUntil:'domcontentloaded'});
-              await page.locator('#startGameBtn').click();
-              await page.locator('#restaurantBtn').click();
-              await page.locator('#openKitchen').click();
-              await page.locator('#kitchenBody button').click();
-              await page.locator('#restaurantBtn').waitFor();
+              page.setDefaultTimeout(7000);
               await page.addInitScript(()=>{
-                if(sessionStorage.seeded)return;
-                sessionStorage.seeded='1';
-                const data=JSON.parse(localStorage.bayStoryTestSave);
-                data.inventory=[{key:'mullet',name:'鲻鱼',weight:1.44,value:100,variant:'普通'}];
-                data.restaurantXp=108;
-                data.dailyOrders=[{id:'old'}];
-                localStorage.bayStoryTestSave=JSON.stringify(data);
+                if(!localStorage.bayStoryTestSave)localStorage.bayStoryTestSave=JSON.stringify({money:120,inventory:[{key:'mullet',name:'鲻鱼',value:100,weight:1.44}],boat:8});
               });
-              await page.reload({waitUntil:'domcontentloaded'});
+              await page.goto(url,{waitUntil:'domcontentloaded'});
               await page.locator('#continueGameBtn').click();
               await page.locator('#restaurantBtn').click();
-              await page.evaluate(async()=>{const img=new Image();img.src='./restaurant.webp';await img.decode()});
-              await page.locator('#openKitchen').click();
-              await page.locator('.recipes button').nth(1).click();
-              await page.locator('#startService').click();
-              await page.locator('#closeKitchen').click();
-              await page.locator('#openKitchen').click();
-              await page.locator('#startService').click();
-              await page.locator('#serveDish').click();
+              const fs=require('fs');
+              const dir='node_modules/@fontsource/noto-sans-sc/';
+              const css=fs.readFileSync(dir+'400.css','utf8').replace(/url\(\.\/files\/([^)]*)\)/g,(_,f)=>'url(data:font/woff2;base64,'+fs.readFileSync(dir+'files/'+f).toString('base64')+')');
+              await page.addStyleTag({content:css+' #bistro *{font-family:"Noto Sans SC",sans-serif!important}'});
+              await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#bistro img')].map(i=>i.decode()));await document.fonts.ready;});
+              const use=page.locator('#interact');
+              const walk=async x=>{
+                await page.locator('[data-stop="'+x+'"]').click();
+                await page.waitForFunction(n=>Math.abs(parseFloat(document.querySelector('#server').style.left)-n)<.2,x);
+              };
+              const shot=await page.screenshot({type:'jpeg',quality:80});
+              for(const line of shot.toString('base64').match(/.{1,1100}/g))console.log('room.png'+line);
+              const box=await use.boundingBox();
+              await page.mouse.move(box.x+12,box.y+12);
+              await page.mouse.down();
+              await page.waitForTimeout(1220);
+              await page.mouse.up();
+              await page.keyboard.down('ArrowRight');
+              await page.waitForFunction(()=>parseFloat(document.querySelector('#server').style.left)>46);
+              await page.keyboard.up('ArrowRight');
+              await use.click();
+              await walk(9);
+              await use.click();
+              await page.locator('#recipeChoices button').first().click();
+              await page.waitForFunction(()=>document.getElementById('dishTag').textContent==='取菜');
+              await use.click();
+              await walk(49);
+              await use.click();
+              await page.waitForFunction(()=>document.querySelector('.seat.dirty'));
+              await use.click();
               await page.locator('#backToBay').click();
               await page.locator('#bistro').waitFor({state:'hidden'});
-              await page.reload({waitUntil:'domcontentloaded'});
-              await page.locator('#continueGameBtn').click();
               const result=await page.evaluate(()=>JSON.parse(localStorage.bayStoryTestSave));
-              console.log('REPORT',result.money,result.restaurantLevel,result.restaurantIncome,result.inventory.length,errors);
-              if(errors.length||result.money!==258||result.restaurantLevel!==2||result.restaurantIncome!==138||result.inventory.length||result.dailyOrders)throw Error('Restaurant save incorrect');
+              console.log('REPORT',result.money,result.restaurantCustomers,result.restaurantIncome,result.inventory.length,errors);
+              if(errors.length||result.money!==266||result.restaurantCustomers!==1||result.inventory.length)throw Error('Invalid service result');
             }finally{await browser.close();}
           })().catch(error=>{console.error(error);process.exitCode=1});
           JS
