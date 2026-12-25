@@ -20,10 +20,10 @@ jobs:
           names=('coral-shoal','mangrove-estuary','seagrass-meadow','blue-abyss','cold-current','open-ocean','aurora-ice')
           for name in names:
               with Image.open(Path('assets') / (name+'.png')) as source:
-                  source.thumbnail((854,480),Image.Resampling.LANCZOS)
+                  source.thumbnail((768,432),Image.Resampling.LANCZOS)
                   target=io.BytesIO()
-                  source.convert('RGB').save(target,format='JPEG',quality=54,optimize=True)
-                  art[name]='data:image/jpeg;base64,'+base64.b64encode(target.getvalue()).decode('ascii')
+                  source.convert('RGB').save(target,format='WEBP',quality=48,method=6)
+                  art[name]='data:image/webp;base64,'+base64.b64encode(target.getvalue()).decode('ascii')
           for name in ('index.html','HaiwanWuyu-2.html'):
               page=Path(name)
               text=page.read_text(encoding='utf-8')
