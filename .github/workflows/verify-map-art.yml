@@ -15,25 +15,32 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/HaiwanWuyu-2.html?v=d6d52d9';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/HaiwanWuyu-2.html?v=60271ae';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes('id="mapArtwork"')){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("document.readyState==='loading'")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
             const browser=await chromium.launch({args:['--no-sandbox']});
             try {
-              const page=await browser.newPage();
+              const page=await browser.newPage({viewport:{width:932,height:430}});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              const session=await page.context().newCDPSession(page);
+              await session.send('Network.enable');
+              await session.send('Network.emulateNetworkConditions',{offline:false,latency:120,downloadThroughput:140000,uploadThroughput:500000});
               await page.addInitScript(()=>{
                 localStorage.setItem('bayStoryHDRemakeSave',JSON.stringify({boat:8,region:1,unlockedRegions:[0,1,2,3,4,5,6,7],gameStartMinute:212}));
-                window.drawnArt=[];
+                window.drawnArt=[]; window.harborFrames=0;
                 const draw=CanvasRenderingContext2D.prototype.drawImage;
                 CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
                   if(this.canvas.id==='seaCanvas'&&image.src?.startsWith('data:image/webp;')&&!window.drawnArt.includes(image.src))window.drawnArt.push(image.src);
-                  return draw.call(this,image,...args);
+                  const result=draw.call(this,image,...args);
+                  if(this.canvas.id==='seaCanvas'&&image instanceof HTMLCanvasElement&&image.width===1000)window.harborFrames++;
+                  return result;
                 };
               });
               page.on('pageerror',error=>console.log(error.message));
@@ -46,7 +53,10 @@ jobs:
                 await page.waitForFunction(count=>window.drawnArt.length>=count,region,{timeout:15000});
                 console.log(await select.locator('option:checked').textContent());
               }
-              console.log('All seven distinct JPEG backgrounds rendered on the production fishing canvas.');
+              await select.selectOption('0');
+              await page.waitForFunction(()=>window.harborFrames>4,null,{timeout:15000});
+              if(errors.length)throw Error(errors.join(','));
+              console.log('Saved game resumed, seven new regions and harbor rendered under bandwidth throttling.');
             }finally{await browser.close();}
           })().catch(error=>{console.error(error);process.exitCode=1});
           JS
