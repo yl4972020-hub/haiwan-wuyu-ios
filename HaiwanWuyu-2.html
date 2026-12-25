@@ -1047,11 +1047,27 @@ $('orderGrid').addEventListener('click',e=>{const b=e.target.closest('[data-orde
 // Canvas sea scene
 const canvas=$('seaCanvas'),ctx=canvas.getContext('2d');let W=1000,H=562;function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 const hdBay=$('menuHarborArt');
-const coralShoalArt=new Image();
-function loadCoralShoalArt(){
- if(state.region===1&&!coralShoalArt.hasAttribute('src')){
-  coralShoalArt.src='./assets/coral-shoal.png';
+const regionArtFiles=[
+ null,
+ 'coral-shoal',
+ 'mangrove-estuary',
+ 'seagrass-meadow',
+ 'blue-abyss',
+ 'cold-current',
+ 'open-ocean',
+ 'aurora-ice'
+];
+const regionArtImages=[];
+function getRegionArt(region){
+ const filename=regionArtFiles[region];
+ if(!filename)return null;
+ if(!regionArtImages[region]){
+  const image=new Image();
+  image.src='./assets/'+filename+'.png';
+  regionArtImages[region]=image;
  }
+ const image=regionArtImages[region];
+ return image.complete&&image.naturalWidth>0?image:null;
 }
 let hdCleanBay=null;
 function cleanBayBackground(){
@@ -1203,9 +1219,8 @@ function draw(frameTime){
  anim+=delta;ctx.clearRect(0,0,W,H);let reg=regions[state.region],world=worldInfo(),weather=world.weather;const wet=weather.id==='rainy'||weather.id==='thunder';let skyTop=world.phaseLabel==='晚上'?'#172f4c':world.phaseLabel==='早晨'?'#e9bda6':reg.sky;let skyBottom=world.phaseLabel==='晚上'?'#657d91':world.phaseLabel==='早晨'?'#f2d6bd':'#d8eee2';if(wet){skyTop='#8199a4';skyBottom='#b4c9c9';}if(weather.id==='windy'){skyTop='#9bb9c2';skyBottom='#d0e0dc';}let sky=ctx.createLinearGradient(0,0,0,300);sky.addColorStop(0,skyTop);sky.addColorStop(1,skyBottom);ctx.fillStyle=sky;ctx.fillRect(0,0,W,280);
  const solarT=world.progress*24, solarP=(solarT-6)/12, daylight=Math.max(0,Math.sin(Math.PI*solarP)), sunVisible=solarP>=0&&solarP<=1;
  function paintSun(){if(!sunVisible)return;const x=65+870*solarP,y=238-190*daylight;const glow=ctx.createRadialGradient(x,y,4,x,y,65);glow.addColorStop(0,'rgba(255,232,170,.8)');glow.addColorStop(1,'rgba(255,190,100,0)');ctx.save();ctx.globalAlpha=wet?.68:1;ctx.fillStyle=glow;ctx.fillRect(x-65,y-65,130,130);ctx.fillStyle=daylight<.35?'#ffd29a':'#fff5d1';ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.fill();ctx.restore();}
- loadCoralShoalArt();
- const hasCoralArt=state.region===1&&coralShoalArt.naturalWidth>0;
- if(!hasCoralArt&&(state.region!==0||!hdBay.complete||!hdBay.naturalWidth))paintSun();
+ const regionArt=getRegionArt(state.region);
+ if(!regionArt&&(state.region!==0||!hdBay.complete||!hdBay.naturalWidth))paintSun();
  for(let i=0;i<4;i++){let x=((i*275+anim*9)%(W+180))-80,y=55+(i%2)*55;ctx.fillStyle=weather.id==='rainy'?'#dce7e8aa':weather.id==='cloudy'?'#ffffffb0':'#ffffff85';ctx.beginPath();ctx.ellipse(x,y,44,13,0,0,Math.PI*2);ctx.ellipse(x+27,y-8,31,17,0,0,Math.PI*2);ctx.ellipse(x+53,y,39,12,0,0,Math.PI*2);ctx.fill();}
  // layered tropical islands, cliffs and tiny lighthouse
  ctx.fillStyle='#477f78';ctx.beginPath();ctx.moveTo(0,272);ctx.quadraticCurveTo(90,222,175,249);ctx.quadraticCurveTo(260,184,360,247);ctx.quadraticCurveTo(420,222,500,270);ctx.lineTo(510,310);ctx.lineTo(0,310);ctx.fill();
@@ -1216,10 +1231,10 @@ function draw(frameTime){
  for(const [px,py,sc] of [[120,235,.8],[340,232,.62],[932,235,.7]]){ctx.save();ctx.translate(px,py);ctx.scale(sc,sc);ctx.strokeStyle='#72583c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(7,-28,2,-58);ctx.stroke();ctx.strokeStyle='#397b61';ctx.lineWidth=5;for(let a=-2.8;a<.3;a+=.62){ctx.beginPath();ctx.moveTo(2,-58);ctx.quadraticCurveTo(Math.cos(a)*24,-78+Math.sin(a)*10,Math.cos(a)*48,-58+Math.sin(a)*18);ctx.stroke();}ctx.restore();}
  let sea=ctx.createLinearGradient(0,270,0,H);sea.addColorStop(0,reg.sea);sea.addColorStop(1,'#0d4967');ctx.fillStyle=sea;ctx.fillRect(0,270,W,H-270);
  if(state.region===0 && hdBay.complete && hdBay.naturalWidth){ctx.drawImage(cleanBayBackground(),0,0,W,H);const skyWash=ctx.createLinearGradient(0,0,0,275);skyWash.addColorStop(0,'rgba(65,125,175,'+(.32*daylight)+')');skyWash.addColorStop(1,'rgba(255,191,120,'+(.12*(1-daylight))+')');ctx.fillStyle=skyWash;ctx.fillRect(0,0,W,275);paintSun();}
- if(hasCoralArt){
-  const scale=Math.max(W/coralShoalArt.naturalWidth,H/coralShoalArt.naturalHeight);
-  const width=coralShoalArt.naturalWidth*scale,height=coralShoalArt.naturalHeight*scale;
-  ctx.drawImage(coralShoalArt,(W-width)/2,(H-height)/2,width,height);
+ if(regionArt){
+  const scale=Math.max(W/regionArt.naturalWidth,H/regionArt.naturalHeight);
+  const width=regionArt.naturalWidth*scale,height=regionArt.naturalHeight*scale;
+  ctx.drawImage(regionArt,(W-width)/2,(H-height)/2,width,height);
  }
  const lighting=hdLighting(world.progress);const darkness=lighting.dark;ctx.fillStyle='rgba(7,20,53,'+darkness+')';ctx.fillRect(0,0,W,H);ctx.fillStyle=world.season.wash;ctx.fillRect(0,0,W,H);if(wet){ctx.fillStyle=weather.id==='thunder'?'rgba(40,60,80,.10)':'rgba(40,60,80,.035)';ctx.fillRect(0,0,W,H);}
 
