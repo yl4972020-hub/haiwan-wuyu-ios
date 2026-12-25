@@ -1,0 +1,49 @@
+name: Pack menu illustrations
+on:
+  push:
+    branches: [prepare-menu-art]
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save sharp
+          node <<'JS'
+          const sharp=require('sharp');
+          (async()=>{
+            const {data,info}=await sharp('food.png').ensureAlpha().raw().toBuffer({resolveWithObject:true});
+            const {width:w,height:h}=info;
+            const tiles=[];
+            for(let c=0;c<2;c++){
+              const left=Math.floor(c*w/2),width=Math.floor(w/2);
+              const cuts=[0];
+              for(let row=1;row<5;row++){
+                let best=Infinity,line;
+                for(let y=Math.floor(h*(row/5-.08));y<h*(row/5+.08);y++){
+                  let score=Math.abs(y-h*row/5)*.05;
+                  for(let x=left;x<left+width;x++)if(data[(y*w+x)*4+3]>70)score++;
+                  if(score<best){best=score;line=y;}
+                }
+                cuts.push(line);
+              }
+              cuts.push(h);
+              for(let i=0;i<5;i++){
+                const buf=await sharp('food.png').extract({left,top:cuts[i],width,height:cuts[i+1]-cuts[i]}).png().toBuffer();
+                const file='test/'+(c?'plate':'method')+i+'.webp';
+                await sharp(buf).trim({threshold:30}).webp({quality:92}).toFile(file);
+                const input=await sharp(file).resize(210,118,{fit:'contain',background:'#123246'}).png().toBuffer();
+                tiles.push({input,left:c*220,top:i*124});
+              }
+            }
+            const pic=await sharp({create:{width:440,height:620,channels:3,background:'#001122'}}).composite(tiles).jpeg().toBuffer();
+            for(const line of pic.toString('base64').match(/.{1,1200}/g))console.log('room.png'+line);
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add test/method*.webp test/plate*.webp
+          git commit -m 'Optimize five cooking methods and plated dishes'
+          git push
