@@ -40,7 +40,7 @@ jobs:
               const dir='node_modules/@fontsource/noto-sans-sc/';
               const css=fs.readFileSync(dir+'400.css','utf8').replace(/url\(\.\/files\/([^)]*)\)/g,(_,f)=>'url(data:font/woff2;base64,'+fs.readFileSync(dir+'files/'+f).toString('base64')+')');
               await page.addStyleTag({content:css+' #bistro *{font-family:"Noto Sans SC",sans-serif!important}'});
-              await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#bistro img')].map(i=>i.decode()));await document.fonts.ready;});
+              await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#bistro img[src]')].map(i=>i.decode()));await document.fonts.ready;});
               const use=page.locator('#interact');
               const session=await page.context().newCDPSession(page);
               async function drag(x,y){
@@ -84,6 +84,7 @@ jobs:
               await swipe('#fishWheel');
               if(await label('#fishLabel')!=='蝴蝶鱼')throw Error('fish');
               for(const name of ['清蒸','红烧','芥末生鲜','鲜亮鱼汤','碳烤']){
+                if(!await label('#plateValue'))throw Error('Missing price');
                 if(await label('#methodLabel')!==name)throw Error('wrong recipe '+name);
                 await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#prepPanel img')].map(i=>i.decode()));});
                 if(name!=='碳烤')await swipe('#methodWheel');
