@@ -1,4 +1,4 @@
-name: Check playtest water and saves
+name: Check fishing controls
 on:
   push:
     branches: [check-test-launch-cb82449]
@@ -9,18 +9,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify all seven regions in Chromium
+      - name: Play a catch in Chromium
         run: |
           npm install playwright
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=803facf';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=43c9629';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("function drawBoatReflection")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function attachReel")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -29,53 +29,41 @@ jobs:
               const page=await browser.newPage({viewport:{width:932,height:430}});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
-              const live='https://yl4972020-hub.github.io/haiwan-wuyu-ios/HaiwanWuyu-2.html?v=60271ae';
-              await page.goto(live,{waitUntil:'domcontentloaded'});
+              await page.goto(url,{waitUntil:'domcontentloaded'});
               await page.locator('#startGameBtn').click();
-              await page.locator('#locationSelect').waitFor();
-              await page.goto(url,{waitUntil:'domcontentloaded'});
-              const liveData=await page.evaluate(()=>localStorage.getItem('bayStoryHDRemakeSave'));
-              if(!liveData||JSON.parse(liveData).boat!==1)throw Error('Live save missing');
-              await page.addInitScript(()=>{
-                window.motion={waves:new Set(),mirror:new Set()}; window.drawnArt=[]; window.harborFrames=0;
-                const draw=CanvasRenderingContext2D.prototype.drawImage;
-                CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-                  if(this.canvas.id==='seaCanvas'&&image.src?.startsWith('data:image/webp;')&&!window.drawnArt.includes(image.src))window.drawnArt.push(image.src);
-                  if(this.canvas.id==='seaCanvas'&&image instanceof HTMLCanvasElement){
-                    if(image.width===1000&&args.length===8&&args[3]===4&&args[7]===4&&args[5]===432)window.motion.waves.add(args[4]);
-                    if(image.width===300&&args[7]===3&&args[5]===-34)window.motion.mirror.add(args[4]);
-                  }
-                  const result=draw.call(this,image,...args);
-                  if(this.canvas.id==='seaCanvas'&&image instanceof HTMLCanvasElement&&image.width===1000)window.harborFrames++;
-                  return result;
-                };
-              });
-              page.on('pageerror',error=>console.log(error.message));
-              await page.goto(url,{waitUntil:'domcontentloaded'});
-              console.log(await page.locator('#mapArtwork').count(), await page.title());
-            await page.locator('#startGameBtn').click({timeout:15000});
-              const select=page.locator('#locationSelect');
-              for(let region=1;region<8;region++){
-                await select.selectOption(String(region));
-                await page.waitForFunction(count=>window.drawnArt.length>=count,region,{timeout:15000});
-                await page.evaluate(()=>{window.motion.waves.clear();window.motion.mirror.clear()});
-                await page.waitForFunction(()=>window.motion.waves.size>=5&&window.motion.mirror.size>=5,null,{timeout:10000});
-                console.log(await select.locator('option:checked').textContent());
+              const control=page.locator('#hookKey');
+              await control.click();
+              await page.waitForFunction(()=>phase==='bite',null,{timeout:9000});
+              await control.click();
+              await page.waitForFunction(()=>phase==='fight',null,{timeout:2500});
+              const weight=await page.evaluate(()=>fightWeightEstimate);
+              const box=await control.boundingBox();
+              await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+              await page.mouse.down();
+              await page.waitForFunction(()=>fightProgress>0&&reelPointer!==null,null,{timeout:2500});
+              await page.mouse.up();
+              await page.waitForFunction(()=>reelPointer===null,null,{timeout:1500});
+              for(let index=0;index<180;index++){
+                const info=await page.evaluate(()=>({phase,tension,runPower,holding:reelPointer!==null}));
+                if(info.phase!=='fight')break;
+                if(info.holding&&(info.tension>60||info.runPower>.6))await page.mouse.up();
+                if(!info.holding&&info.tension<45&&info.runPower<.45)await page.mouse.down();
+                await page.waitForTimeout(140);
               }
-              await select.selectOption('0');
-              await page.evaluate(()=>{window.motion.waves.clear();window.motion.mirror.clear();window.harborFrames=0});
-              await page.waitForFunction(()=>window.harborFrames>4&&window.motion.mirror.size>=5,null,{timeout:15000});
-              await select.selectOption('2');
-              await page.reload({waitUntil:'domcontentloaded'});
-              await page.locator('#continueGameBtn').click();
-              await page.waitForFunction(()=>window.drawnArt.length>0);
-              if(await select.inputValue()!=='2')throw Error('Playtest save not restored');
-              if(await page.evaluate(()=>localStorage.getItem('bayStoryHDRemakeSave'))!==liveData)throw Error('Live save changed');
-              await page.goto(live,{waitUntil:'domcontentloaded'});
-              await page.locator('#continueGameBtn').click();
-              if(await select.inputValue()!=='0')throw Error('Live region changed');
-              if(errors.length)throw Error(errors.join(','));
-              console.log('Saved game resumed, seven new regions and harbor rendered with separate production and test saves.');
+              await page.mouse.up();
+              const result=await page.evaluate(()=>({inventory:state.inventory.length,weight:state.inventory[0]?.weight,bait:state.bait,phase}));
+              console.log(result,weight,errors);
+              if(errors.length||result.weight!==weight||result.inventory!==1||result.bait!==9)throw Error('Catch check failed');
+              await page.locator('#modalPrimary').click();
+              await control.click();
+              await page.waitForFunction(()=>phase==='bite',null,{timeout:9000});
+              await control.click();
+              await page.mouse.down();
+              await page.waitForFunction(()=>phase==='idle',null,{timeout:16000});
+              await page.mouse.up();
+              const failure=await page.evaluate(()=>({count:state.inventory.length,phase,bait:state.bait,tension}));
+              console.log(failure,errors);
+              if(failure.count!==1||failure.tension<100||failure.bait!==8||errors.length)throw Error('Line break check failed');
             }finally{await browser.close();}
           })().catch(error=>{console.error(error);process.exitCode=1});
           JS
