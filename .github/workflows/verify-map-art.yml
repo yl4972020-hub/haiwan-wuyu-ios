@@ -15,11 +15,11 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          const url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/HaiwanWuyu-2.html?v=fcc43c2';
+          const url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/HaiwanWuyu-2.html?v=d6d52d9';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const response=await fetch(url+'&check='+Date.now());
-              if(response.ok&&(await response.text()).includes('const inlineRegionArt='))break;
+              if(response.ok&&(await response.text()).includes('id="mapArtwork"'))break;
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -31,17 +31,17 @@ jobs:
                 window.drawnArt=[];
                 const draw=CanvasRenderingContext2D.prototype.drawImage;
                 CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-                  if(this.canvas.id==='seaCanvas'&&image.src?.startsWith('data:image/jpeg;')&&!window.drawnArt.includes(image.src))window.drawnArt.push(image.src);
+                  if(this.canvas.id==='seaCanvas'&&image.src?.startsWith('data:image/webp;')&&!window.drawnArt.includes(image.src))window.drawnArt.push(image.src);
                   return draw.call(this,image,...args);
                 };
               });
               page.on('pageerror',error=>console.log(error.message));
               await page.goto(url,{waitUntil:'domcontentloaded'});
-              await page.getByRole('button',{name:/继续游戏/}).click();
+              await page.getByRole('button',{name:/继续游戏/}).click({timeout:15000});
               const select=page.locator('#locationSelect');
               for(let region=1;region<8;region++){
                 await select.selectOption(String(region));
-                await page.waitForFunction(count=>window.drawnArt.length>=count,region);
+                await page.waitForFunction(count=>window.drawnArt.length>=count,region,{timeout:15000});
                 console.log(await select.locator('option:checked').textContent());
               }
               console.log('All seven distinct JPEG backgrounds rendered on the production fishing canvas.');
