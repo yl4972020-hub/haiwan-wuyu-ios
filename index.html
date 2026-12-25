@@ -964,8 +964,12 @@ function getRegionArt(region){
  const filename=regionArtFiles[region];
  if(!filename)return null;
  if(!regionArtImages[region]){
+  if(!inlineRegionArt){
+   const artwork=document.getElementById('mapArtwork');
+   if(!artwork || document.readyState==='loading')return null;
+   inlineRegionArt=JSON.parse(artwork.textContent);
+  }
   const image=new Image();
-  inlineRegionArt ||= JSON.parse(document.getElementById('mapArtwork').textContent);
   image.src=inlineRegionArt[filename];
   regionArtImages[region]=image;
  }
