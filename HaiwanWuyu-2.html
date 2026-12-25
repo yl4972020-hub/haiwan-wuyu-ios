@@ -399,7 +399,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
 </style>
 <body class="main-menu-visible">
 <div id="mainMenu" class="main-menu-overlay" role="dialog" aria-modal="true" aria-label="海湾物语主菜单">
-  <img id="menuHarborArt" class="menu-harbor-art" alt="" aria-hidden="true" fetchpriority="high" src="./assets/harbor-cover.webp">
+  <img id="menuHarborArt" class="menu-harbor-art" alt="" aria-hidden="true" fetchpriority="high" src="https://yl4972020-hub.github.io/haiwan-wuyu-ios/assets/harbor-cover.webp">
   
   <div class="main-menu-card">
     <h1>海湾物语</h1>
@@ -1075,7 +1075,18 @@ function cleanBayBackground(){
 const hdLightFrames=Array.from({length:30},(_,i)=>{const h=i*.8;const d=Math.max(0,Math.sin(Math.PI*(h-6)/12));const twilight=Math.max(0,1-Math.min(Math.abs(h-6),Math.abs(h-18))/2);return {light:d,twilight,dark:.68*(1-d)-.14*twilight};});
 function hdLighting(progress){const f=progress*30,i=Math.floor(f)%30,t=f-Math.floor(f),a=hdLightFrames[i],b=hdLightFrames[(i+1)%30],u=t*t*(3-2*t);return {light:a.light+(b.light-a.light)*u,twilight:a.twilight+(b.twilight-a.twilight)*u,dark:a.dark+(b.dark-a.dark)*u};}
 const sailboatSprite=new Image();
-sailboatSprite.src='./assets/white-sailboat.png';
+let sailboatReady=false;
+sailboatSprite.addEventListener('load',()=>{
+ try{
+  const sample=document.createElement('canvas');
+  sample.width=24;sample.height=16;
+  const sampleCtx=sample.getContext('2d',{willReadFrequently:true});
+  sampleCtx.drawImage(sailboatSprite,0,0,24,16);
+  const pixels=sampleCtx.getImageData(0,0,24,16).data;
+  sailboatReady=pixels[(10*24+11)*4+3]>60||pixels[(12*24+11)*4+3]>60;
+ }catch(e){sailboatReady=sailboatSprite.naturalWidth>0&&sailboatSprite.naturalHeight>0;}
+});
+sailboatSprite.src='https://yl4972020-hub.github.io/haiwan-wuyu-ios/assets/white-sailboat.png';
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let previousSceneFrame;
 let waveStrength=1;
@@ -1233,36 +1244,34 @@ function draw(frameTime){
   ctx.stroke();
  }
  ctx.rotate(roll);
- if(sailboatSprite.naturalWidth){
-  const sourceX=110, sourceWidth=1362, waterline=901;
+ if(sailboatReady){
+  const sourceX=sailboatSprite.naturalWidth*(110/1536);
+  const sourceWidth=sailboatSprite.naturalWidth*(1362/1536);
+  const waterline=sailboatSprite.naturalHeight*(901/1024);
   const spriteHeight=boatWidth*waterline/sourceWidth;
   ctx.drawImage(sailboatSprite,sourceX,0,sourceWidth,waterline,-boatWidth/2,-spriteHeight,boatWidth,spriteHeight);
-  const waterShade=ctx.createLinearGradient(0,-5,0,2);
-  waterShade.addColorStop(0,'rgba(25,100,137,0)');
-  waterShade.addColorStop(1,'rgba(25,100,137,.48)');
-  ctx.fillStyle=waterShade;
-  ctx.fillRect(-boatWidth*.39,-4,boatWidth*.77,4);
  }else{
-  ctx.fillStyle='#f3ebe0';
-  ctx.beginPath();
-  ctx.moveTo(-62,-20);
-  ctx.quadraticCurveTo(8,-10,69,-26);
-  ctx.quadraticCurveTo(51,9,-42,-2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle='#926748';
-  ctx.lineWidth=2.5;
-  ctx.beginPath();
-  ctx.moveTo(-8,-19);
-  ctx.lineTo(-8,-114);
-  ctx.stroke();
-  ctx.fillStyle='#fff6df';
-  ctx.beginPath();
-  ctx.moveTo(-11,-110);
-  ctx.quadraticCurveTo(-21,-65,-56,-31);
-  ctx.quadraticCurveTo(-28,-36,-11,-32);
-  ctx.closePath();
-  ctx.fill();
+  ctx.save();
+  ctx.scale(boatWidth/239,boatWidth/239);
+  const drawBoatShape=(data,fill,stroke,width=1)=>{
+   const outline=new Path2D(data);
+   if(fill){ctx.fillStyle=fill;ctx.fill(outline);}
+   if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(outline);}
+  };
+  const sail=ctx.createLinearGradient(-90,-150,95,-34);
+  sail.addColorStop(0,'#ffffff');sail.addColorStop(.62,'#e3edf3');sail.addColorStop(1,'#a3bbc9');
+  drawBoatShape('M 9 -156 Q -38 -107 -92 -54 Q -38 -43 9 -53 Q 1 -99 9 -156 Z',sail,'#abc2d1');
+  drawBoatShape('M 15 -151 Q 53 -93 99 -51 Q 57 -48 16 -53 Q 25 -98 15 -151 Z',sail,'#abc2d1');
+  drawBoatShape('M -59 -86 Q -23 -77 8 -75 M -34 -112 Q -13 -105 9 -104 M 17 -87 Q 40 -89 67 -75',null,'#9bb1c095');
+  drawBoatShape('M 12 -162 L 12 -26 M -93 -52 L 12 -48 M 12 -153 L 105 -31',null,'#b3c8d5',1.6);
+  const hull=ctx.createLinearGradient(0,-39,0,1);
+  hull.addColorStop(0,'#ffffff');hull.addColorStop(.47,'#e6eef4');hull.addColorStop(1,'#9bb4c5');
+  drawBoatShape('M -112 -33 Q -38 -28 45 -35 L 115 -41 Q 96 -13 69 -5 Q -21 7 -94 -5 Q -105 -13 -112 -33 Z',hull,'#849fad');
+  drawBoatShape('M -108 -27 Q -12 -24 108 -37 L 104 -32 Q -12 -19 -106 -22 Z','#153a65');
+  drawBoatShape('M -56 -32 Q -35 -51 1 -50 Q 41 -52 72 -37 Q 9 -31 -56 -32 Z','#eff6fa','#a9bfcb');
+  drawBoatShape('M -34 -38 Q -12 -46 21 -45 Q 31 -44 33 -41 Q 32 -37 23 -37 L -31 -35 Z','#29485e','#a8c4d4');
+  drawBoatShape('M -104 -36 L -106 -46 L -69 -42 M 81 -43 L 105 -51 L 110 -42',null,'#d3e1e8',1.6);
+  ctx.restore();
  }
  ctx.restore();
  // Responsive fishing rod: fish mass, rarity and live line tension bend the blank.
