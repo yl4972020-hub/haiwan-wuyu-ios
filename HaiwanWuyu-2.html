@@ -349,7 +349,7 @@ body{font-family:ui-rounded,"Segoe UI","Microsoft YaHei",sans-serif}
 </style>
 
 <style id="harbor-entry">
-#mainMenu{z-index:2147483500;justify-content:flex-start;align-items:center;padding:clamp(20px,7vw,115px);background-color:#103846;background-image:linear-gradient(90deg,#071d2af2 0%,#081e2bc9 24%,#102e3b48 57%,#091f2b12 100%),var(--menu-harbor,none);background-size:cover;background-position:center;pointer-events:auto}
+#mainMenu{position:fixed;inset:0;display:flex;isolation:isolate;overflow:auto;z-index:2147483500;justify-content:flex-start;align-items:center;padding:clamp(20px,7vw,115px);background-color:#103846;background-image:linear-gradient(90deg,#071d2af2 0%,#081e2bc9 24%,#102e3b48 57%,#091f2b12 100%),var(--menu-harbor,none);background-size:cover;background-position:center;pointer-events:auto}
 #mainMenu::before,#mainMenu::after{display:none;pointer-events:none}
 #mainMenu .main-menu-card{width:min(100%,340px);margin-block:auto;padding:0;border:0;background:none;box-shadow:none;text-align:left;backdrop-filter:none;-webkit-backdrop-filter:none}
 #mainMenu h1{margin:0;color:#fff3d6;font-family:"Noto Serif SC","Songti SC",STSong,SimSun,serif;font-weight:900;font-size:clamp(42px,6.2vw,84px);letter-spacing:.08em;white-space:nowrap;text-shadow:0 4px 26px #071821aa}
@@ -369,7 +369,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
 #mainMenu{background:linear-gradient(135deg,#193a43,#123445 60%,#32636d)}
 #mainMenu .menu-harbor-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 50%;pointer-events:none}
 #mainMenu::before{display:block;content:"";position:absolute;inset:0;width:auto;height:auto;z-index:0;opacity:1;border-radius:0;background:linear-gradient(90deg,rgba(6,22,30,.94),rgba(6,22,30,.70) 28%,rgba(6,22,30,.07) 68%,transparent);pointer-events:none}
-#mainMenu .main-menu-card{z-index:1;width:min(100%,350px)}
+#mainMenu .main-menu-card{position:relative;z-index:1;width:min(100%,350px)}
 #mainMenu h1{font-size:clamp(42px,7.1vw,96px);font-family:"Noto Serif SC","Songti SC",STSong,SimSun,serif;text-shadow:0 4px 32px #061820bb}
 #mainMenu .main-menu-actions{max-width:278px}
 #mainMenu .menu-button{padding-inline:18px}
