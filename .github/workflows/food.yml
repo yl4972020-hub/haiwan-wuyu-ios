@@ -31,7 +31,14 @@ jobs:
               }
               cuts.push(h);
               for(let i=0;i<5;i++){
-                const buf=await sharp('food.png').extract({left,top:cuts[i],width,height:cuts[i+1]-cuts[i]}).png().toBuffer();
+                let divider=0,min=Infinity;
+                for(let x=Math.floor(w*.30);x<w*.56;x++){
+                  let n=0;
+                  for(let y=cuts[i];y<cuts[i+1];y++)if(data[(y*w+x)*4+3]>70)n++;
+                  const score=n+Math.abs(x-w*.415)*.01;
+                  if(score<min){min=score;divider=x;}
+                }
+                const buf=await sharp('food.png').extract({left:c?divider:0,top:cuts[i],width:c?w-divider:divider,height:cuts[i+1]-cuts[i]}).png().toBuffer();
                 const file='test/'+(c?'plate':'method')+i+'.webp';
                 await sharp(buf).trim({threshold:30}).webp({quality:92}).toFile(file);
                 const input=await sharp(file).resize(210,118,{fit:'contain',background:'#123246'}).png().toBuffer();
