@@ -1,0 +1,36 @@
+name: Build Haiwan Wuyu Android APK
+on:
+  push:
+    branches: [android-playtest]
+    paths: ['android/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android 36 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build installable APK
+        working-directory: android
+        run: gradle --no-daemon --stacktrace assembleDebug
+      - name: Prepare WeChat ZIP
+        run: |
+          mkdir -p wechat-package
+          cp android/app/build/outputs/apk/debug/app-debug.apk wechat-package/HaiwanWuyu-Android.apk
+          cp android/README-安装.txt wechat-package/安装说明.txt
+          cd wechat-package
+          zip -9 ../HaiwanWuyu-Android-微信安装包.zip HaiwanWuyu-Android.apk 安装说明.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HaiwanWuyu-Android-WeChat
+          path: HaiwanWuyu-Android-微信安装包.zip
+          if-no-files-found: error
+          retention-days: 30
