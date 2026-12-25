@@ -1,4 +1,4 @@
-name: Check playtest isolation
+name: Check playtest water and saves
 on:
   push:
     branches: [check-test-launch-cb82449]
@@ -15,12 +15,12 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=cb82449';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=803facf';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("bayStoryTestSave")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function drawBoatReflection")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -37,10 +37,14 @@ jobs:
               const liveData=await page.evaluate(()=>localStorage.getItem('bayStoryHDRemakeSave'));
               if(!liveData||JSON.parse(liveData).boat!==1)throw Error('Live save missing');
               await page.addInitScript(()=>{
-                window.drawnArt=[]; window.harborFrames=0;
+                window.motion={waves:new Set(),mirror:new Set()}; window.drawnArt=[]; window.harborFrames=0;
                 const draw=CanvasRenderingContext2D.prototype.drawImage;
                 CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
                   if(this.canvas.id==='seaCanvas'&&image.src?.startsWith('data:image/webp;')&&!window.drawnArt.includes(image.src))window.drawnArt.push(image.src);
+                  if(this.canvas.id==='seaCanvas'&&image instanceof HTMLCanvasElement){
+                    if(image.width===1000&&args.length===8&&args[3]===4&&args[7]===4&&args[5]===432)window.motion.waves.add(args[4]);
+                    if(image.width===300&&args[7]===3&&args[5]===-34)window.motion.mirror.add(args[4]);
+                  }
                   const result=draw.call(this,image,...args);
                   if(this.canvas.id==='seaCanvas'&&image instanceof HTMLCanvasElement&&image.width===1000)window.harborFrames++;
                   return result;
@@ -54,10 +58,13 @@ jobs:
               for(let region=1;region<8;region++){
                 await select.selectOption(String(region));
                 await page.waitForFunction(count=>window.drawnArt.length>=count,region,{timeout:15000});
+                await page.evaluate(()=>{window.motion.waves.clear();window.motion.mirror.clear()});
+                await page.waitForFunction(()=>window.motion.waves.size>=5&&window.motion.mirror.size>=5,null,{timeout:10000});
                 console.log(await select.locator('option:checked').textContent());
               }
               await select.selectOption('0');
-              await page.waitForFunction(()=>window.harborFrames>4,null,{timeout:15000});
+              await page.evaluate(()=>{window.motion.waves.clear();window.motion.mirror.clear();window.harborFrames=0});
+              await page.waitForFunction(()=>window.harborFrames>4&&window.motion.mirror.size>=5,null,{timeout:15000});
               await select.selectOption('2');
               await page.reload({waitUntil:'domcontentloaded'});
               await page.locator('#continueGameBtn').click();
