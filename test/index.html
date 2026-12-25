@@ -539,28 +539,31 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
 </main>
 <div id="toast" class="toast"></div>
 <section id="bistro" hidden aria-label="海湾餐厅">
- <div class="dining-room">
-  <header class="bistro-header">
-   <button id="backToBay">‹　返回钓场</button>
-   <div class="bistro-cash">金币 <strong id="bistroGold"></strong></div>
-  </header>
-  <div class="bistro-sign">
-   <div class="bistro-name">海湾餐厅 <small id="bistroLevel"></small></div>
-   <div class="bistro-xp"><i id="bistroFill"></i></div>
-   <div id="bistroExperience"></div>
-  </div>
-  <footer class="bistro-footer">
-   <div class="bistro-numbers">
-    <div>累计营收<strong id="bistroIncome"></strong></div>
-    <div>接待顾客<strong id="bistroGuests"></strong></div>
-    <div>口碑<strong id="bistroRep"></strong></div>
-   </div>
-   <button class="bistro-gold" id="openKitchen">进入厨房</button>
-  </footer>
-  <section class="kitchen" id="kitchen" hidden aria-label="厨房">
-   <div class="kitchen-head"><strong>海湾厨房</strong><button id="closeKitchen" aria-label="返回餐厅">×</button></div>
-   <div id="kitchenBody" aria-live="polite"></div>
-  </section>
+ <header class="service-head">
+  <button id="backToBay">‹ 返回钓场</button>
+  <div class="service-title">海湾餐厅 <small id="serviceLevel"></small></div>
+  <span id="serviceScore"></span>
+  <strong id="serviceGold"></strong>
+ </header>
+ <div id="serviceStage">
+  <div class="chef-figure"><img src="./person1.webp" alt="厨师"></div>
+  <div id="server"><img id="serverArt" src="./person0.webp" alt="服务员"><span id="carrying"></span></div>
+  <div class="oak-counter"></div>
+  <button class="service-stop galley" data-stop="9"><span id="dishTag">出餐口</span><i>🍲</i></button>
+  <button class="service-stop teapot" data-stop="27"><span>茶台</span><i>🫖</i></button>
+  <div id="diningSeats"></div>
+  <div id="pourMeter" hidden><span>松手停在金色区</span><div><i id="teaFill"></i></div></div>
+ </div>
+ <footer class="service-pad">
+  <div class="walk-pad"><button id="walkLeft" aria-label="向左走">◀</button><button id="walkRight" aria-label="向右走">▶</button></div>
+  <div id="serviceTip" role="status"></div>
+  <button id="interact">按住倒茶</button>
+ </footer>
+ <div id="prepPanel" hidden>
+  <div class="recipe-title">今日菜谱<button id="cancelPrep" aria-label="关闭菜谱">×</button></div>
+  <select id="ingredient" aria-label="选择鱼获"></select>
+  <div id="recipeChoices"></div>
+  <small>送到客人手上才会扣除鱼获</small>
  </div>
 </section>
 <div id="modalBack" class="modal-back"><div class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div><div class="modal-actions"><button id="modalSecondary">稍后再说</button><button id="modalPrimary" class="primary">好的</button></div></div></div>
@@ -1171,25 +1174,238 @@ function openShopModal(){
  openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
 }
 const bistro=$('bistro');
-const kitchen=$('kitchen');
 const recipes=[
- {name:'海盐炭烤',extra:0.38,xp:12,rep:2},
- {name:'葱香清蒸',extra:0.26,xp:24,rep:3},
- {name:'海湾鱼汤',extra:0.18,xp:16,rep:6}
+ {name:'海盐炭烤',extra:.38,xp:12,rep:2},
+ {name:'葱香清蒸',extra:.26,xp:24,rep:3},
+ {name:'海湾鱼汤',extra:.18,xp:16,rep:6}
 ];
+const stops=[9,27,49,67,85];
+const serviceKeys=new Set();
+let shift=null;
 function refreshBistro(){
- $('bistroGold').textContent=money(state.money);
- $('bistroLevel').textContent='Lv.'+state.restaurantLevel;
- $('bistroFill').style.width=Math.min(100,state.restaurantXp/restaurantNeed()*100)+'%';
- $('bistroExperience').textContent='餐厅经验 '+state.restaurantXp+' / '+restaurantNeed();
- $('bistroIncome').textContent=money(state.restaurantIncome);
- $('bistroGuests').textContent=money(state.restaurantCustomers);
- $('bistroRep').textContent=money(state.restaurantRep);
+ $('serviceGold').textContent='金币 '+money(state.money);
+ $('serviceScore').textContent='本次 +'+money(shift.income)+' · 顾客 '+shift.served;
+ $('serviceLevel').textContent='Lv.'+state.restaurantLevel;
 }
-function closeKitchen(){
- kitchen.hidden=true;
- bistro.classList.remove('cooking');
- $('kitchenBody').replaceChildren();
+function serviceHint(text){
+ $('serviceTip').textContent=text;
+ shift.until=shift.time+2.3;
+}
+function resetControls(){
+ serviceKeys.clear();
+ if(!shift)return;
+ shift.target=null;
+ shift.pouring=false;
+ $('pourMeter').hidden=true;
+}
+function changeSeat(seat,status,delay=0){
+ seat.status=status;
+ seat.until=shift.time+delay;
+ const node=seat.node;
+ node.classList.toggle('dirty',status==='dirty');
+ node.querySelector('.request').textContent={
+  arriving:'入座中',tea:'🍵 来杯茶',food:'🍲 来份鱼',eating:'用餐中',dirty:'收餐具',leaving:'谢谢！'
+ }[status];
+ node.querySelector('.table-item').textContent=status==='dirty'?'🍽️':status==='eating'?'🍲':status==='food'?'🍵':'';
+ node.style.left=(status==='leaving'?112:seat.x)+'%';
+ node.hidden=status==='arriving'&&delay>1;
+}
+function startShift(){
+ shift={x:27,time:0,last:performance.now(),held:null,dish:null,served:0,income:0,until:0,target:null,seats:[]};
+ $('diningSeats').replaceChildren();
+ $('prepPanel').hidden=true;
+ $('dishTag').textContent='出餐口';
+ $('carrying').textContent='';
+ $('server').style.left='27%';
+ $('server').style.zIndex='2';
+ $('server').style.setProperty('--face',1);
+ for(const [i,x] of stops.slice(2).entries()){
+  const node=document.createElement('button');
+  node.className='seat';
+  node.dataset.stop=x;
+  node.innerHTML='<span class="request"></span><img src="./person'+(2+i%2)+'.webp" alt="顾客"><div class="table-item"></div>';
+  $('diningSeats').append(node);
+  const seat={x,node};
+  shift.seats.push(seat);
+  changeSeat(seat,i===0?'tea':'arriving',i*2.4);
+ }
+ refreshBistro();
+ serviceHint('按住倒茶，在金色区松手，再走到客人面前');
+ serviceFrame(shift,performance.now());
+}
+function nearStop(){
+ return stops.find(x=>Math.abs(shift.x-x)<7);
+}
+function carry(item){
+ shift.held=item;
+ $('carrying').textContent=item?.type==='tea'?'🍵':item?'🍲':'';
+}
+function serviceFrame(current,now){
+ if(current!==shift||bistro.hidden)return;
+ const dt=Math.min(.07,(now-current.last)/1000);
+ current.last=now;
+ current.time+=dt;
+ let dir=Number(serviceKeys.has('right'))-Number(serviceKeys.has('left'));
+ if(current.target!==null)dir=Math.sign(current.target-current.x);
+ const moving=dir!==0&&!current.pouring&&$('prepPanel').hidden;
+ if(moving){
+  const distance=dt*35;
+  if(current.target!==null&&Math.abs(current.target-current.x)<=distance){
+   current.x=current.target;
+   current.target=null;
+  }else current.x=Math.max(6,Math.min(94,current.x+distance*dir));
+  $('server').style.left=current.x+'%';
+  $('server').style.setProperty('--face',dir);
+ }
+ $('server').classList.toggle('walking',moving);
+ if(current.pouring){
+  $('teaFill').style.width=Math.min(100,(now-current.pourStart)/16)+'%';
+ }
+ if(current.dish){
+  const remaining=Math.ceil(current.dish.ready-current.time);
+  $('dishTag').textContent=remaining>0?'烹饪 '+remaining+' 秒':'取菜';
+ }
+ for(const seat of current.seats){
+  if(current.time<seat.until)continue;
+  if(seat.status==='arriving'){
+   if(seat.node.hidden){
+    seat.node.style.left='112%';
+    seat.node.hidden=false;
+    seat.node.offsetWidth;
+    changeSeat(seat,'arriving',.95);
+   }else changeSeat(seat,'tea');
+  }else if(seat.status==='eating')changeSeat(seat,'leaving',1);
+  else if(seat.status==='leaving')changeSeat(seat,'dirty');
+ }
+ const stop=nearStop();
+ if(current.stop!==stop){
+  current.stop=stop;
+  bistro.querySelectorAll('[data-stop]').forEach(node=>node.classList.toggle('near',Number(node.dataset.stop)===stop));
+ }
+ const guest=current.seats.find(s=>s.x===stop);
+ let label='互动';
+ if(stop===27)label=current.pouring?'松手停茶':current.held?'已端取':'按住倒茶';
+ if(stop===9)label=current.dish?'取菜':'备菜';
+ if(guest)label=guest.status==='dirty'?'收餐具':guest.status==='tea'?'送茶':guest.status==='food'?'上菜':'等待';
+ if($('interact').textContent!==label)$('interact').textContent=label;
+ if(current.time>=current.until){
+  const hint=current.held?current.held.type==='tea'?'把茶送给要茶的客人':'把鱼送给点菜的客人':
+   current.dish?'到左侧出餐口取菜':current.seats.some(s=>s.status==='food')?'去左侧出餐口选鱼备菜':
+   current.seats.some(s=>s.status==='dirty')?'走到空座前收餐具':'左右移动 · 在茶台按住倒茶';
+  if($('serviceTip').textContent!==hint)$('serviceTip').textContent=hint;
+ }
+ requestAnimationFrame(t=>serviceFrame(current,t));
+}
+function collectPayment(gold,xp,rep,finished){
+ state.money+=gold;
+ state.restaurantIncome+=gold;
+ state.restaurantRep+=rep;
+ state.restaurantXp+=xp;
+ if(finished){state.restaurantCustomers++;shift.served++;}
+ while(state.restaurantXp>=restaurantNeed()){
+  state.restaurantXp-=restaurantNeed();
+  state.restaurantLevel++;
+ }
+ shift.income+=gold;
+ save();
+ refreshBistro();
+ playSfx('sell');
+}
+function prepareDish(){
+ if(!state.inventory.length)return serviceHint('鱼篓空了，可以继续送茶或回钓场');
+ const select=$('ingredient');
+ select.replaceChildren();
+ state.inventory.forEach((f,i)=>select.add(new Option(f.name+' · '+Number(f.weight).toFixed(2)+' kg',String(i))));
+ resetControls();
+ $('prepPanel').hidden=false;
+ function listRecipes(){
+  const fish=state.inventory[Number(select.value)];
+  $('recipeChoices').replaceChildren();
+  for(const recipe of recipes){
+   const gold=Math.ceil(fish.value*(1+recipe.extra+Math.min(.3,(state.restaurantLevel-1)*.02)));
+   const btn=document.createElement('button');
+   btn.innerHTML=recipe.name+'<strong>'+money(gold)+' 金币</strong>';
+   btn.onclick=()=>{
+    shift.dish={type:'meal',recipe,fish,gold,ready:shift.time+2.5};
+    $('prepPanel').hidden=true;
+    serviceHint('厨师正在做菜，可以先去送茶');
+   };
+   $('recipeChoices').append(btn);
+  }
+ }
+ select.onchange=listRecipes;
+ listRecipes();
+}
+$('cancelPrep').onclick=()=>{$('prepPanel').hidden=true;};
+function serveAtCounter(){
+ if(!shift||shift.pouring||!$('prepPanel').hidden)return;
+ shift.target=null;
+ const stop=nearStop();
+ if(stop===27){
+  if(shift.held)return serviceHint('先把手里的餐点送出去');
+  shift.pouring=true;
+  shift.pourStart=performance.now();
+  $('teaFill').style.width='0%';
+  $('pourMeter').hidden=false;
+  return;
+ }
+ if(stop===9){
+  if(shift.held)return serviceHint('先把手里的餐点送出去');
+  if(!shift.seats.some(s=>s.status==='food'))return serviceHint('先给客人送茶，等客人点鱼再备菜');
+  if(!shift.dish)return prepareDish();
+  if(shift.time<shift.dish.ready)return serviceHint('还在烹饪，请稍等');
+  carry(shift.dish);
+  shift.dish=null;
+  $('dishTag').textContent='出餐口';
+  return serviceHint('已取菜，送给点鱼的客人');
+ }
+ const seat=shift.seats.find(s=>s.x===stop);
+ if(!seat)return serviceHint('再靠近茶台、出餐口或客人一点');
+ if(seat.status==='dirty'){
+  seat.node.hidden=true;
+  seat.node.querySelector('img').src='./person'+(2+shift.served%2)+'.webp';
+  changeSeat(seat,'arriving',1.3);
+  return serviceHint('餐具已收好，新客人准备入座');
+ }
+ const item=shift.held;
+ if(seat.status==='tea'){
+  if(item?.type!=='tea')return serviceHint('这位客人想喝茶');
+  const finished=!state.inventory.length;
+  collectPayment(item.gold,3,1,finished);
+  changeSeat(seat,finished?'eating':'food',finished?1.8:0);
+  seat.node.querySelector('.table-item').textContent='🍵';
+  serviceHint((item.gold===8?'茶量刚好！':'茶已送到')+' +'+item.gold+' 金币');
+  carry(null);
+ }else if(seat.status==='food'){
+  if(item?.type!=='meal')return serviceHint('请去左侧出餐口取菜');
+  const index=state.inventory.indexOf(item.fish);
+  if(index<0){carry(null);return serviceHint('这条鱼已用完');}
+  state.inventory.splice(index,1);
+  collectPayment(item.gold,item.recipe.xp,item.recipe.rep,true);
+  changeSeat(seat,'eating',2.6);
+  if(!state.inventory.length){
+   for(const other of shift.seats)if(other.status==='food'){
+    state.restaurantCustomers++;
+    shift.served++;
+    changeSeat(other,'eating',1.8);
+    other.node.querySelector('.table-item').textContent='🍵';
+   }
+   refreshBistro();
+   save();
+  }
+  serviceHint(item.recipe.name+' 已上桌 +'+money(item.gold)+' 金币');
+  carry(null);
+ }
+}
+function finishPour(){
+ if(!shift?.pouring)return;
+ shift.pouring=false;
+ $('pourMeter').hidden=true;
+ const fill=(performance.now()-shift.pourStart)/1600;
+ if(fill<.25)return serviceHint('再按久一点，茶杯还没满');
+ const perfect=fill>=.68&&fill<=.91;
+ carry({type:'tea',gold:perfect?8:4});
+ serviceHint(perfect?'茶量刚好，送去可得 8 金币':'茶已倒好，走到客人面前送茶');
 }
 function showBistro(){
  if(!gameActive||phase!=='idle'){
@@ -1197,14 +1413,15 @@ function showBistro(){
   return;
  }
  closeModal();
- closeKitchen();
- refreshBistro();
+
  $('page-fishing').inert=true;
  bistro.hidden=false;
+ startShift();
  save();
 }
 function returnToBay(){
- closeKitchen();
+ resetControls();
+ shift=null;
  bistro.hidden=true;
  $('page-fishing').inert=false;
  render();
@@ -1226,78 +1443,54 @@ window.addEventListener('popstate',()=>{
  else if(!bistro.hidden)returnToBay();
 });
 $('backToBay').onclick=leaveBistro;
-$('openKitchen').onclick=()=>prepareMenu();
-$('closeKitchen').onclick=closeKitchen;
-function prepareMenu(){
- kitchen.hidden=false;
- bistro.classList.add('cooking');
- const body=$('kitchenBody');
- if(!state.inventory.length){
-  body.innerHTML='<div class="kitchen-message"><strong>鱼篓空了</strong><span>钓一条鱼回来，就能准备第一道菜。</span><button class="bistro-gold">出海钓鱼</button></div>';
-  body.querySelector('button').onclick=leaveBistro;
+for(const [id,direction] of [['walkLeft','left'],['walkRight','right']]){
+ const button=$(id);
+ button.onpointerdown=e=>{
+  if(!shift||!$('prepPanel').hidden)return;
+  button.setPointerCapture(e.pointerId);
+  shift.target=null;
+  serviceKeys.add(direction);
+ };
+ button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>serviceKeys.delete(direction);
+}
+$('serviceStage').onclick=e=>{
+ if(!shift||shift.pouring||!$('prepPanel').hidden)return;
+ const target=e.target.closest('[data-stop]');
+ if(!target)return;
+ const x=Number(target.dataset.stop);
+ shift.target=Math.abs(shift.x-x)<.1?null:x;
+};
+$('interact').onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ $('interact').setPointerCapture(e.pointerId);
+ serveAtCounter();
+};
+$('interact').onpointerup=finishPour;
+$('interact').onpointercancel=resetControls;
+bistro.oncontextmenu=e=>e.preventDefault();
+const serviceBindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'use',KeyE:'use'};
+window.addEventListener('keydown',event=>{
+ if(!shift)return;
+ if(event.key==='Escape'){
+  if(!$('prepPanel').hidden)$('prepPanel').hidden=true;
+  else leaveBistro();
   return;
  }
- body.innerHTML=`<select aria-label="选择鱼获" id="kitchenFish"></select>
-  <div class="dish-row"><div id="dishArt"></div><div><strong id="dishName"></strong><span id="dishBenefit"></span></div></div>
-  <div class="recipes">${recipes.map(r=>'<button>'+r.name+'</button>').join('')}</div>
-  <div class="bistro-price">每份售价<strong id="dishGold"></strong></div>
-  <button class="bistro-gold" id="startService">开店迎客</button>`;
- const fishSelect=$('kitchenFish');
- state.inventory.forEach((fish,i)=>{
-  fishSelect.add(new Option(fish.name+' · '+Number(fish.weight).toFixed(2)+' kg · 估价 '+money(fish.value),String(i)));
- });
- let recipeIndex=0;
- const choices=body.querySelectorAll('.recipes button');
- function updateMenu(){
-  const fish=state.inventory[Number(fishSelect.value)];
-  const recipe=recipes[recipeIndex];
-  const gold=Math.ceil(fish.value*(1+recipe.extra+Math.min(.3,(state.restaurantLevel-1)*.02)));
-  $('dishArt').innerHTML=fishThumbnail(fish.key,fish.variant);
-  $('dishName').textContent=recipe.name+' · '+fish.name;
-  $('dishBenefit').textContent='餐厅经验 +'+recipe.xp+'　口碑 +'+recipe.rep;
-  $('dishGold').textContent=money(gold)+' 金币';
-  choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===recipeIndex)));
-  $('startService').onclick=()=>serveGuest(fish,recipe,gold);
- }
- choices.forEach((button,i)=>button.onclick=()=>{recipeIndex=i;updateMenu();});
- fishSelect.onchange=updateMenu;
- updateMenu();
-}
-function serveGuest(fish,recipe,gold){
- const body=$('kitchenBody');
- body.innerHTML=`<div class="kitchen-message">
-  <strong>客人已入座</strong>${fishThumbnail(fish.key,fish.variant)}
-  <span id="guestDish"></span><span>消耗 1 条鱼 · 收入 ${money(gold)} 金币</span>
-  <button id="serveDish" class="bistro-gold">烹饪并上菜</button></div>`;
- $('guestDish').textContent=recipe.name+' · '+fish.name;
- $('serveDish').onclick=event=>{
-  const index=state.inventory.indexOf(fish);
-  if(index<0||!event.currentTarget.isConnected)return;
-  event.currentTarget.disabled=true;
-  state.inventory.splice(index,1);
-  state.money+=gold;
-  state.restaurantIncome+=gold;
-  state.restaurantCustomers++;
-  state.restaurantRep+=recipe.rep;
-  state.restaurantXp+=recipe.xp;
-  const previous=state.restaurantLevel;
-  while(state.restaurantXp>=restaurantNeed()){
-   state.restaurantXp-=restaurantNeed();
-   state.restaurantLevel++;
-  }
-  save();
-  refreshBistro();
-  body.innerHTML=`<div class="kitchen-message"><strong>营业收入 +${money(gold)} 金币</strong>
-   <span>口碑 +${recipe.rep}　餐厅经验 +${recipe.xp}</span>
-   ${previous!==state.restaurantLevel?'<span>餐厅升级至 Lv.'+state.restaurantLevel+'</span>':''}
-   <button class="bistro-gold">${state.inventory.length?'准备下一道菜':'返回餐厅'}</button></div>`;
-  body.querySelector('button').onclick=state.inventory.length?prepareMenu:closeKitchen;
- };
-}
-
-
-
-
+ const key=serviceBindings[event.code];
+ if(!key||!$('prepPanel').hidden)return;
+ event.preventDefault();
+ if(event.repeat)return;
+ if(key==='use')serveAtCounter();
+ else{shift.target=null;serviceKeys.add(key);}
+});
+window.addEventListener('keyup',event=>{
+ if(!shift)return;
+ const key=serviceBindings[event.code];
+ if(key==='use')finishPour();
+ else serviceKeys.delete(key);
+});
+window.addEventListener('blur',resetControls);
+document.addEventListener('visibilitychange',resetControls);
 
 function openStrengthenModal(){
  renderUpgrades();
@@ -2368,54 +2561,54 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 .catch-row .fish-portrait{display:block;width:100%;height:42px;object-fit:contain}
 </style>
 <style id="bistro-style">
-#bistro[hidden],#kitchen[hidden]{display:none!important}
-#bistro{position:fixed;inset:0;z-index:2147483600;background:#12313b url('./restaurant.webp') center / cover no-repeat;color:#fff5dd;font-size:14px}
-#bistro button{color:inherit;min-height:38px;padding:8px 16px;font-size:14px;font-weight:700;border:1px solid #e9c58b80;border-radius:12px;background:#0a2330db;touch-action:manipulation}
-#bistro button:active{transform:scale(.98)}
-#bistro button:focus-visible{outline:2px solid #fff3bb}
-#bistro .bistro-gold{background:linear-gradient(#ffdf95,#e9aa4e);border-color:#ffe9ae;color:#402712;text-shadow:0 1px #fff6;box-shadow:0 4px 16px #23110755}
-.dining-room{height:100%;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:linear-gradient(#03182480,transparent 40%,transparent 56%,#07161acc)}
-.bistro-header,.bistro-footer,.kitchen-head,.dish-row,.bistro-price{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.bistro-cash,.bistro-numbers{border:1px solid #e4c59577;border-radius:14px;background:#081e2ace;backdrop-filter:blur(8px)}
-.bistro-cash{padding:8px 17px;display:flex;align-items:center;gap:12px}
-.bistro-cash strong,.bistro-price strong{color:#ffdb70;font-size:19px}
-.bistro-sign{align-self:flex-start;margin:0 0 auto;padding:12px 0;text-shadow:0 2px 6px #1a0f05,0 1px 14px #130f07}
-.bistro-name{font:700 clamp(27px,4vw,46px)/1.3 "Songti SC","Noto Serif SC",serif;letter-spacing:.08em}
-.bistro-name small{font:700 14px system-ui;letter-spacing:0;background:#362718cc;padding:3px 8px;border-radius:8px;color:#ffdb91;vertical-align:middle}
-.bistro-xp{height:5px;background:#091e2bbb;border-radius:8px;margin:7px 0 4px;overflow:hidden}
-.bistro-xp i{display:block;height:100%;background:#ffd775}
-#bistroExperience{font-size:12px;font-weight:600}
-.bistro-numbers{display:flex;text-align:center;padding:10px 0;color:#d4dede;font-size:12px}
-.bistro-numbers div{min-width:78px;padding:0 16px}
-.bistro-numbers div+div{border-left:1px solid #ffffff35}
-.bistro-numbers strong{display:block;margin-top:3px;font-size:18px;line-height:1.1;color:#fff3d8}
-#bistroIncome{color:#ffda72}
-#bistro #openKitchen{padding:12px 28px;font-size:17px}
-#bistro.cooking .bistro-cash,#bistro.cooking #openKitchen{visibility:hidden}
-.kitchen{position:absolute;right:max(12px,env(safe-area-inset-right));top:10px;bottom:10px;width:min(390px,48vw);background:linear-gradient(150deg,#163948f7,#061c29fa);border:1px solid #cca96c;border-radius:18px;padding:14px;display:flex;flex-direction:column;box-shadow:0 10px 50px #09111670}
-.kitchen-head{font-size:20px;border-bottom:1px solid #cda86955;padding-bottom:8px}
-#bistro #closeKitchen{min-height:32px;width:34px;padding:0;font-size:21px}
-#kitchenBody{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;padding-top:10px}
-#kitchenBody select{width:100%;font-size:14px;color:#f3e9cd;background:#0d2736;border:1px solid #e4c59577;border-radius:9px;padding:8px}
-.dish-row{justify-content:flex-start;margin:8px 0;color:#c5dbe4;font-size:12px}
-#dishArt{width:32%}.dish-row img{width:100%;height:clamp(40px,15dvh,90px);object-fit:contain}
-.dish-row strong{display:block;font-size:16px;color:#ffedc1;margin-bottom:4px}
-#bistro .recipes{display:flex;gap:7px}
-#bistro .recipes button{flex:1;padding:6px 3px;min-height:36px;font-size:13px}
-#bistro .recipes [aria-pressed=true]{color:#ffe7a4;border-color:#ffcf71;background:#83572982}
-.bistro-price{margin:11px 0;font-size:13px}
-#bistro #kitchenBody .bistro-gold{width:100%}
-.kitchen-message{display:grid;justify-items:center;align-content:center;height:100%;gap:12px;text-align:center;color:#d7e5e6}
-.kitchen-message strong{color:#ffdc82;font-size:20px}
-.kitchen-message img{width:130px;height:60px;object-fit:contain}
-@media(max-height:370px){
- .kitchen{padding:9px 12px;top:6px;bottom:6px}
- .kitchen-head{padding-bottom:4px;font-size:17px}
- #kitchenBody{padding-top:6px}
- .dish-row,.bistro-price{margin:6px 0}
- .bistro-numbers div{padding:0 9px;min-width:64px}
-}
-@media(max-width:650px){#bistro.cooking .bistro-numbers{visibility:hidden}.kitchen{width:min(350px,62vw)}}
+#bistro[hidden],#bistro [hidden]{display:none!important}
+#bistro{position:fixed;inset:0;z-index:2147483600;background:#163743 url('./tavern.webp') center/100% 100% no-repeat;color:#fff6df;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;isolation:isolate;font-size:clamp(12px,1.7vw,17px)}
+#bistro button{font:inherit;font-weight:700;color:inherit;touch-action:none;min-height:36px;background:#0b2634ed;border:1px solid #f4d3979c;border-radius:12px;padding:7px 12px}
+#bistro button:active{filter:brightness(1.18)}
+.service-head,.service-pad{position:absolute;left:0;right:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+.service-head{top:0;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:24px;background:linear-gradient(#021826e0,transparent);pointer-events:none}
+.service-head button{pointer-events:auto}
+.service-title{font:700 1.38em serif;letter-spacing:.08em;margin-right:auto;text-shadow:0 2px 5px #251407}
+.service-title small{font:700 12px system-ui;letter-spacing:0;color:#ffe09b}
+#serviceScore,#serviceGold{background:#092434db;border-radius:12px;padding:7px 12px;font-size:.95em}
+#serviceGold{color:#ffdb74;border:1px solid #e2bc70}
+#serviceStage{position:absolute;inset:0 max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left))}
+#serviceStage img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.chef-figure,#server{position:absolute;bottom:34%;height:35%;width:17%;left:9%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 3px #24140555)}
+#server{height:36%;left:27%;z-index:2}
+#serverArt{transform:scaleX(var(--face,1));transform-origin:center bottom}
+#server.walking #serverArt{animation:stride .31s ease-in-out infinite}
+@keyframes stride{50%{translate:0 -4%;rotate:2deg}}
+#carrying{position:absolute;top:11%;left:calc(50% + var(--face,1)*4dvh);transform:translateX(-50%);font-size:clamp(17px,5.5dvh,32px);filter:drop-shadow(0 2px 2px #210d08)}
+.oak-counter{position:absolute;left:-12vw;right:-12vw;top:57%;height:15%;z-index:3;background:linear-gradient(#ffc67d 0 4%,#a5582c 5%,#c87b41 26%,#ebaa61 29%,#6a331f 31% 37%,transparent 38%),repeating-linear-gradient(90deg,#512412 0,#894522 2px,#733719 39px,#422010 42px);box-shadow:0 6px 14px #230c076b}
+#bistro .service-stop,#bistro .seat{position:absolute;z-index:4;left:var(--spot);transform:translateX(-50%);border:none;border-radius:0;background:none;padding:0;width:16%;height:44%;top:22%;display:flex;align-items:center;justify-content:space-between;flex-direction:column}
+#bistro .service-stop i{font:normal clamp(27px,8vh,62px)/1.2 system-ui;filter:drop-shadow(0 3px 3px #27120c);margin-bottom:9%}
+.galley{--spot:9%}.teapot{--spot:27%}
+#bistro .service-stop span,.request{font-size:.9em;white-space:nowrap;padding:5px 9px;border-radius:10px;background:#102b39ed;border:1px solid #e1c89996;box-shadow:0 3px 10px #170c0733}
+#bistro .seat{height:64%;width:16%;top:22%;transition:left .95s ease;justify-content:flex-end}
+#bistro .seat img{height:50%;object-position:center bottom;filter:drop-shadow(0 5px 4px #210f0a70)}
+.request{position:absolute;top:0;color:#302213;background:#fff5d9;border-color:#ffda8a;line-height:1.3}
+.request:after{content:'';position:absolute;bottom:-5px;left:calc(50% - 5px);width:10px;height:10px;transform:rotate(45deg);background:inherit}
+#bistro .near span{box-shadow:0 0 0 2px #ffca5b,0 0 15px #ffbe47aa}
+#bistro .seat.dirty img{visibility:hidden}
+.table-item{position:absolute;top:45%;font-size:1.6em;filter:drop-shadow(0 2px 2px #573315)}
+.service-pad{bottom:0;background:linear-gradient(transparent,#051826ed);padding-top:15px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.walk-pad{display:flex;gap:8px}
+#bistro .walk-pad button,#bistro #interact{height:clamp(44px,13dvh,72px);min-width:clamp(55px,8vw,92px);font-size:1.25em;box-shadow:inset 0 2px 1px #fff2,0 3px 8px #130c07aa}
+#bistro #interact{background:linear-gradient(#ffe6a2,#edb450);color:#42270f;min-width:clamp(105px,16vw,165px);border-color:#ffe6a2;font-size:1.1em}
+#serviceTip{background:#051c2cdb;padding:7px 12px;border-radius:10px;text-align:center;font-size:.93em;max-width:50vw}
+#pourMeter,#prepPanel{position:absolute;z-index:12;left:50%;top:39%;transform:translate(-50%,-50%);background:#092638f7;border:1px solid #ffd990;border-radius:16px;padding:14px;width:min(300px,48vw);text-align:center}
+#pourMeter{pointer-events:none}
+#pourMeter div{margin-top:8px;height:14px;border-radius:5px;overflow:hidden;background:linear-gradient(90deg,#536978 0 68%,#ffc94a 68% 91%,#d36145 91%)}
+#teaFill{display:block;height:100%;border-right:3px solid white;background:#fffffc66}
+#prepPanel{top:50%;width:min(375px,74vw);max-height:94dvh;overflow:auto;touch-action:pan-y;box-shadow:0 12px 45px #04131b91}
+.recipe-title,#recipeChoices button{display:flex;align-items:center;justify-content:space-between}
+.recipe-title{font-size:1.22em;font-weight:700}
+#ingredient,#bistro #recipeChoices button{display:flex;width:100%;padding:8px 12px;margin:7px 0;background:#194052;color:#fff1cb;border:1px solid #dab67b88;border-radius:10px;font-size:14px}
+#recipeChoices strong{color:#ffda74}
+#prepPanel small{color:#c2d7db}
+@media(max-width:700px){.service-head{gap:6px}.service-title{font-size:16px}#serviceScore,#serviceGold{padding:6px}#serviceTip{padding:5px 8px;max-width:45vw}}
+
 </style>
 </body>
 </html>
