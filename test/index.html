@@ -10,7 +10,7 @@
 
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<title>海湾物语 · 测试版</title>
+<title>海湾物语 · 正式版</title>
 <style>
 :root{--ink:#16364a;--muted:#698391;--sea:#1b7891;--deep:#14536e;--foam:#e9f7f7;--sand:#f6e7c9;--card:#fffdf8;--line:#dce9e8;--gold:#f0b64d;--green:#3c9b79;--shadow:0 14px 40px rgba(24,74,91,.11)}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e7f6f4 0%,#f4f7ee 48%,#f8f1e2 100%);font-family:ui-rounded,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);min-height:100vh}
@@ -403,7 +403,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
   
   <div class="main-menu-card">
     <h1>海湾物语</h1>
-    <p class="main-menu-subtitle">测试版 · 高清鱼类 · 全海域</p>
+    <p class="main-menu-subtitle">正式版 · 高清鱼类 · 海域探索</p>
     <div id="menuSaveInfo" class="menu-save-info" hidden></div>
     <div class="main-menu-actions">
       <button id="startGameBtn" class="menu-button menu-button-primary">开始游戏</button>
@@ -461,7 +461,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
             <div class="scene-clock-display" aria-live="polite" aria-label="游戏内时间">
               <div class="scene-clock-line"><span id="gameClockIcon">🌅</span><span id="gameClockPhase">早晨</span><strong id="gameClockText">08:00</strong><small id="gameDayText">第1天</small></div>
               <div class="scene-almanac"><span id="gameSeasonText">春季</span><span id="gameWeatherText">☀️ 晴朗</span></div>
-              <div class="scene-clock-progress-row"><div class="scene-clock-progress"><i id="gameDayProgress"></i></div><small class="scene-clock-cycle">8分钟/天</small></div>
+              <div class="scene-clock-progress-row"><div class="scene-clock-progress"><i id="gameDayProgress"></i></div><small class="scene-clock-cycle">30分钟/天</small></div>
             </div>
 
             <div class="bait-control" id="baitControl"><div class="bait-menu" id="baitMenu" aria-label="选择鱼饵" aria-hidden="true"></div><button type="button" class="bait-launch" id="baitLaunch" aria-label="使用鱼饵" aria-expanded="false"><svg class="worm-icon" viewBox="0 0 64 64" role="img" aria-label="Q版蚯蚓鱼饵" xmlns="http://www.w3.org/2000/svg"><ellipse cx="31" cy="54" rx="23" ry="4" fill="#7ca9ad" opacity=".22"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#91434f" stroke-width="16" stroke-linecap="round"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#f28b82" stroke-width="11" stroke-linecap="round"/><path d="M15 35 Q17 37 19 40 M24 28 Q27 29 28 33 M37 39 Q39 42 42 43 M47 38 Q50 36 51 33" fill="none" stroke="#d96d70" stroke-width="2.2" stroke-linecap="round"/><path d="M13 37 Q15 33 18 31" fill="none" stroke="#ffc2a9" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="55" cy="24" rx="7.5" ry="8.5" fill="#f58f83" stroke="#91434f" stroke-width="1.6"/><circle cx="53.2" cy="22.2" r="1.55" fill="#263b45"/><circle cx="58.1" cy="22.8" r="1.45" fill="#263b45"/><circle cx="52.7" cy="21.7" r=".55" fill="#fff"/><circle cx="57.7" cy="22.3" r=".5" fill="#fff"/><ellipse cx="51.5" cy="26.2" rx="1.6" ry="1" fill="#ffb5a9"/><ellipse cx="59.4" cy="26.5" rx="1.4" ry=".9" fill="#ffb5a9"/><path d="M54.5 28 Q56.5 29.5 58.2 27.8" fill="none" stroke="#91434f" stroke-width="1.2" stroke-linecap="round"/><path d="M5 22 l2.2 3.8 4.2 1.2-4.2 1.2L5 32l-1.2-3.8L0 27l3.8-1.2z" fill="#ffd36e" stroke="#e8ad48" stroke-width=".7" transform="translate(5 -4)"/></svg><span>使用饵料</span></button></div>
@@ -778,10 +778,10 @@ const upgradeBase={rod:220,line:180,hook:260};
 function upgradeCost(key,nextLevel){return Math.round((upgradeBase[key]||220)*Math.pow(1.105,Math.max(0,nextLevel-2))*(1+Math.floor((nextLevel-1)/5)*.08));}
 function equipRank(level){return ['初级','精良','稀有','史诗','传说','海神'][Math.min(5,Math.floor((Math.max(1,level)-1)/5))];}
 const upgradeCosts={boat:[0,320,850,1900,3600,6200,9800,15000,0]};
-const nowAtStart=new Date();const defaults={money:120,level:1,xp:0,bait:10,premium:0,deepBait:0,mutantBait:0,baitMode:'normal',rod:1,line:1,hook:1,boat:8,region:0,unlockedRegions:[0,1,2,3,4,5,6,7],inventory:[],discovered:{},discoveredVariants:{},totalCaught:0,todayCaught:0,dayKey:new Date().toDateString(),bestFish:null,castCount:0,gameStartAt:Date.now(),gameStartMinute:nowAtStart.getHours()*60+nowAtStart.getMinutes(),gameElapsedMs:0,restaurantLevel:1,restaurantXp:0,restaurantRep:0,restaurantCustomers:0,restaurantIncome:0};
+const nowAtStart=new Date();const defaults={money:120,level:1,xp:0,bait:10,premium:0,deepBait:0,mutantBait:0,baitMode:'normal',rod:1,line:1,hook:1,boat:1,region:0,unlockedRegions:[0],inventory:[],discovered:{},discoveredVariants:{},totalCaught:0,todayCaught:0,dayKey:new Date().toDateString(),bestFish:null,castCount:0,gameStartAt:Date.now(),gameStartMinute:nowAtStart.getHours()*60+nowAtStart.getMinutes(),gameElapsedMs:0,restaurantLevel:1,restaurantXp:0,restaurantRep:0,restaurantCustomers:0,restaurantIncome:0};
 let state={...defaults};
 let hasSaveData=false;
-try{const saved=JSON.parse(gameStorage.getItem('bayStoryTestSave')||'null');if(saved&&typeof saved==='object'){state={...defaults,...saved};hasSaveData=true;}}catch(e){}
+try{const saved=JSON.parse(gameStorage.getItem('bayStoryReleaseSaveV1')||'null');if(saved&&typeof saved==='object'){state={...defaults,...saved};hasSaveData=true;}}catch(e){}
 if(state.dayKey!==new Date().toDateString()){state.dayKey=new Date().toDateString();state.todayCaught=0;}
 if(!Number.isFinite(state.gameStartAt))state.gameStartAt=Date.now();if(!Number.isFinite(state.gameStartMinute))state.gameStartMinute=nowAtStart.getHours()*60+nowAtStart.getMinutes();if(state.gameClockVersion!==2){const oldElapsed=Math.max(0,Math.floor((Date.now()-state.gameStartAt)/1000));const oldTotal=state.gameStartMinute+oldElapsed;state.gameDayOffset=Math.floor(oldTotal/1440);state.gameStartMinute=((Math.floor(oldTotal)%1440)+1440)%1440;state.gameStartAt=Date.now();state.gameClockVersion=2;}if(!Number.isInteger(state.gameDayOffset))state.gameDayOffset=0;if(!Number.isFinite(state.gameElapsedMs))state.gameElapsedMs=hasSaveData?Math.max(0,Date.now()-state.gameStartAt):0;state.gameElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);state.gameStartAt=Date.now();let gameActive=false;let gameClockElapsedMs=state.gameElapsedMs;let gameClockStartedAt=Date.now();if(!state.discoveredVariants||typeof state.discoveredVariants!=='object')state.discoveredVariants={};
 delete state.dailyOrders;
@@ -791,9 +791,9 @@ for(const k of ['restaurantLevel','restaurantXp','restaurantRep','restaurantCust
  if(!Number.isFinite(state[k])||state[k]<defaults[k])state[k]=defaults[k];
 }
 if(!Number.isFinite(state.hook))state.hook=1;if(!Number.isFinite(state.rod))state.rod=1;if(!Number.isFinite(state.line))state.line=1;state.hook=Math.min(EQUIP_MAX,Math.max(1,Number(state.hook)||1));state.rod=Math.min(EQUIP_MAX,Math.max(1,Number(state.rod)||1));state.line=Math.min(EQUIP_MAX,Math.max(1,Number(state.line)||1));
-const legacyUnlocked=Array.isArray(state.unlockedRegions)?state.unlockedRegions.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<8):[0];const legacyBoatNeed=Math.max(1,...legacyUnlocked.map(n=>n+1));state.boat=Math.min(8,Math.max(1,Number(state.boat)||1,legacyBoatNeed));state.unlockedRegions=Array.from({length:state.boat},(_,i)=>i);state.region=Math.min(7,Math.max(0,Number(state.region)||0));if(state.region>=state.boat)state.region=0;if(hasSaveData){try{gameStorage.setItem('bayStoryTestSave',JSON.stringify(state));}catch(e){}}
+const legacyUnlocked=Array.isArray(state.unlockedRegions)?state.unlockedRegions.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<8):[0];const legacyBoatNeed=Math.max(1,...legacyUnlocked.map(n=>n+1));state.boat=Math.min(8,Math.max(1,Number(state.boat)||1,legacyBoatNeed));state.unlockedRegions=Array.from({length:state.boat},(_,i)=>i);state.region=Math.min(7,Math.max(0,Number(state.region)||0));if(state.region>=state.boat)state.region=0;if(hasSaveData){try{gameStorage.setItem('bayStoryReleaseSaveV1',JSON.stringify(state));}catch(e){}}
 let phase='idle',biteTimer=null,biteDeadline=0,fightTimer=null,fightProgress=0,tension=0,selectedFish=null,selectedBaitPremium=false,selectedBaitType='normal',lastReel=0,anim=0,toastTimer=null,fightWeightEstimate=0;
-function save(){try{state.gameElapsedMs=Math.max(0,gameClockElapsedMs+(gameActive?Date.now()-gameClockStartedAt:0));gameStorage.setItem('bayStoryTestSave',JSON.stringify(state));hasSaveData=true;updateMenuSaveInfo();}catch(e){}}
+function save(){try{state.gameElapsedMs=Math.max(0,gameClockElapsedMs+(gameActive?Date.now()-gameClockStartedAt:0));gameStorage.setItem('bayStoryReleaseSaveV1',JSON.stringify(state));hasSaveData=true;updateMenuSaveInfo();}catch(e){}}
 function money(n){return Math.round(n).toLocaleString('zh-CN')}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
 function totalInventory(){return state.inventory.reduce((s,f)=>s+f.value,0)}
@@ -813,7 +813,7 @@ const seasons=[
  {name:'冬季',wash:'rgba(147,193,236,.13)',forecast:[5,1,5,3,0,5,1,5]}
 ];
 const seasonLengthDays=3;
-function worldInfo(){const elapsedMs=Math.max(0,(Number(state.gameElapsedMs)||0)+(gameActive?Date.now()-gameClockStartedAt:0));const elapsed=Math.floor(elapsedMs/1000);const totalExact=state.gameStartMinute+(elapsedMs/1000)*3;const totalWhole=Math.floor(totalExact);const day=(Number(state.gameDayOffset)||0)+Math.floor(totalWhole/1440);const minute=((totalWhole%1440)+1440)%1440;const hour=Math.floor(minute/60);const slot=hour>=5&&hour<9?'清晨':hour>=9&&hour<17?'白天':hour>=17&&hour<20?'黄昏':'夜晚';const phaseLabel=hour>=5&&hour<12?'早晨':hour>=12&&hour<18?'中午':'晚上';const progress=(((totalExact%1440)+1440)%1440)/1440;const season=seasons[Math.floor(day/seasonLengthDays)%seasons.length];
+function worldInfo(){const elapsedMs=Math.max(0,gameClockElapsedMs+(gameActive?Date.now()-gameClockStartedAt:0));const elapsed=Math.floor(elapsedMs/1000);const totalExact=state.gameStartMinute+(elapsedMs/1000)*0.8;const totalWhole=Math.floor(totalExact);const day=(Number(state.gameDayOffset)||0)+Math.floor(totalWhole/1440);const minute=((totalWhole%1440)+1440)%1440;const hour=Math.floor(minute/60);const slot=hour>=5&&hour<9?'清晨':hour>=9&&hour<17?'白天':hour>=17&&hour<20?'黄昏':'夜晚';const phaseLabel=hour>=5&&hour<12?'早晨':hour>=12&&hour<18?'中午':'晚上';const progress=(((totalExact%1440)+1440)%1440)/1440;const season=seasons[Math.floor(day/seasonLengthDays)%seasons.length];
  const weatherSlot=Math.floor(minute/360);
  const weather=weatherTypes[season.forecast[(day%seasonLengthDays*4+weatherSlot)%season.forecast.length]];
  return {elapsed,day,minute,hour,slot,phaseLabel,progress,weather,season};}
@@ -1588,10 +1588,10 @@ function updateMenuSaveInfo(){
 function setMainMenuVisible(visible){$('mainMenu').style.display=visible?'flex':'none';document.body.classList.toggle('main-menu-visible',visible);}
 function showMainMenu(){gameActive=false;gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||gameClockElapsedMs);clearTimeout(biteTimer);clearInterval(fightTimer);releaseReel();phase='idle';updateAction();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
 function resumeSavedGame(){if(!hasSaveData){toast('还没有存档，先开始一场新游戏吧。');return;}gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameClockStartedAt=Date.now();gameActive=true;phase='idle';render();setMainMenuVisible(false);}
-function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},unlockedRegions:[0,1,2,3,4,5,6,7],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);render();save();setMainMenuVisible(false);}
+function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},unlockedRegions:[0],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);render();save();setMainMenuVisible(false);}
 function confirmNewGame(){
  if(!hasSaveData){beginNewGame();return;}
- $('modalContent').innerHTML='<h2>🌊 开始新游戏？</h2><p>开始新游戏会覆盖当前测试存档。你也可以选择“继续游戏”保留原来的金币、鱼获、装备和海域进度。</p>';
+ $('modalContent').innerHTML='<h2>🌊 开始新游戏？</h2><p>开始新游戏会覆盖当前正式版存档。你也可以选择“继续游戏”保留原来的金币、鱼获、装备和海域进度。</p>';
  openModal('开始新游戏','返回');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=()=>{closeModal();beginNewGame();};
 }
 function saveAndExitToMenu(){save();gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameActive=false;clearTimeout(biteTimer);clearInterval(fightTimer);releaseReel();phase='idle';updateAction();save();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
