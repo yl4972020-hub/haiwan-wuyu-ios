@@ -15,12 +15,12 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=18270df';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=4ea0d25';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("function dragStick")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("z-index:3;top:13%")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
