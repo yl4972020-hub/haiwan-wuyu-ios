@@ -1,0 +1,40 @@
+name: Build inline map art
+on:
+  push:
+    branches: [build-inline-map-art]
+permissions:
+  contents: write
+jobs:
+  inline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Encode map backgrounds
+        run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          import base64, io, json
+          from pathlib import Path
+          from PIL import Image
+          names = ('coral-shoal', 'mangrove-estuary', 'seagrass-meadow', 'blue-abyss', 'cold-current', 'open-ocean', 'aurora-ice')
+          art = {}
+          for name in names:
+              with Image.open(Path('assets') / (name + '.png')) as source:
+                  source.thumbnail((1280, 720), Image.Resampling.LANCZOS)
+                  target = io.BytesIO()
+                  source.convert('RGB').save(target, format='JPEG', quality=81, optimize=True)
+                  art[name] = 'data:image/jpeg;base64,' + base64.b64encode(target.getvalue()).decode('ascii')
+          for filename in ('index.html', 'HaiwanWuyu-2.html'):
+              file = Path(filename)
+              page = file.read_text(encoding='utf-8')
+              first = page.index('  const asset=\'assets/\'+filename')
+              last = page.index('  regionArtImages[region]=image;', first)
+              page = page[:first] + '  image.src=inlineRegionArt[filename];\n' + page[last:]
+              page = page.replace('const regionArtImages=[];', 'const inlineRegionArt='+json.dumps(art, separators=(',', ':'))+';\nconst regionArtImages=[];', 1)
+              file.write_text(page, encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html HaiwanWuyu-2.html
+          git commit -m 'Embed all seven fishing backgrounds'
+          git push
