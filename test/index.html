@@ -403,7 +403,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
   
   <div class="main-menu-card">
     <h1>海湾物语</h1>
-    <p class="main-menu-subtitle">测试版 · 动态海面 · 全海域</p>
+    <p class="main-menu-subtitle">测试版 · 真实遛鱼 · 全海域</p>
     <div id="menuSaveInfo" class="menu-save-info" hidden></div>
     <div class="main-menu-actions">
       <button id="startGameBtn" class="menu-button menu-button-primary">开始游戏</button>
@@ -841,16 +841,111 @@ function buy(key){
  save();render();
 }
 function setPhase(p){phase=p;updateAction();}
-function updateAction(){const b=$('actionBtn');b.className='action';const hk=$('hookKey');if(hk){const labels={idle:'抛竿',waiting:'已抛竿',bite:'提竿！',fight:'收线！'};hk.innerHTML='🎣<span>'+(labels[phase]||'钓鱼')+'</span>';const gs=$('gameStatus');if(gs)gs.textContent=phase==='idle'?'鱼漂准备就绪 · 点击右下角抛竿':phase==='waiting'?'鱼饵已入水 · 留意鱼漂':phase==='bite'?'鱼咬钩了！马上提竿！':'点击收线 · 注意鱼线张力';}if(phase==='idle'){b.textContent='抛竿开始钓鱼';b.disabled=!([state.bait,state.premium,state.deepBait||0,state.mutantBait||0].some(v=>v>0));$('hint').textContent=(state.bait<=0&&state.premium<=0&&(state.deepBait||0)<=0&&(state.mutantBait||0)<=0)?'鱼饵用完了，去商店购买一些吧。':'点击抛竿，等待鱼咬钩。看到提示后及时提竿，再掌握节奏收线！';$('sceneStatus').textContent='鱼漂准备就绪，开始今天的收获吧。';$('catchProgressText').textContent='尚未上钩';$('catchProgress').style.width='0%';$('tensionText').textContent='—';$('tensionBar').style.width='0%';}
+function updateAction(){const b=$('actionBtn');b.className='action';const hk=$('hookKey');if(hk){const labels={idle:'抛竿',waiting:'已抛竿',bite:'提竿！',fight:tension>70?'松手！':'长按收线'};hk.innerHTML='🎣<span>'+(labels[phase]||'钓鱼')+'</span>';const gs=$('gameStatus');if(gs)gs.textContent=phase==='idle'?'鱼漂准备就绪 · 点击右下角抛竿':phase==='waiting'?'鱼饵已入水 · 留意鱼漂':phase==='bite'?'鱼咬钩了！马上提竿！':'按住收线 · 松手卸力';}if(phase==='idle'){b.textContent='抛竿开始钓鱼';b.disabled=!([state.bait,state.premium,state.deepBait||0,state.mutantBait||0].some(v=>v>0));$('hint').textContent=(state.bait<=0&&state.premium<=0&&(state.deepBait||0)<=0&&(state.mutantBait||0)<=0)?'鱼饵用完了，去商店购买一些吧。':'点击抛竿，等待鱼咬钩。看到提示后及时提竿，再掌握节奏收线！';$('sceneStatus').textContent='鱼漂准备就绪，开始今天的收获吧。';$('catchProgressText').textContent='尚未上钩';$('catchProgress').style.width='0%';$('tensionText').textContent='—';$('tensionBar').style.width='0%';}
  else if(phase==='waiting'){b.textContent='等待鱼咬钩…';b.disabled=true;$('hint').textContent='';$('sceneStatus').textContent='';}
  else if(phase==='bite'){b.textContent='⚡ 提竿！';b.disabled=false;b.classList.add('hook');$('hint').textContent='有鱼咬钩了！快点击提竿，错过时机鱼就会跑掉！';$('sceneStatus').textContent='有鱼上钩！快提竿！';}
- else if(phase==='fight'){b.textContent='收线！';b.disabled=false;b.classList.add('reel');$('hint').textContent='点击“收线”增加进度，但张力太高会断线。松一松，等张力下降再收！';$('sceneStatus').textContent='鱼正在挣扎，稳住鱼线！';$('catchProgressText').textContent=Math.floor(fightProgress)+'%';$('catchProgress').style.width=fightProgress+'%';$('tensionText').textContent=Math.floor(tension)+'%';$('tensionBar').style.width=tension+'%';}}
+ else if(phase==='fight'){b.textContent='收线！';b.disabled=false;b.classList.add('reel');$('hint').textContent='按住收线，鱼冲刺或张力过高时松手卸力。';$('sceneStatus').textContent='鱼正在挣扎，稳住鱼线！';$('catchProgressText').textContent=Math.floor(fightProgress)+'%';$('catchProgress').style.width=fightProgress+'%';$('tensionText').textContent=Math.floor(tension)+'%';$('tensionBar').style.width=tension+'%';}}
 let hdCastAt=-10000,hdFloatX=665;
-function cast(){if(phase!=='idle')return;selectedBaitType=state.baitMode||'normal';const baitKeys={normal:'bait',premium:'premium',deep:'deepBait',mutant:'mutantBait'};if((state[baitKeys[selectedBaitType]]||0)>0){state[baitKeys[selectedBaitType]]--;}else{const fallback=['normal','premium','deep','mutant'].find(t=>(state[baitKeys[t]]||0)>0);if(!fallback){toast('没有鱼饵了，去商店买一些吧。');return;}selectedBaitType=fallback;state.baitMode=fallback;state[baitKeys[fallback]]--;toast('所选鱼饵不足，已自动切换为'+({normal:'普通蚯蚓',premium:'鲜虾鱼饵',deep:'深海诱饵',mutant:'变异闪光饵'}[fallback]));}selectedBaitPremium=selectedBaitType!=='normal';state.castCount++;save();hdCastAt=performance.now();hdFloatX=665;playSfx('cast');startSeaAmbience();setPhase('waiting');const wait=1600+Math.random()*3300;clearTimeout(biteTimer);biteTimer=setTimeout(()=>{if(phase!=='waiting')return;selectedFish=weightedFish(selectedBaitType);playSfx('bite');setPhase('bite');biteDeadline=Date.now()+2600;setTimeout(()=>{if(phase==='bite'&&Date.now()>=biteDeadline){setPhase('idle');toast('哎呀，鱼跑掉了！下次提竿快一点。');}},2650);},wait);render();}
-function hook(){if(phase!=='bite')return;if(Date.now()>biteDeadline){setPhase('idle');toast('慢了一步，鱼已经跑掉了！');return;}fightProgress=0;tension=18;lastReel=0;fightWeightEstimate=selectedFish.min+Math.random()*(selectedFish.max-selectedFish.min);fightWeightEstimate*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);playSfx('hook');setPhase('fight');clearInterval(fightTimer);fightTimer=setInterval(()=>{if(phase!=='fight')return;const load=(selectedFish?selectedFish.diff:1)+(selectedFish?({普通:0,稀有:.7,珍稀:1.4,传说:2.2}[selectedFish.rarity]||0):0)+Math.min(2,(fightWeightEstimate||0)/25);tension=Math.max(8,tension-(2.5+state.line*.3)+Math.sin(anim*5)*load*.55);fightProgress=Math.max(0,fightProgress-.08);if(tension>=100){endFight(false,'鱼线承受不住大鱼的冲击，断掉了！升级鱼线可以提高韧性。');return;}if(Date.now()-fightStarted>50000){endFight(false,'鱼挣脱了！下次试着更稳地控制收线节奏。');return;}updateAction();},100);fightStarted=Date.now();}
+let castTarget=665,castDepth=0,rodFlex=0,rodSpeed=0;
+let reelPointer=null,runPower=0,fishOffset=0,fishVelocity=0;
+let runPhase=0,runDirection=1,burstAt=0,fishStamina=1;
+const hookedArt=document.createElement('canvas');
+hookedArt.width=560;
+hookedArt.height=176;
+function releaseReel(){reelPointer=null;}
+function attachReel(button){
+ let handled=false;
+ button.addEventListener('pointerdown',event=>{
+  handled=false;
+  if(phase!=='fight'||!event.isPrimary||event.button!==0)return;
+  handled=true;
+  button.setPointerCapture(event.pointerId);
+  reelPointer=event.pointerId;
+  reel();
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  button.addEventListener(type,event=>{
+   if(event.pointerId===reelPointer)releaseReel();
+  });
+ }
+ button.addEventListener('click',event=>{
+  if(handled&&event.detail>0)event.stopImmediatePropagation();
+  handled=false;
+ },true);
+ button.addEventListener('contextmenu',event=>event.preventDefault());
+}
+window.addEventListener('blur',releaseReel);
+document.addEventListener('visibilitychange',releaseReel);
+attachReel($('hookKey'));
+attachReel($('actionBtn'));
+function cast(){if(phase!=='idle')return;selectedBaitType=state.baitMode||'normal';const baitKeys={normal:'bait',premium:'premium',deep:'deepBait',mutant:'mutantBait'};if((state[baitKeys[selectedBaitType]]||0)>0){state[baitKeys[selectedBaitType]]--;}else{const fallback=['normal','premium','deep','mutant'].find(t=>(state[baitKeys[t]]||0)>0);if(!fallback){toast('没有鱼饵了，去商店买一些吧。');return;}selectedBaitType=fallback;state.baitMode=fallback;state[baitKeys[fallback]]--;toast('所选鱼饵不足，已自动切换为'+({normal:'普通蚯蚓',premium:'鲜虾鱼饵',deep:'深海诱饵',mutant:'变异闪光饵'}[fallback]));}selectedBaitPremium=selectedBaitType!=='normal';state.castCount++;save();hdCastAt=performance.now();castTarget=615+Math.random()*118;castDepth=Math.random()*29;hdFloatX=castTarget;selectedFish=null;rodSpeed=-160;playSfx('cast');startSeaAmbience();setPhase('waiting');const wait=1600+Math.random()*3300;clearTimeout(biteTimer);biteTimer=setTimeout(()=>{if(phase!=='waiting')return;selectedFish=weightedFish(selectedBaitType);playSfx('bite');setPhase('bite');biteDeadline=Date.now()+2600;setTimeout(()=>{if(phase==='bite'&&Date.now()>=biteDeadline){setPhase('idle');toast('哎呀，鱼跑掉了！下次提竿快一点。');}},2650);},wait);render();}
+function hook(){if(phase!=='bite')return;if(Date.now()>biteDeadline){setPhase('idle');toast('慢了一步，鱼已经跑掉了！');return;}fightProgress=0;tension=18;lastReel=0;fightWeightEstimate=selectedFish.min+Math.random()*(selectedFish.max-selectedFish.min);fightWeightEstimate*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);
+ fightWeightEstimate=Math.min(selectedFish.max*(1+Math.min(.8,(state.rod-1)*.008)),fightWeightEstimate);
+ hookedArt.getContext('2d').clearRect(0,0,560,176);
+ drawCatchFish(selectedFish,100,hookedArt);
+ releaseReel();
+ runPhase=0;
+ runPower=0;
+ fishStamina=1;
+ fishOffset=0;
+ fishVelocity=0;
+ runDirection=Math.random()<.5?-1:1;
+ burstAt=performance.now();
+ playSfx('hook');
+ setPhase('fight');
+ clearInterval(fightTimer);
+ fightStarted=Date.now();
+ let previous=performance.now();
+ fightTimer=setInterval(()=>{
+  if(phase!=='fight')return;
+  const now=performance.now();
+  const dt=Math.min(.15,(now-previous)/1000);
+  previous=now;
+  const mass=Math.min(1,Math.log1p(fightWeightEstimate)/5);
+  const difficulty=selectedFish.diff;
+  runPhase+=dt*(.33+Math.min(.16,difficulty*.026));
+  if(runPhase>=1){
+   runPhase-=1;
+   runDirection*=-1;
+   burstAt=now;
+  }
+  runPower=Math.pow(Math.max(0,Math.sin(runPhase*Math.PI*2)),1.6)*fishStamina;
+  const pulling=reelPointer!==null;
+  const force=(12+difficulty*4+mass*22)*runPower;
+  const relief=pulling?10+state.line*.45:29+state.line*.85;
+  tension=Math.max(6,Math.min(100,tension+(force-relief)*dt));
+  fishStamina=Math.max(.28,fishStamina-dt*(.012+.024*tension/100));
+  const lateral=runDirection*(14+runPower*(56+mass*56))*(1-fightProgress*.008);
+  fishVelocity+=((lateral-fishOffset)*10-fishVelocity*5)*dt;
+  fishOffset+=fishVelocity*dt;
+  fightProgress=Math.max(0,fightProgress-dt*(.38+runPower*(pulling?.6:3.2)));
+  if(tension>=100)return endFight(false,'鱼线断了！鱼冲刺时松手，等张力降低再收。');
+  if(Date.now()-fightStarted>50000)return endFight(false,'鱼挣脱了！趁鱼停下来时收线。');
+  if(pulling)reel();
+  if(phase==='fight')updateAction();
+ },50);
+}
 let fightStarted=0;
-function reel(){if(phase!=='fight')return;let now=Date.now();if(now-lastReel<420)return;lastReel=now;playSfx('reel');const diff=selectedFish.diff;let gain=(9.5+state.rod*2.4+state.hook*1.15+state.level*.22)/diff;let massLoad=Math.min(7,(fightWeightEstimate||0)*.08);let rarityLoad=({普通:0,稀有:1.5,珍稀:3,传说:5}[selectedFish.rarity]||0);let strain=(13.5+diff*3.4+massLoad+rarityLoad)-state.line*2.0-state.hook*.65;if(worldInfo().weather.id==='windy')strain+=2.8;if(tension>78)gain*=.45;tension=Math.min(100,tension+strain);fightProgress=Math.min(100,fightProgress+gain);updateAction();if(fightProgress>=100)endFight(true);}
-function endFight(success,msg){clearInterval(fightTimer);if(!success){setPhase('idle');toast(msg);return;}let f=selectedFish;playSfx('catch');let weight=f.min+Math.random()*(f.max-f.min);weight*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);weight=Math.min(f.max*(1+Math.min(.8,(state.rod-1)*.008)),weight);let tasteFactor=.58+f.stars*.17;let rarityBonus=f.rarity==='普通'?1:f.rarity==='稀有'?1.15:f.rarity==='珍稀'?1.35:1.6;let value=Math.max(2,Math.round(f.base*weight*tasteFactor*rarityBonus*(f.variantMultiplier||1)));let fishKey=f.key||Object.keys(fishDB).find(k=>fishDB[k]===f);let caught={key:fishKey,name:f.name+(f.variant&&f.variant!=='普通'?'·'+f.variant:''),emoji:f.emoji,rarity:f.rarity,variant:f.variant||'普通',stars:f.stars,weight,value,lengthCm:estimateCatchLength(fishKey,weight)};const firstDiscovery=!state.discovered[caught.key];state.inventory.push(caught);state.discovered[caught.key]=(state.discovered[caught.key]||0)+1;state.discoveredVariants[caught.key]=state.discoveredVariants[caught.key]||{普通:0,白银变异:0,黄金变异:0};state.discoveredVariants[caught.key][caught.variant]=(state.discoveredVariants[caught.key][caught.variant]||0)+1;state.totalCaught++;state.todayCaught++;const discoveryBonus=firstDiscovery?30+f.stars*18+(f.rarity==='传说'?100:f.rarity==='珍稀'?45:f.rarity==='稀有'?20:0):0;state.money+=discoveryBonus;let xp=18+Math.round(weight*3)+f.stars*4+(firstDiscovery?25:0);state.xp+=xp;let need=100+(state.level-1)*65;let leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}if(!state.bestFish||weight>state.bestFish.weight)state.bestFish={name:f.name,weight};save();setPhase('idle');render();showCatchModal(caught,xp,leveled,discoveryBonus,firstDiscovery);}
+function reel(){
+ if(phase!=='fight')return;
+ const now=Date.now();
+ if(now-lastReel<310)return;
+ lastReel=now;
+ playSfx('reel');
+ const diff=selectedFish.diff;
+ const mass=Math.log1p(fightWeightEstimate);
+ const power=10+state.rod*1.4+state.hook*.65+state.level*.12;
+ const resistance=.85+diff*.54+mass*.13;
+ const gain=Math.min(17,power/resistance)*(1-runPower*.55)*(tension>78?.45:1);
+ const weatherLoad=worldInfo().weather.id==='windy'?2:0;
+ const strain=(9+diff*1.7+mass*1.9+weatherLoad+runPower*7)/(1+state.line*.065+state.hook*.018);
+ tension=Math.min(100,tension+strain);
+ if(tension>=100)return endFight(false,'鱼线断了！张力变红时松手卸力。');
+ fightProgress=Math.min(100,fightProgress+gain);
+ updateAction();
+ if(fightProgress>=100)endFight(true);
+}
+function endFight(success,msg){if(phase!=='fight')return;releaseReel();clearInterval(fightTimer);if(!success){setPhase('idle');toast(msg);return;}let f=selectedFish;playSfx('catch');const weight=fightWeightEstimate;let tasteFactor=.58+f.stars*.17;let rarityBonus=f.rarity==='普通'?1:f.rarity==='稀有'?1.15:f.rarity==='珍稀'?1.35:1.6;let value=Math.max(2,Math.round(f.base*weight*tasteFactor*rarityBonus*(f.variantMultiplier||1)));let fishKey=f.key||Object.keys(fishDB).find(k=>fishDB[k]===f);let caught={key:fishKey,name:f.name+(f.variant&&f.variant!=='普通'?'·'+f.variant:''),emoji:f.emoji,rarity:f.rarity,variant:f.variant||'普通',stars:f.stars,weight,value,lengthCm:estimateCatchLength(fishKey,weight)};const firstDiscovery=!state.discovered[caught.key];state.inventory.push(caught);state.discovered[caught.key]=(state.discovered[caught.key]||0)+1;state.discoveredVariants[caught.key]=state.discoveredVariants[caught.key]||{普通:0,白银变异:0,黄金变异:0};state.discoveredVariants[caught.key][caught.variant]=(state.discoveredVariants[caught.key][caught.variant]||0)+1;state.totalCaught++;state.todayCaught++;const discoveryBonus=firstDiscovery?30+f.stars*18+(f.rarity==='传说'?100:f.rarity==='珍稀'?45:f.rarity==='稀有'?20:0):0;state.money+=discoveryBonus;let xp=18+Math.round(weight*3)+f.stars*4+(firstDiscovery?25:0);state.xp+=xp;let need=100+(state.level-1)*65;let leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}if(!state.bestFish||weight>state.bestFish.weight)state.bestFish={name:f.name,weight};save();setPhase('idle');render();showCatchModal(caught,xp,leveled,discoveryBonus,firstDiscovery);}
 // Game lengths use weight-based scaling with different proportions by body type.
 const breamProfiles=new Set(['seaBream','crabfish','clownfish','triggerfish','sunfish','turbot','flounder','sole','tilapia','lionfish']);
 const eelProfiles=new Set(['morayEel','congerEel','gulperEel','pipefish','snakehead']);
@@ -883,8 +978,7 @@ function catchRuler(length){
  </div>`;
 }
 
-function drawCatchFish(f,length){
- const canvas=$('catchFishArt');
+function drawCatchFish(f,length,canvas=$('catchFishArt')){
  const pen=canvas.getContext('2d');
  if(!pen)return;
  const {maximum}=catchScale(length);
@@ -983,7 +1077,7 @@ function updateMenuSaveInfo(){
  else{info.textContent='';}
 }
 function setMainMenuVisible(visible){$('mainMenu').style.display=visible?'flex':'none';document.body.classList.toggle('main-menu-visible',visible);}
-function showMainMenu(){gameActive=false;gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||gameClockElapsedMs);clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
+function showMainMenu(){gameActive=false;gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||gameClockElapsedMs);clearTimeout(biteTimer);clearInterval(fightTimer);releaseReel();phase='idle';updateAction();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
 function resumeSavedGame(){if(!hasSaveData){toast('还没有存档，先开始一场新游戏吧。');return;}gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameClockStartedAt=Date.now();gameActive=true;phase='idle';ensureDailyOrders();render();setMainMenuVisible(false);}
 function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},dailyOrders:[],unlockedRegions:[0,1,2,3,4,5,6,7],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);ensureDailyOrders();render();save();setMainMenuVisible(false);}
 function confirmNewGame(){
@@ -991,7 +1085,7 @@ function confirmNewGame(){
  $('modalContent').innerHTML='<h2>🌊 开始新游戏？</h2><p>开始新游戏会覆盖当前测试存档。你也可以选择“继续游戏”保留原来的金币、鱼获、装备和海域进度。</p>';
  openModal('开始新游戏','返回');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=()=>{closeModal();beginNewGame();};
 }
-function saveAndExitToMenu(){save();gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameActive=false;clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();save();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
+function saveAndExitToMenu(){save();gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameActive=false;clearTimeout(biteTimer);clearInterval(fightTimer);releaseReel();phase='idle';updateAction();save();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
 function openSaveExitConfirm(){
  $('modalContent').innerHTML=`<h2>💾 保存并退出</h2><div class="modal-summary">将保存你的金币、鱼获、鱼饵、装备等级、海域解锁和餐厅订单，并返回游戏主菜单。退出后游戏内时间暂停，继续游戏时从保存的位置接着走。</div>`;
  openModal('保存并退出','继续游戏');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=saveAndExitToMenu;
@@ -1378,7 +1472,10 @@ function draw(frameTime){
  const fishMass=selectedFish?Math.min(1,Math.log1p(Math.max(0,fightWeightEstimate||selectedFish.max*.35))/Math.log1p(80)):0;
  const rarityLoad=selectedFish?({普通:.08,稀有:.18,珍稀:.29,传说:.42}[selectedFish.rarity]||.1):0;
  const fightLoad=phase==='fight'?Math.min(1,.18+fishMass*.52+rarityLoad+tension/190):phase==='bite'?.12:0;
- const rodBend=fightLoad*(18+Math.min(22,(selectedFish?.diff||1)*4));
+ const targetFlex=fightLoad*(16+Math.min(19,(selectedFish?.diff||1)*4))+(phase==='fight'?runPower*11:0);
+ rodSpeed+=((targetFlex-rodFlex)*165-rodSpeed*16)*delta;
+ rodFlex+=rodSpeed*delta;
+ const rodBend=rodFlex;
  const floatSurface=hasBayImage?381:315;
  const reelAccents=['#b6d4db','#81bda5','#79cbe5','#a49ad5','#d5bc76','#75d2ce'];
  const reelAccent=reelAccents[Math.min(5,Math.floor((state.rod-1)/5))];
@@ -1442,31 +1539,76 @@ function draw(frameTime){
  ctx.strokeStyle=phase==='fight'?'#fff0bd':lineSkin;ctx.globalAlpha=phase==='fight'?.83:.69;ctx.lineWidth=phase==='fight'?.65+fightLoad*.27:.52;ctx.beginPath();ctx.moveTo(lineTipX,lineTipY);let struggle=phase==='fight'?Math.sin(anim*(7+fishMass*13))*(3+fightLoad*15):0;
  const flight=Math.max(0,Math.min(1,(performance.now()-hdCastAt)/780));
  const airborne=phase==='waiting'&&flight<1;
- let bobX=665+struggle*1.8,bobY=floatSurface+Math.sin(anim*2)*2;
+ const waterY=floatSurface+castDepth+Math.sin(anim*2)*waveStrength*2;
+ let bobX=castTarget,bobY=waterY;
  if(phase==='idle'){bobX=lineTipX+Math.sin(anim*2)*3;bobY=lineTipY+19;}
- else if(airborne){bobX=lineTipX+(665-lineTipX)*flight;bobY=lineTipY+19+(floatSurface-lineTipY-19)*flight-95*Math.sin(Math.PI*flight);}
- else if(phase==='fight'){hdFloatX+=(665-210*Math.min(1,fightProgress/100)-hdFloatX)*.12;bobX=hdFloatX+struggle;bobY=floatSurface-10+Math.sin(anim*10)*5;}
- else if(phase==='bite'){bobY=floatSurface-5+Math.sin(anim*20)*9;}
- ctx.quadraticCurveTo((lineTipX+bobX)/2,(lineTipY+bobY)/2+(airborne?-12:phase==='idle'?0:8),bobX,bobY);ctx.stroke();ctx.globalAlpha=1;
+ else if(airborne){bobX=lineTipX+(castTarget-lineTipX)*flight;bobY=lineTipY+19+(waterY-lineTipY-19)*flight-95*Math.sin(Math.PI*flight);}
+ else if(phase==='fight'){
+  const distance=1-fightProgress/100;
+  const destination=400+(castTarget-400)*distance+fishOffset;
+  hdFloatX+=(destination-hdFloatX)*(1-Math.exp(-delta*11));
+  bobX=hdFloatX+struggle*.32;
+  bobY=waterY+(boatY-waterY)*(1-distance)*.86+runPower*9+Math.sin(anim*9)*3;
+ }else if(phase==='bite'){
+  bobY=waterY+9+Math.sin(anim*18)*7;
+  bobX+=Math.sin(anim*6)*5;
+ }
+ ctx.quadraticCurveTo((lineTipX+bobX)/2,(lineTipY+bobY)/2+(airborne?-12:phase==='idle'?0:phase==='fight'?12*(1-tension/100):8),bobX,bobY);ctx.stroke();ctx.globalAlpha=1;
  if(phase!=='idle'&&!airborne){ctx.strokeStyle='rgba(230,250,245,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(bobX,bobY+7,12+Math.sin(anim*3)*3,3,0,0,Math.PI*2);ctx.stroke();}
  if(phase==='waiting'&&flight===1&&performance.now()-hdCastAt<1250){let t=(performance.now()-hdCastAt-780)/470;ctx.strokeStyle='rgba(245,255,255,'+(1-t)+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(bobX,bobY+7,8+32*t,3+8*t,0,0,Math.PI*2);ctx.stroke();for(let j=0;j<7;j++){ctx.fillStyle='rgba(245,255,255,'+(1-t)+')';ctx.beginPath();ctx.arc(bobX+(j-3)*9*t,bobY-28*Math.sin(Math.PI*t)*(1-j%2*.3),1.5,0,Math.PI*2);ctx.fill();}}
  let floatG=ctx.createLinearGradient(bobX-5,bobY,bobX+5,bobY);floatG.addColorStop(0,'#7c251d');floatG.addColorStop(.4,'#f35c39');floatG.addColorStop(.7,'#ffab79');floatG.addColorStop(1,'#8c3024');ctx.fillStyle=floatG;ctx.beginPath();ctx.ellipse(bobX,bobY,4.5,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9e5d3';ctx.fillRect(bobX-4,bobY+1,8,3);ctx.strokeStyle='#e8c99c';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bobX,bobY-8);ctx.lineTo(bobX,bobY-16);ctx.stroke();
  // A visible hook under the float changes metal finish every five hook levels.
  if(phase==='idle'||airborne){ctx.strokeStyle=hookSkin;ctx.lineWidth=1.2+Math.min(1,(state.hook-1)*.025);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bobX,bobY+10);ctx.quadraticCurveTo(bobX+8,bobY+21,bobX+1,bobY+25);ctx.quadraticCurveTo(bobX-7,bobY+28,bobX-7,bobY+19);ctx.stroke();ctx.beginPath();ctx.moveTo(bobX-7,bobY+19);ctx.lineTo(bobX-3,bobY+21);ctx.stroke();}ctx.restore();
  if(phase==='fight'){
-   // Surface struggle: stronger fish create wider splashes, foam arcs and choppy rings.
-   const splashPower=Math.min(1,.16+fishMass*.5+rarityLoad+tension/220);
-   const pulse=(Math.sin(anim*(8+fishMass*12))+1)/2;
-   ctx.save();ctx.translate(bobX,bobY+8);
-   for(let n=0;n<5;n++){const a=(-Math.PI*.92)+(n/4)*Math.PI*.84;const reach=(12+splashPower*34)*(.65+pulse*.45);ctx.strokeStyle=`rgba(231,255,250,${.28+splashPower*.55})`;ctx.lineWidth=1.5+splashPower*2;ctx.beginPath();ctx.moveTo(Math.cos(a)*5,Math.sin(a)*3);ctx.quadraticCurveTo(Math.cos(a)*reach*.7,-(8+splashPower*18)*pulse,Math.cos(a)*reach,-(5+splashPower*26)*pulse);ctx.stroke();}
-   ctx.strokeStyle=`rgba(235,255,250,${.22+splashPower*.4})`;ctx.lineWidth=2+splashPower*2;ctx.beginPath();ctx.ellipse(0,7,20+splashPower*30+ pulse*8,4+splashPower*7,0,0,Math.PI*2);ctx.stroke();
-   for(let n=0;n<3;n++){const dx=Math.sin(anim*(5+n)+n*2)* (10+splashPower*22);const dy=-Math.abs(Math.sin(anim*(7+n)+n))* (5+splashPower*23);ctx.fillStyle=`rgba(225,250,247,${.35+splashPower*.4})`;ctx.beginPath();ctx.arc(dx,dy,1.5+splashPower*2.5,0,Math.PI*2);ctx.fill();}
+   const age=(performance.now()-burstAt)/1000;
+   const jump=age<.82&&fightProgress>=55?Math.sin(Math.PI*age/.82):0;
+   const length=52+fishMass*87;
+   const jumpHeight=jump*(38+fishMass*42);
+   ctx.save();
+   ctx.translate(bobX,bobY+9-jumpHeight);
+   ctx.rotate(.1*Math.sin(anim*11)+jump*.36);
+   ctx.globalAlpha=.36+jump*.64;
+   ctx.drawImage(hookedArt,24,12,503,145,-4,-length*.15,length,length*.31);
    ctx.restore();
-   if(tension>72){ctx.fillStyle='#ffe5a3';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('鱼线吃紧！',bobX,bobY-48);}
+   const splashPower=.18+runPower*.52+fishMass*.26+jump*.18;
+   ctx.save();
+   ctx.translate(bobX,bobY+7);
+   for(let n=0;n<3;n++){
+    const t=(age*1.6+n/3)%1;
+    ctx.globalAlpha=(1-t)*(.24+splashPower*.48);
+    ctx.strokeStyle='#e0fcff';
+    ctx.lineWidth=1.6-t;
+    ctx.beginPath();
+    ctx.ellipse(-fishVelocity*.08*t,0,10+t*(27+42*splashPower),3+t*9,0,0,Math.PI*2);
+    ctx.stroke();
+   }
+   for(let n=0;n<19;n++){
+    const t=(age*1.75+n*.618)%1;
+    const dx=Math.sin(n*17.3)*t*(25+52*splashPower);
+    const dy=-4*t*(1-t)*(7+(n%7)*6)*splashPower;
+    ctx.globalAlpha=(1-t)*.85;
+    ctx.fillStyle='#edffff';
+    ctx.beginPath();
+    ctx.ellipse(dx,dy,1+n%3*.35,1.7+n%4*.5,dx*.018,0,Math.PI*2);
+    ctx.fill();
+   }
+   ctx.restore();
+   const warning=tension>70;
+   const message=warning?'松手卸力':runPower>.5?'鱼在冲刺，先松手':'按住收线';
+   ctx.save();
+   ctx.font='bold 15px sans-serif';
+   ctx.textAlign='center';
+   ctx.fillStyle=warning?'#812c22e8':'#082b3ecc';
+   const labelWidth=ctx.measureText(message).width+26;
+   rr(bobX-labelWidth/2,bobY-68-jumpHeight,labelWidth,27,12);
+   ctx.fill();
+   ctx.fillStyle=warning?'#ffebac':'#f3ffff';
+   ctx.fillText(message,bobX,bobY-49-jumpHeight);
+   ctx.restore();
  }
  if(phase==='bite'){ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('咬钩！',bobX,bobY-42);}
  // Region name is shown only in the selectable HUD; do not paint a duplicate label over the scenery.
- if(phase==='waiting'){ctx.fillStyle='#fff';ctx.font='13px sans-serif';ctx.fillText('鱼群正在靠近…',700,470);}
+ if(phase==='waiting'&&!airborne){ctx.fillStyle='#fff';ctx.font='13px sans-serif';ctx.fillText('留意浮漂…',bobX+14,bobY+43);}
  requestAnimationFrame(draw);}
 requestAnimationFrame(draw);
 // startup and cleanup
