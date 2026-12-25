@@ -403,7 +403,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
   
   <div class="main-menu-card">
     <h1>海湾物语</h1>
-    <p class="main-menu-subtitle">测试版 · 真实遛鱼 · 全海域</p>
+    <p class="main-menu-subtitle">测试版 · 高清鱼类 · 全海域</p>
     <div id="menuSaveInfo" class="menu-save-info" hidden></div>
     <div class="main-menu-actions">
       <button id="startGameBtn" class="menu-button menu-button-primary">开始游戏</button>
@@ -788,7 +788,7 @@ function render(){
  const sel=$('locationSelect');sel.innerHTML=regions.map((r,i)=>{const unlocked=i<state.boat;return `<option value="${i}" ${i===state.region?'selected':''}>${unlocked?'试 · ':'🔒 '}${r.name}${unlocked?'':' · 需要渔船 Lv.'+(i+1)}</option>`}).join('');
  renderCatch();renderUpgrades();renderShop();renderBook();renderOrders();updateWorldLabel();updateAction();
 }
-function renderCatch(){const list=$('catchList');if(!state.inventory.length){list.innerHTML='<div class="empty">鱼篓还是空的，去海上试试手气吧！</div>';}else{list.innerHTML=state.inventory.slice(-5).reverse().map((f,i)=>`<div class="catch-row"><div class="fish-emoji">${f.emoji}</div><div class="catch-info"><b>${f.name} <span style="color:#9babb0;font-weight:500">${f.weight.toFixed(1)} kg</span></b><small>${f.variant&&f.variant!=='普通'?`<b style="color:${f.variant==='黄金变异'?'#c58a12':'#7895a8'}">${f.variant}</b> · `:''}${f.rarity} · 美味度 ${'★'.repeat(f.stars)}</small></div><div class="catch-price">${money(f.value)}🪙</div></div>`).join('')+(state.inventory.length>5?`<div class="subtle">还有 ${state.inventory.length-5} 条鱼在鱼篓里…</div>`:'');}
+function renderCatch(){const list=$('catchList');if(!state.inventory.length){list.innerHTML='<div class="empty">鱼篓还是空的，去海上试试手气吧！</div>';}else{list.innerHTML=state.inventory.slice(-5).reverse().map((f,i)=>`<div class="catch-row"><div class="fish-emoji">${fishThumbnail(f.key,f.variant)}</div><div class="catch-info"><b>${f.name} <span style="color:#9babb0;font-weight:500">${f.weight.toFixed(1)} kg</span></b><small>${f.variant&&f.variant!=='普通'?`<b style="color:${f.variant==='黄金变异'?'#c58a12':'#7895a8'}">${f.variant}</b> · `:''}${f.rarity} · 美味度 ${'★'.repeat(f.stars)}</small></div><div class="catch-price">${money(f.value)}🪙</div></div>`).join('')+(state.inventory.length>5?`<div class="subtle">还有 ${state.inventory.length-5} 条鱼在鱼篓里…</div>`:'');}
  const total=totalInventory();$('sellBtn').disabled=!state.inventory.length;$('sellBtn').textContent=`卖出全部鱼获 · ${money(total)} 金币`;
 }
 function renderUpgrades(){
@@ -811,7 +811,7 @@ function renderBook(){
  $('bookFilterCount').textContent=`当前显示 ${filtered.length} 种 · 已开放钓场中的鱼会显示名称`;
  $('encyclopedia').innerHTML=filtered.map(({key,f,regionIndex})=>{
   const open=regionIndex>=0&&state.unlockedRegions.includes(regionIndex),seen=(state.discovered[key]||0)>0,v=state.discoveredVariants?.[key]||{},fact=fishFacts[key]||{habitat:'海洋水域',depth:'未知',times:['全天'],food:'小型海洋生物',cook:'依种类而异',tip:'探索不同海域寻找它。'};
-  const fishName=open?f.name:'未解锁鱼种',emoji=open?(seen?f.emoji:'🐟'):'🔒';
+  const fishName=open?f.name:'未解锁鱼种',emoji=open?fishThumbnail(key):'🔒';
   const chip=(label,color,count)=>`<span style="display:inline-flex;gap:4px;align-items:center;border-radius:99px;padding:4px 7px;background:${color};font-size:10px;margin:2px">${label} ${count?'×'+count:'未收集'}</span>`;
   const variantHTML=open?chip('普通','#eaf3f6',v['普通']||0)+chip('白银 ✨','#edf1f6',v['白银变异']||0)+chip('黄金 🌟','#fff3d6',v['黄金变异']||0):'<span>解锁对应钓场后查看鱼种和变异收集情况</span>';
   return `<div class="fish-card ${open?'':'locked'}"><div class="big">${emoji}</div><b>${fishName}</b><div class="stars">${open?stars(f.stars):'🔒 未开放'}</div><small>${open?`${f.rarity} · ${regions[regionIndex].name}<br>${seen?`已钓获 ${state.discovered[key]} 次 · 参考价 ${f.base} 金币/kg`:'已开放，可在该钓场钓获'}<br>${f.desc}`:`解锁「${regions[regionIndex]?.name||'未知钓场'}」后开放`}</small><div style="margin-top:7px;line-height:1.9">${variantHTML}</div>${open?`<div class="fish-facts"><span><strong>栖息：</strong>${fact.habitat}</span><span><strong>水深：</strong>${fact.depth}</span><span><strong>活跃：</strong>${fact.times.join('、')}</span><span><strong>食物：</strong>${fact.food}</span></div>`:''}</div>`;
@@ -878,7 +878,7 @@ window.addEventListener('blur',releaseReel);
 document.addEventListener('visibilitychange',releaseReel);
 attachReel($('hookKey'));
 attachReel($('actionBtn'));
-function cast(){if(phase!=='idle')return;selectedBaitType=state.baitMode||'normal';const baitKeys={normal:'bait',premium:'premium',deep:'deepBait',mutant:'mutantBait'};if((state[baitKeys[selectedBaitType]]||0)>0){state[baitKeys[selectedBaitType]]--;}else{const fallback=['normal','premium','deep','mutant'].find(t=>(state[baitKeys[t]]||0)>0);if(!fallback){toast('没有鱼饵了，去商店买一些吧。');return;}selectedBaitType=fallback;state.baitMode=fallback;state[baitKeys[fallback]]--;toast('所选鱼饵不足，已自动切换为'+({normal:'普通蚯蚓',premium:'鲜虾鱼饵',deep:'深海诱饵',mutant:'变异闪光饵'}[fallback]));}selectedBaitPremium=selectedBaitType!=='normal';state.castCount++;save();hdCastAt=performance.now();castTarget=615+Math.random()*118;castDepth=Math.random()*29;hdFloatX=castTarget;selectedFish=null;rodSpeed=-160;playSfx('cast');startSeaAmbience();setPhase('waiting');const wait=1600+Math.random()*3300;clearTimeout(biteTimer);biteTimer=setTimeout(()=>{if(phase!=='waiting')return;selectedFish=weightedFish(selectedBaitType);playSfx('bite');setPhase('bite');biteDeadline=Date.now()+2600;setTimeout(()=>{if(phase==='bite'&&Date.now()>=biteDeadline){setPhase('idle');toast('哎呀，鱼跑掉了！下次提竿快一点。');}},2650);},wait);render();}
+function cast(){if(phase!=='idle')return;selectedBaitType=state.baitMode||'normal';const baitKeys={normal:'bait',premium:'premium',deep:'deepBait',mutant:'mutantBait'};if((state[baitKeys[selectedBaitType]]||0)>0){state[baitKeys[selectedBaitType]]--;}else{const fallback=['normal','premium','deep','mutant'].find(t=>(state[baitKeys[t]]||0)>0);if(!fallback){toast('没有鱼饵了，去商店买一些吧。');return;}selectedBaitType=fallback;state.baitMode=fallback;state[baitKeys[fallback]]--;toast('所选鱼饵不足，已自动切换为'+({normal:'普通蚯蚓',premium:'鲜虾鱼饵',deep:'深海诱饵',mutant:'变异闪光饵'}[fallback]));}selectedBaitPremium=selectedBaitType!=='normal';state.castCount++;save();hdCastAt=performance.now();castTarget=615+Math.random()*118;castDepth=Math.random()*29;hdFloatX=castTarget;selectedFish=null;rodSpeed=-160;playSfx('cast');startSeaAmbience();setPhase('waiting');const wait=1600+Math.random()*3300;clearTimeout(biteTimer);biteTimer=setTimeout(()=>{if(phase!=='waiting')return;selectedFish=weightedFish(selectedBaitType);fishImage(selectedFish.key);playSfx('bite');setPhase('bite');biteDeadline=Date.now()+2600;setTimeout(()=>{if(phase==='bite'&&Date.now()>=biteDeadline){setPhase('idle');toast('哎呀，鱼跑掉了！下次提竿快一点。');}},2650);},wait);render();}
 function hook(){if(phase!=='bite')return;if(Date.now()>biteDeadline){setPhase('idle');toast('慢了一步，鱼已经跑掉了！');return;}fightProgress=0;tension=18;lastReel=0;fightWeightEstimate=selectedFish.min+Math.random()*(selectedFish.max-selectedFish.min);fightWeightEstimate*=1+(state.rod-1)*.006+(state.line-1)*.002+(selectedBaitType==='deep'?.22:selectedBaitType==='mutant'?.08:selectedBaitType==='premium'?.04:0);
  fightWeightEstimate=Math.min(selectedFish.max*(1+Math.min(.8,(state.rod-1)*.008)),fightWeightEstimate);
  hookedArt.getContext('2d').clearRect(0,0,560,176);
@@ -972,7 +972,48 @@ function catchRuler(length){
  </div>`;
 }
 
+const fishPortraits=new Map();
+function fishImage(key){
+ if(!fishPortraits.has(key)){
+  const image=new Image();
+  image.src='./fish/'+key+'.webp';
+  fishPortraits.set(key,image);
+ }
+ return fishPortraits.get(key);
+}
+function variantFilter(variant){
+ if(variant==='黄金变异')return 'grayscale(1) sepia(1) saturate(3.5) brightness(1.14)';
+ if(variant==='白银变异')return 'grayscale(1) brightness(1.22) contrast(1.08)';
+ return 'none';
+}
+function fishThumbnail(key,variant){
+ if(!Object.hasOwn(fishDB,key))return '🐟';
+ return `<img class="fish-portrait" loading="lazy" decoding="async" alt="${fishDB[key].name}" src="./fish/${key}.webp" style="filter:${variantFilter(variant)}">`;
+}
 function drawCatchFish(f,canvas=$('catchFishArt')){
+ const image=fishImage(f.key);
+ const draw=()=>{
+  if(canvas===hookedArt ? selectedFish!==f : !canvas.isConnected)return;
+  const pen=canvas.getContext('2d');
+  const onRuler=canvas.id==='catchFishArt';
+  const scale=Math.min((onRuler?canvas.width*.43:338)/image.naturalWidth,
+                       (onRuler?canvas.height*.86:145)/image.naturalHeight);
+  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+  pen.clearRect(0,0,canvas.width,canvas.height);
+  pen.save();
+  pen.imageSmoothingQuality='high';
+  pen.filter=variantFilter(f.variant);
+  pen.shadowColor='rgba(1,13,22,.46)';
+  pen.shadowBlur=onRuler?13:4;
+  pen.shadowOffsetY=onRuler?8:2;
+  pen.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+  pen.restore();
+ };
+ if(image.complete&&image.naturalWidth){draw();return;}
+ drawFallbackFish(f,canvas);
+ if(!image.complete)image.addEventListener('load',draw,{once:true});
+}
+function drawFallbackFish(f,canvas){
  const pen=canvas.getContext('2d');
  if(!pen)return;
  const onRuler=canvas.id==='catchFishArt';
@@ -1074,7 +1115,7 @@ function showCatchModal(f,xp,leveled,discoveryBonus=0,firstDiscovery=false){
  openModal('继续钓鱼','查看图鉴');
  $('modalContent').scrollTop=0;
  $('modalPrimary').onclick=closeModal;
- $('modalSecondary').onclick=()=>{closeModal();document.querySelector('[data-page="book"]').click();};
+ $('modalSecondary').onclick=openCodexModal;
 }
 function deliverOrder(id){const order=state.dailyOrders.find(o=>o.id===id);if(!order||order.done||!Array.isArray(order.items))return;for(const it of order.items){const owned=state.inventory.filter(f=>f.key===it.fishKey).length;if(owned<it.qty){toast('组合鱼获还没有集齐，所有鱼种都要准备好！');return;}}for(const it of order.items){let removed=0;state.inventory=state.inventory.filter(f=>{if(f.key===it.fishKey&&removed<it.qty){removed++;return false;}return true;});}state.money+=order.reward;state.xp+=order.xp;state.restaurantIncome=(state.restaurantIncome||0)+order.reward;state.restaurantCustomers=(state.restaurantCustomers||0)+Math.max(2,order.items.length*3);state.restaurantRep=(state.restaurantRep||0)+order.items.length*12+Math.round(order.reward/100);state.restaurantXp=(state.restaurantXp||0)+order.xp+order.items.length*20;let rNeed=restaurantNeed();while(state.restaurantXp>=rNeed){state.restaurantXp-=rNeed;state.restaurantLevel=(state.restaurantLevel||1)+1;rNeed=restaurantNeed();}let need=100+(state.level-1)*65,leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}order.done=true;save();render();toast(`组合订单交付成功！餐厅获得口碑与顾客，收入 ${money(order.reward)} 金币${leveled?'，渔夫升级了！':''}`);}
 function openModal(primary,secondary){$('modalPrimary').disabled=false;$('modalPrimary').style.opacity='';$('modalBack').classList.toggle('hd-catch',primary==='继续钓鱼');$('modalBack').classList.add('show');$('modalBack').querySelector('.modal').classList.remove('wide');$('modalPrimary').textContent=primary;$('modalSecondary').textContent=secondary;$('modalSecondary').style.display='';}
@@ -1152,7 +1193,7 @@ $('codexBtn').addEventListener('click',openCodexModal);
 $('shopBtn').addEventListener('click',openShopModal);
 function openBackpack(){
  const total=totalInventory(),count=state.inventory.length;
- const rows=count?state.inventory.slice().reverse().map(f=>`<div class="catch-row"><div class="fish-emoji">${f.emoji}</div><div class="catch-info"><b>${f.name} <span style="color:#9babb0;font-weight:500">${Number(f.weight).toFixed(1)} kg</span></b><small>${f.variant&&f.variant!=='普通'?`<b style="color:${f.variant==='黄金变异'?'#c58a12':'#7895a8'}">${f.variant}</b> · `:''}${f.rarity} · 美味度 ${'★'.repeat(f.stars)}</small></div><div class="catch-price">${money(f.value)}🪙</div></div>`).join(''):'<div class="empty">背包还是空的，去海上钓几条鱼吧！</div>';
+ const rows=count?state.inventory.slice().reverse().map(f=>`<div class="catch-row"><div class="fish-emoji">${fishThumbnail(f.key,f.variant)}</div><div class="catch-info"><b>${f.name} <span style="color:#9babb0;font-weight:500">${Number(f.weight).toFixed(1)} kg</span></b><small>${f.variant&&f.variant!=='普通'?`<b style="color:${f.variant==='黄金变异'?'#c58a12':'#7895a8'}">${f.variant}</b> · `:''}${f.rarity} · 美味度 ${'★'.repeat(f.stars)}</small></div><div class="catch-price">${money(f.value)}🪙</div></div>`).join(''):'<div class="empty">背包还是空的，去海上钓几条鱼吧！</div>';
  $('modalContent').innerHTML=`<h2>🎒 我的背包</h2><div class="backpack-summary"><span>鱼获 ${count} 条</span><span>全部出售可得 ${money(total)} 金币</span></div><div class="backpack-modal-content">${rows}</div>`;
  openModal('一键卖出全部','关闭背包');
  $('modalPrimary').disabled=!count;$('modalPrimary').style.opacity=count?'1':'.5';
@@ -2161,6 +2202,12 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
  #modalBack.hd-catch.show .modal-actions button{height:31px!important}
  #modalBack.hd-catch.show #closeModal{top:4px!important}
 }
+</style>
+<style>
+.fish-card .big:has(.fish-portrait){display:grid;place-items:center;background:radial-gradient(ellipse,#487b87,#183c51);border-radius:9px;margin-bottom:7px;overflow:hidden}
+.fish-card .fish-portrait{display:block;width:100%;height:clamp(76px,13vw,124px);object-fit:contain;padding:7px}
+.catch-row .fish-emoji:has(.fish-portrait){width:64px;flex-shrink:0}
+.catch-row .fish-portrait{display:block;width:100%;height:42px;object-fit:contain}
 </style>
 </body>
 </html>

@@ -1,0 +1,21 @@
+name: Prepare playtest fish art
+on:
+  push:
+    branches: [fish-art-100]
+    paths: ['atlas/**','pack.cjs','.github/workflows/pack-fish.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack individual fish sprites
+        run: |
+          npm install --no-save sharp
+          node pack.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add test/fish
+          git diff --cached --quiet || git commit -m 'Pack transparent playtest fish portraits'
+          git push
