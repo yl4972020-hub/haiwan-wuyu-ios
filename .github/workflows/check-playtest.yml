@@ -1,4 +1,4 @@
-name: Check HD fish portraits
+name: Check playtest restaurant
 on:
   push:
     branches: [check-test-launch-cb82449]
@@ -15,12 +15,12 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=5188aa4';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=74faad1';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("function fishThumbnail")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function enterBistro")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -29,42 +29,38 @@ jobs:
               const page=await browser.newPage({viewport:{width:932,height:430}});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
-              await page.route(url,async route=>{
-                const res=await route.fetch();
-                const body=(await res.text()).replace("function showCatchModal(", "window.showSample=showCatchModal;window.db=fishDB;window.getPortrait=fishImage;function showCatchModal(");
-                await route.fulfill({response:res,body});
-              });
+              page.setDefaultTimeout(6000);
               await page.goto(url,{waitUntil:'domcontentloaded'});
               await page.locator('#startGameBtn').click();
-              const report=await page.evaluate(async()=>{
-                const keys=Object.keys(window.db);
-                const fail=[];
-                for(let i=0;i<keys.length;i+=8){
-                  await Promise.all(keys.slice(i,i+8).map(async key=>{
-                    const img=window.getPortrait(key);
-                    try{await img.decode();}catch{fail.push(key);}
-                  }));
-                }
-                for(const key of keys){
-                  const f={...window.db[key],key,weight:1.44,lengthCm:49,value:12};
-                  window.showSample(f,38,false);
-                  const canvas=document.getElementById('catchFishArt');
-                  const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-                  if(!pixels.some((v,i)=>i%4===3&&v>150))fail.push('empty '+key);
-                }
-                return {count:keys.length,fail};
+              await page.locator('#restaurantBtn').click();
+              await page.locator('#openKitchen').click();
+              await page.locator('#kitchenBody button').click();
+              await page.locator('#restaurantBtn').waitFor();
+              await page.evaluate(()=>{
+                const data=JSON.parse(localStorage.bayStoryTestSave);
+                data.inventory=[{key:'mullet',name:'鲻鱼',weight:1.44,value:100,variant:'普通'}];
+                data.restaurantXp=108;
+                data.dailyOrders=[{id:'old'}];
+                localStorage.bayStoryTestSave=JSON.stringify(data);
               });
-              console.log('REPORT',JSON.stringify(report));
-              if(report.count!==100||report.fail.length)throw Error('Incomplete sprites');
-              await page.locator('#modalSecondary').click();
-              const count=await page.locator('#modalContent .fish-card img').count();
-              console.log('CODEX',count,errors);
-              if(count!==100||errors.length)throw Error('Codex issue');
-              await page.locator('#modalPrimary').click();
-              await page.locator('#hookKey').click();
-              await page.locator('#hookKey').filter({hasText:'提竿'}).click({timeout:9000});
-              await page.locator('#hookKey').filter({hasText:'收线'}).waitFor({timeout:4000});
-              if(errors.length)throw Error(errors.join(','));
+              await page.reload({waitUntil:'domcontentloaded'});
+              await page.locator('#continueGameBtn').click();
+              await page.locator('#restaurantBtn').click();
+              await page.evaluate(async()=>{const img=new Image();img.src='./restaurant.webp';await img.decode()});
+              await page.locator('#openKitchen').click();
+              await page.locator('.recipes button').nth(1).click();
+              await page.locator('#startService').click();
+              await page.locator('#closeKitchen').click();
+              await page.locator('#openKitchen').click();
+              await page.locator('#startService').click();
+              await page.locator('#serveDish').click();
+              await page.locator('#backToBay').click();
+              await page.locator('#bistro').waitFor({state:'hidden'});
+              await page.reload({waitUntil:'domcontentloaded'});
+              await page.locator('#continueGameBtn').click();
+              const result=await page.evaluate(()=>JSON.parse(localStorage.bayStoryTestSave));
+              console.log('REPORT',result.money,result.restaurantLevel,result.restaurantIncome,result.inventory.length,errors);
+              if(errors.length||result.money!==258||result.restaurantLevel!==2||result.restaurantIncome!==138||result.inventory.length||result.dailyOrders)throw Error('Restaurant save incorrect');
             }finally{await browser.close();}
           })().catch(error=>{console.error(error);process.exitCode=1});
           JS
