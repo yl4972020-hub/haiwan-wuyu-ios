@@ -1286,7 +1286,7 @@ function draw(frameTime){
  const hookSkins=['#815b3c','#9bb8c4','#4ba6c6','#a68be0','#e3ad45','#52d7c8'];
  const lineSkin=lineSkins[Math.min(5,Math.floor((state.line-1)/5))],hookSkin=hookSkins[Math.min(5,Math.floor((state.hook-1)/5))];
 
- const handleX=boatWidth*.19,handleY=-boatWidth*.117;
+ const handleX=boatWidth*.22,handleY=-boatWidth*.179;
  const rodTipX=116+rodBend*.26,rodTipY=-55+rodBend*.90;
  function rodPoint(t){
   const u=1-t;
@@ -1298,6 +1298,12 @@ function draw(frameTime){
  ctx.rotate(roll);
  ctx.translate(handleX,handleY);
  ctx.lineCap='round';
+ // Seat the butt of the rod in a holder bolted to the foredeck.
+ const mount=ctx.createLinearGradient(-15,3,-3,9);
+ mount.addColorStop(0,'#edf6fa');mount.addColorStop(.45,'#7b9cac');mount.addColorStop(1,'#324e60');
+ ctx.fillStyle=mount;rr(-16,4,15,4,1.5);ctx.fill();
+ ctx.strokeStyle='#a4bcc8';ctx.lineWidth=2.8;
+ ctx.beginPath();ctx.moveTo(-10,5);ctx.lineTo(-11,1);ctx.stroke();
  const shaft=ctx.createLinearGradient(0,0,rodTipX,rodTipY);
  shaft.addColorStop(0,'#162731');
  shaft.addColorStop(.50,'#557381');
@@ -1333,7 +1339,7 @@ function draw(frameTime){
  const lineTipX=boatX+(handleX+rodTipX)*Math.cos(roll)-(handleY+rodTipY+1.4)*Math.sin(roll);
  const lineTipY=boatY+(handleX+rodTipX)*Math.sin(roll)+(handleY+rodTipY+1.4)*Math.cos(roll);
  ctx.save();
- ctx.strokeStyle=phase==='fight'?'#fff0bd':lineSkin;ctx.lineWidth=(phase==='fight'?1.8+fightLoad*1.8:1.35)+Math.min(.6,(state.line-1)*.018);ctx.beginPath();ctx.moveTo(lineTipX,lineTipY);let struggle=phase==='fight'?Math.sin(anim*(7+fishMass*13))*(3+fightLoad*15):0;
+ ctx.strokeStyle=phase==='fight'?'#fff0bd':lineSkin;ctx.globalAlpha=phase==='fight'?.83:.69;ctx.lineWidth=phase==='fight'?.65+fightLoad*.27:.52;ctx.beginPath();ctx.moveTo(lineTipX,lineTipY);let struggle=phase==='fight'?Math.sin(anim*(7+fishMass*13))*(3+fightLoad*15):0;
  const flight=Math.max(0,Math.min(1,(performance.now()-hdCastAt)/780));
  const airborne=phase==='waiting'&&flight<1;
  let bobX=665+struggle*1.8,bobY=floatSurface+Math.sin(anim*2)*2;
@@ -1341,7 +1347,7 @@ function draw(frameTime){
  else if(airborne){bobX=lineTipX+(665-lineTipX)*flight;bobY=lineTipY+19+(floatSurface-lineTipY-19)*flight-95*Math.sin(Math.PI*flight);}
  else if(phase==='fight'){hdFloatX+=(665-210*Math.min(1,fightProgress/100)-hdFloatX)*.12;bobX=hdFloatX+struggle;bobY=floatSurface-10+Math.sin(anim*10)*5;}
  else if(phase==='bite'){bobY=floatSurface-5+Math.sin(anim*20)*9;}
- ctx.quadraticCurveTo((lineTipX+bobX)/2,(lineTipY+bobY)/2+(airborne?-12:phase==='idle'?0:8),bobX,bobY);ctx.stroke();
+ ctx.quadraticCurveTo((lineTipX+bobX)/2,(lineTipY+bobY)/2+(airborne?-12:phase==='idle'?0:8),bobX,bobY);ctx.stroke();ctx.globalAlpha=1;
  if(phase!=='idle'&&!airborne){ctx.strokeStyle='rgba(230,250,245,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(bobX,bobY+7,12+Math.sin(anim*3)*3,3,0,0,Math.PI*2);ctx.stroke();}
  if(phase==='waiting'&&flight===1&&performance.now()-hdCastAt<1250){let t=(performance.now()-hdCastAt-780)/470;ctx.strokeStyle='rgba(245,255,255,'+(1-t)+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(bobX,bobY+7,8+32*t,3+8*t,0,0,Math.PI*2);ctx.stroke();for(let j=0;j<7;j++){ctx.fillStyle='rgba(245,255,255,'+(1-t)+')';ctx.beginPath();ctx.arc(bobX+(j-3)*9*t,bobY-28*Math.sin(Math.PI*t)*(1-j%2*.3),1.5,0,Math.PI*2);ctx.fill();}}
  let floatG=ctx.createLinearGradient(bobX-5,bobY,bobX+5,bobY);floatG.addColorStop(0,'#7c251d');floatG.addColorStop(.4,'#f35c39');floatG.addColorStop(.7,'#ffab79');floatG.addColorStop(1,'#8c3024');ctx.fillStyle=floatG;ctx.beginPath();ctx.ellipse(bobX,bobY,4.5,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9e5d3';ctx.fillRect(bobX-4,bobY+1,8,3);ctx.strokeStyle='#e8c99c';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bobX,bobY-8);ctx.lineTo(bobX,bobY-16);ctx.stroke();
