@@ -29,39 +29,44 @@ jobs:
               const page=await browser.newPage({viewport:{width:932,height:430}});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
+              await page.route(url,async route=>{
+                const res=await route.fetch();
+                const body=(await res.text()).replace('function attachReel(button){','window.readFight=()=>({phase,tension,runPower,reelPointer,fightProgress,fightWeightEstimate,state}); function attachReel(button){');
+                await route.fulfill({response:res,body});
+              });
               await page.goto(url,{waitUntil:'domcontentloaded'});
               await page.locator('#startGameBtn').click();
               const control=page.locator('#hookKey');
               await control.click();
-              await page.waitForFunction(()=>phase==='bite',null,{timeout:9000});
+              await page.waitForFunction(()=>readFight().phase==='bite',null,{timeout:9000});
               await control.click();
-              await page.waitForFunction(()=>phase==='fight',null,{timeout:2500});
-              const weight=await page.evaluate(()=>fightWeightEstimate);
+              await page.waitForFunction(()=>readFight().phase==='fight',null,{timeout:2500});
+              const weight=await page.evaluate(()=>readFight().fightWeightEstimate);
               const box=await control.boundingBox();
               await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
               await page.mouse.down();
-              await page.waitForFunction(()=>fightProgress>0&&reelPointer!==null,null,{timeout:2500});
+              await page.waitForFunction(()=>readFight().fightProgress>0&&readFight().reelPointer!==null,null,{timeout:2500});
               await page.mouse.up();
-              await page.waitForFunction(()=>reelPointer===null,null,{timeout:1500});
+              await page.waitForFunction(()=>readFight().reelPointer===null,null,{timeout:1500});
               for(let index=0;index<180;index++){
-                const info=await page.evaluate(()=>({phase,tension,runPower,holding:reelPointer!==null}));
+                const info=await page.evaluate(()=>({...readFight(),holding:readFight().reelPointer!==null}));
                 if(info.phase!=='fight')break;
                 if(info.holding&&(info.tension>60||info.runPower>.6))await page.mouse.up();
                 if(!info.holding&&info.tension<45&&info.runPower<.45)await page.mouse.down();
                 await page.waitForTimeout(140);
               }
               await page.mouse.up();
-              const result=await page.evaluate(()=>({inventory:state.inventory.length,weight:state.inventory[0]?.weight,bait:state.bait,phase}));
+              const result=await page.evaluate(()=>({inventory:readFight().state.inventory.length,weight:readFight().state.inventory[0]?.weight,bait:readFight().state.bait,phase:readFight().phase}));
               console.log(result,weight,errors);
               if(errors.length||result.weight!==weight||result.inventory!==1||result.bait!==9)throw Error('Catch check failed');
               await page.locator('#modalPrimary').click();
               await control.click();
-              await page.waitForFunction(()=>phase==='bite',null,{timeout:9000});
+              await page.waitForFunction(()=>readFight().phase==='bite',null,{timeout:9000});
               await control.click();
               await page.mouse.down();
-              await page.waitForFunction(()=>phase==='idle',null,{timeout:16000});
+              await page.waitForFunction(()=>readFight().phase==='idle',null,{timeout:16000});
               await page.mouse.up();
-              const failure=await page.evaluate(()=>({count:state.inventory.length,phase,bait:state.bait,tension}));
+              const failure=await page.evaluate(()=>({count:readFight().state.inventory.length,phase:readFight().phase,bait:readFight().state.bait,tension:readFight().tension}));
               console.log(failure,errors);
               if(failure.count!==1||failure.tension<100||failure.bait!==8||errors.length)throw Error('Line break check failed');
             }finally{await browser.close();}
