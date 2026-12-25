@@ -400,7 +400,7 @@ body{font-family:ui-rounded,"Segoe UI","Microsoft YaHei",sans-serif}
               <button class="hud-btn restaurant-hud-btn" id="restaurantBtn">🍽️ 餐厅</button>
               <button class="hud-btn profile-hud-btn" id="profileBtn">👤 个人中心</button>
               <button class="hud-btn codex-btn" id="codexBtn">📖 图鉴</button>
-              <button class="hud-btn settings-hud-btn" id="settingsBtn">⚙️ 设置</button>
+              <button class="hud-btn settings-hud-btn" id="settingsBtn">设置</button>
             </div>
 
             <div class="scene-money-pill" aria-live="polite" aria-label="当前金币">
@@ -493,19 +493,17 @@ body{font-family:ui-rounded,"Segoe UI","Microsoft YaHei",sans-serif}
   <div class="footer-note">海湾物语 · 手机竖屏可玩，横屏视野更宽 · 进度自动保存在当前浏览器</div>
 </main>
 <div id="mainMenu" class="main-menu-overlay" role="dialog" aria-modal="true" aria-label="海湾物语主菜单">
-  <div class="main-menu-backdrop-art" aria-hidden="true"><span>☁</span><span>☁</span><span>☾</span><i>〰</i><b>〰</b></div>
+  
   <div class="main-menu-card">
-    <div class="main-menu-logo">🎣</div>
-    <div class="main-menu-kicker">HARBOR FISHING JOURNAL</div>
     <h1>海湾物语</h1>
-    <p class="main-menu-subtitle">驶向海湾，开启你的悠闲钓鱼日记</p>
+    <p class="main-menu-subtitle">海湾垂钓</p>
     <div id="menuSaveInfo" class="menu-save-info">尚未开始游戏 · 开始你的第一次出海</div>
     <div class="main-menu-actions">
-      <button id="startGameBtn" class="menu-button menu-button-primary">🌊 开始游戏</button>
-      <button id="continueGameBtn" class="menu-button menu-button-secondary" disabled>▶ 继续游戏</button>
+      <button id="startGameBtn" class="menu-button menu-button-primary">开始游戏</button>
+      <button id="continueGameBtn" class="menu-button menu-button-secondary" disabled>继续游戏</button>
       <button id="menuSettingsBtn" class="menu-button menu-button-ghost">⚙️ 设置</button>
     </div>
-    <div class="main-menu-footnote">游戏进度自动保存 · 可随时保存并退出</div>
+
   </div>
 </div>
 <div id="toast" class="toast"></div>
@@ -928,7 +926,7 @@ function showCatchModal(f,xp,leveled,discoveryBonus=0,firstDiscovery=false){
  const weight=f.weight<.1?`${Math.round(f.weight*1000)} g`:`${f.weight.toFixed(2)} kg`;
  $('modalContent').innerHTML=`${catchRuler(length)}<div class="catch-measurements"><span>体长 <b>${length} cm</b></span><span>单尾重量 <b>${weight}</b></span></div><h2>钓到 ${f.name}！</h2><p>稀有度：${f.rarity}。<br>美味程度：<span class="stars">${stars(f.stars)}</span><br>餐馆估价：<b style="color:#ad7624">${money(f.value)} 金币</b><br>获得经验：+${xp}${firstDiscovery?'<br><b style="color:#24836a">📖 首次发现奖励：+'+money(discoveryBonus)+' 金币、额外经验！</b>':''}${leveled?'<br><b style="color:#24836a">🎉 等级提升！现在是渔夫 Lv.'+state.level+'</b>':''}</p>`;drawCatchFish(f,length);openModal('继续钓鱼','查看图鉴');$('modalPrimary').onclick=()=>{closeModal();};$('modalSecondary').onclick=()=>{closeModal();document.querySelector('[data-page="book"]').click();};}
 function deliverOrder(id){const order=state.dailyOrders.find(o=>o.id===id);if(!order||order.done||!Array.isArray(order.items))return;for(const it of order.items){const owned=state.inventory.filter(f=>f.key===it.fishKey).length;if(owned<it.qty){toast('组合鱼获还没有集齐，所有鱼种都要准备好！');return;}}for(const it of order.items){let removed=0;state.inventory=state.inventory.filter(f=>{if(f.key===it.fishKey&&removed<it.qty){removed++;return false;}return true;});}state.money+=order.reward;state.xp+=order.xp;state.restaurantIncome=(state.restaurantIncome||0)+order.reward;state.restaurantCustomers=(state.restaurantCustomers||0)+Math.max(2,order.items.length*3);state.restaurantRep=(state.restaurantRep||0)+order.items.length*12+Math.round(order.reward/100);state.restaurantXp=(state.restaurantXp||0)+order.xp+order.items.length*20;let rNeed=restaurantNeed();while(state.restaurantXp>=rNeed){state.restaurantXp-=rNeed;state.restaurantLevel=(state.restaurantLevel||1)+1;rNeed=restaurantNeed();}let need=100+(state.level-1)*65,leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}order.done=true;save();render();toast(`组合订单交付成功！餐厅获得口碑与顾客，收入 ${money(order.reward)} 金币${leveled?'，渔夫升级了！':''}`);}
-function openModal(primary,secondary){$('modalBack').classList.toggle('hd-catch',primary==='继续钓鱼');$('modalBack').classList.add('show');$('modalBack').querySelector('.modal').classList.remove('wide');$('modalPrimary').textContent=primary;$('modalSecondary').textContent=secondary;$('modalSecondary').style.display='';}
+function openModal(primary,secondary){$('modalPrimary').disabled=false;$('modalPrimary').style.opacity='';$('modalBack').classList.toggle('hd-catch',primary==='继续钓鱼');$('modalBack').classList.add('show');$('modalBack').querySelector('.modal').classList.remove('wide');$('modalPrimary').textContent=primary;$('modalSecondary').textContent=secondary;$('modalSecondary').style.display='';}
 function closeModal(){$('modalBack').classList.remove('show');}
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#soundTest'))playSfx('click');if(soundPrefs.enabled&&musicPrefs.enabled){audioReady();startGameMusic();}},{capture:true});
 $('closeModal').onclick=closeModal;$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeModal()});
@@ -961,20 +959,21 @@ function openStrengthenModal(){
  openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
 }
 function updateMenuSaveInfo(){
- const info=$('menuSaveInfo'),cont=$('continueGameBtn');if(!info||!cont)return;
- cont.disabled=!hasSaveData;
+ const info=$('menuSaveInfo'),cont=$('continueGameBtn');if(!info||!cont)return;info.hidden=!hasSaveData;
+ cont.disabled=!hasSaveData;cont.hidden=!hasSaveData;$('startGameBtn').textContent=hasSaveData?'开始新游戏':'开始游戏';
  if(hasSaveData){info.textContent=`已保存进度 · 渔夫 Lv.${state.level||1} · ${money(state.money||0)} 金币 · 已钓获 ${money(state.totalCaught||0)} 条`;}
- else{info.textContent='尚未开始游戏 · 开始你的第一次出海';}
+ else{info.textContent='';}
 }
-function showMainMenu(){gameActive=false;gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||gameClockElapsedMs);clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();$('modalBack').classList.remove('show');$('mainMenu').style.display='flex';updateMenuSaveInfo();}
-function resumeSavedGame(){if(!hasSaveData){toast('还没有存档，先开始一场新游戏吧。');return;}gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameClockStartedAt=Date.now();gameActive=true;phase='idle';ensureDailyOrders();render();$('mainMenu').style.display='none';}
-function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},dailyOrders:[],unlockedRegions:[0],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);ensureDailyOrders();render();save();$('mainMenu').style.display='none';}
+function setMainMenuVisible(visible){$('mainMenu').style.display=visible?'flex':'none';document.body.classList.toggle('main-menu-visible',visible);}
+function showMainMenu(){gameActive=false;gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||gameClockElapsedMs);clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
+function resumeSavedGame(){if(!hasSaveData){toast('还没有存档，先开始一场新游戏吧。');return;}gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameClockStartedAt=Date.now();gameActive=true;phase='idle';ensureDailyOrders();render();setMainMenuVisible(false);}
+function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},dailyOrders:[],unlockedRegions:[0],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);ensureDailyOrders();render();save();setMainMenuVisible(false);}
 function confirmNewGame(){
  if(!hasSaveData){beginNewGame();return;}
  $('modalContent').innerHTML='<h2>🌊 开始新游戏？</h2><p>开始新游戏会覆盖当前本机存档。你也可以选择“继续游戏”保留原来的金币、鱼获、装备和海域进度。</p>';
  openModal('开始新游戏','返回');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=()=>{closeModal();beginNewGame();};
 }
-function saveAndExitToMenu(){save();gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameActive=false;clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();save();$('modalBack').classList.remove('show');$('mainMenu').style.display='flex';updateMenuSaveInfo();}
+function saveAndExitToMenu(){save();gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameActive=false;clearTimeout(biteTimer);clearInterval(fightTimer);phase='idle';updateAction();save();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
 function openSaveExitConfirm(){
  $('modalContent').innerHTML=`<h2>💾 保存并退出</h2><div class="modal-summary">将保存你的金币、鱼获、鱼饵、装备等级、海域解锁和餐厅订单，并返回游戏主菜单。退出后游戏内时间暂停，继续游戏时从保存的位置接着走。</div>`;
  openModal('保存并退出','继续游戏');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=saveAndExitToMenu;
@@ -1055,6 +1054,7 @@ function cleanBayBackground(){
  }
  g.putImageData(im,0,0);hdCleanBay=c;return c;
 }
+$('mainMenu').style.setProperty('--menu-harbor','url("'+hdBay.src+'")');
 const hdLightFrames=Array.from({length:30},(_,i)=>{const h=i*.8;const d=Math.max(0,Math.sin(Math.PI*(h-6)/12));const twilight=Math.max(0,1-Math.min(Math.abs(h-6),Math.abs(h-18))/2);return {light:d,twilight,dark:.68*(1-d)-.14*twilight};});
 function hdLighting(progress){const f=progress*30,i=Math.floor(f)%30,t=f-Math.floor(f),a=hdLightFrames[i],b=hdLightFrames[(i+1)%30],u=t*t*(3-2*t);return {light:a.light+(b.light-a.light)*u,twilight:a.twilight+(b.twilight-a.twilight)*u,dark:a.dark+(b.dark-a.dark)*u};}
 const sailboatSprite=new Image();
@@ -1297,7 +1297,7 @@ function draw(frameTime){
  requestAnimationFrame(draw);}
 requestAnimationFrame(draw);
 // startup and cleanup
-render();updateMenuSaveInfo();$('mainMenu').style.display='flex';setInterval(()=>{if(!gameActive)return;const info=worldInfo();if(info.day!==state.orderDay){generateDailyOrders(info.day);save();renderOrders();toast('新的一天开始啦！海湾餐厅已发布今日全新订单。');}else if(document.querySelector('#page-orders.active'))renderOrders();updateWorldLabel();},1000);window.addEventListener('beforeunload',save);
+render();updateMenuSaveInfo();setMainMenuVisible(true);setInterval(()=>{if(!gameActive)return;const info=worldInfo();if(info.day!==state.orderDay){generateDailyOrders(info.day);save();renderOrders();toast('新的一天开始啦！海湾餐厅已发布今日全新订单。');}else if(document.querySelector('#page-orders.active'))renderOrders();updateWorldLabel();},1000);window.addEventListener('beforeunload',()=>{if(gameActive)save();});
 })();
 </script>
 
@@ -1761,4 +1761,22 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 .catch-measurements{display:flex;justify-content:space-between;gap:6px;margin-bottom:5px;color:#c4dce1;font-size:11px}
 .catch-measurements b{color:#ffe2a8;font-size:13px;white-space:nowrap}
 @media(max-height:390px){.catch-display canvas{height:65px}.catch-ruler{height:21px}}
+</style>
+<style id="harbor-entry">
+#mainMenu{z-index:2147483500;justify-content:flex-start;align-items:center;padding:clamp(20px,7vw,115px);background-color:#103846;background-image:linear-gradient(90deg,#071d2af2 0%,#081e2bc9 24%,#102e3b48 57%,#091f2b12 100%),var(--menu-harbor,none);background-size:cover;background-position:center;pointer-events:auto}
+#mainMenu::before,#mainMenu::after{display:none;pointer-events:none}
+#mainMenu .main-menu-card{width:min(100%,340px);margin-block:auto;padding:0;border:0;background:none;box-shadow:none;text-align:left;backdrop-filter:none;-webkit-backdrop-filter:none}
+#mainMenu h1{margin:0;color:#fff3d6;font-family:"Noto Serif SC","Songti SC",STSong,SimSun,serif;font-weight:900;font-size:clamp(42px,6.2vw,84px);letter-spacing:.08em;white-space:nowrap;text-shadow:0 4px 26px #071821aa}
+#mainMenu .main-menu-subtitle{margin:8px 0 24px;color:#e7dbc4;font-size:14px;letter-spacing:.25em}
+#mainMenu .main-menu-actions{display:flex;flex-direction:column;gap:9px}
+#mainMenu .menu-button{min-height:45px;border-radius:8px;text-align:left;padding:8px 16px;font-size:14px;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+#mainMenu .menu-button-primary,#mainMenu .menu-button-secondary{border:1px solid #f3d9a2;background:linear-gradient(115deg,#f5e0b5,#d4a56b);color:#182b2c;box-shadow:0 6px 18px #071b285c}
+#mainMenu .menu-button-ghost,#mainMenu:has(#continueGameBtn:not([hidden])) .menu-button-primary{background:#102d3abf;border:1px solid #e5d5af70;color:#faf1dc}
+#mainMenu .menu-button-secondary{order:-1}
+#mainMenu .menu-button[hidden],#mainMenu .menu-save-info[hidden]{display:none!important}
+#mainMenu .menu-save-info{padding:0;margin:0 0 12px;color:#e9e1cf;background:none;line-height:1.4}
+body.main-menu-visible::before{display:none!important}
+body.main-menu-visible #modalBack{z-index:2147483600!important}
+@media(max-height:480px) and (orientation:landscape){#mainMenu{padding:12px max(34px,env(safe-area-inset-left))}#mainMenu h1{font-size:clamp(33px,7.5vh,50px)}#mainMenu .main-menu-card{width:250px}#mainMenu .main-menu-subtitle{margin:4px 0 10px;font-size:11px}#mainMenu .menu-button{min-height:40px}#mainMenu .main-menu-actions{gap:6px}}
+@media(orientation:portrait){#mainMenu{align-items:flex-end;padding:24px;background-image:linear-gradient(0deg,#081c28f5,#081e2b45 80%),var(--menu-harbor,none)}#mainMenu .main-menu-card{margin:auto 0 clamp(16px,8vh,72px)}}
 </style>
