@@ -1,0 +1,44 @@
+name: Build lighter game entry pages
+on:
+  push:
+    branches: [build-inline-map-art]
+    paths: [.github/workflows/compact-map-entry.yml]
+permissions:
+  contents: write
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          import base64, io, json, re
+          from pathlib import Path
+          from PIL import Image
+          art={}
+          names=('coral-shoal','mangrove-estuary','seagrass-meadow','blue-abyss','cold-current','open-ocean','aurora-ice')
+          for name in names:
+              with Image.open(Path('assets') / (name+'.png')) as source:
+                  source.thumbnail((854,480),Image.Resampling.LANCZOS)
+                  target=io.BytesIO()
+                  source.convert('RGB').save(target,format='JPEG',quality=54,optimize=True)
+                  art[name]='data:image/jpeg;base64,'+base64.b64encode(target.getvalue()).decode('ascii')
+          for name in ('index.html','HaiwanWuyu-2.html'):
+              page=Path(name)
+              text=page.read_text(encoding='utf-8')
+              start=text.index('const inlineRegionArt=')
+              end=text.index('\nconst regionArtImages',start)
+              data='\n<script type="application/json" id="mapArtwork">'+json.dumps(art,separators=(',',':'))+'</script>\n'
+              text=text[:start]+'let inlineRegionArt;'+text[end:]
+              text=text.replace("  image.src=inlineRegionArt[filename];","  inlineRegionArt ||= JSON.parse(document.getElementById('mapArtwork').textContent);\n  image.src=inlineRegionArt[filename];",1)
+              text=text.replace('</body>',data+'</body>',1)
+              assert len(text.encode('utf-8')) < 550000, len(text)
+              page.write_text(text,encoding='utf-8')
+              print(name, len(text.encode('utf-8')))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html HaiwanWuyu-2.html
+          git commit -m 'Load smaller bundled maps only on entry'
+          git push
