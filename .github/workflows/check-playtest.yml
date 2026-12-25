@@ -36,7 +36,9 @@ jobs:
               await page.locator('#openKitchen').click();
               await page.locator('#kitchenBody button').click();
               await page.locator('#restaurantBtn').waitFor();
-              await page.evaluate(()=>{
+              await page.addInitScript(()=>{
+                if(sessionStorage.seeded)return;
+                sessionStorage.seeded='1';
                 const data=JSON.parse(localStorage.bayStoryTestSave);
                 data.inventory=[{key:'mullet',name:'鲻鱼',weight:1.44,value:100,variant:'普通'}];
                 data.restaurantXp=108;
