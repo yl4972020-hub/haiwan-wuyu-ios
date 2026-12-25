@@ -1,0 +1,34 @@
+name: Prepare dining room
+on:
+  push:
+    branches: [prepare-tavern-art]
+permissions:
+  contents: write
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save sharp
+          node <<'JS'
+          const sharp=require('sharp');
+          (async()=>{
+           await sharp('room.png').resize(1600).webp({quality:86}).toFile('test/tavern.webp');
+           const {width,height}=await sharp('crew.png').metadata();
+           const w=Math.floor(width/2),h=Math.floor(height/2);
+           for(let i=0;i<4;i++){
+            const tile=await sharp('crew.png').extract({left:i%2*w,top:Math.floor(i/2)*h,width:w,height:h}).png().toBuffer();
+            await sharp(tile).trim({threshold:30}).resize({height:450}).webp({quality:92}).toFile('test/person'+i+'.webp');
+           }
+           for(const file of ['room.png','crew.png']){
+            const pic=await sharp(file).resize(500).flatten({background:'#285369'}).jpeg().toBuffer();
+            for(const line of pic.toString('base64').match(/.{1,1200}/g))console.log(file+line);
+           }
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add test/tavern.webp test/person*.webp
+          git commit -m 'Prepare dining room and individual character sprites'
+          git push
