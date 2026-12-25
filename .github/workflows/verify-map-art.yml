@@ -15,11 +15,12 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          const url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/HaiwanWuyu-2.html?v=d6d52d9';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/HaiwanWuyu-2.html?v=d6d52d9';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
-              const response=await fetch(url+'&check='+Date.now());
-              if(response.ok&&(await response.text()).includes('id="mapArtwork"'))break;
+              const fresh=url+'&check='+Date.now();
+              const response=await fetch(fresh);
+              if(response.ok&&(await response.text()).includes('id="mapArtwork"')){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -37,7 +38,8 @@ jobs:
               });
               page.on('pageerror',error=>console.log(error.message));
               await page.goto(url,{waitUntil:'domcontentloaded'});
-              await page.getByRole('button',{name:/继续游戏/}).click({timeout:15000});
+              console.log(await page.locator('#mapArtwork').count(), await page.title());
+            await page.getByRole('button',{name:/继续游戏/}).click({timeout:15000});
               const select=page.locator('#locationSelect');
               for(let region=1;region<8;region++){
                 await select.selectOption(String(region));
