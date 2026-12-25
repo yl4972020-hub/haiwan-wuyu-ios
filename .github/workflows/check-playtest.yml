@@ -1,4 +1,4 @@
-name: Check catch summary
+name: Check HD fish portraits
 on:
   push:
     branches: [check-test-launch-cb82449]
@@ -11,16 +11,16 @@ jobs:
     steps:
       - name: Play a catch in Chromium
         run: |
-          npm install playwright @fontsource/noto-sans-sc
+          npm install playwright
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=80d59cd';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=5188aa4';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("haul-price")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function fishThumbnail")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -31,33 +31,40 @@ jobs:
               page.on('pageerror',e=>errors.push(e.message));
               await page.route(url,async route=>{
                 const res=await route.fetch();
-                const body=(await res.text()).replace('function showCatchModal(', 'window.previewCatch=showCatchModal;function showCatchModal(');
+                const body=(await res.text()).replace("function showCatchModal(", "window.showSample=showCatchModal;window.db=fishDB;window.getPortrait=fishImage;function showCatchModal(");
                 await route.fulfill({response:res,body});
               });
               await page.goto(url,{waitUntil:'domcontentloaded'});
               await page.locator('#startGameBtn').click();
-              const fs=require('fs');
-              const fontDir='node_modules/@fontsource/noto-sans-sc/files/';
-              const fonts=fs.readdirSync(fontDir).filter(x=>x.endsWith('-400-normal.woff2')&&/sc-\d+-400/.test(x));
-              if(fonts.length){
-                const css=fs.readFileSync('node_modules/@fontsource/noto-sans-sc/400.css','utf8').replace(/url\(\.\/files\/([^)]*)\)/g,(_,f)=>'url(data:font/woff2;base64,'+fs.readFileSync(fontDir+f).toString('base64')+')');
-                await page.addStyleTag({content:css+' #modalBack *{font-family:"Noto Sans SC",sans-serif!important}'});
-              }
-              for(const [width,height] of [[844,335],[932,430],[667,300],[390,844]]){
-                await page.setViewportSize({width,height});
-                await page.evaluate(()=>window.previewCatch({key:'mullet',name:'鲻鱼',weight:1.44,lengthCm:49,stars:2,rarity:'普通',value:12},47,true,66,true));
-                await page.waitForTimeout(350);
-                const details=await page.evaluate(()=>['#modalContent','#catchFishArt','.catch-ruler','.modal-actions'].map(s=>{const e=document.querySelector(s);return [e.clientWidth,e.clientHeight,e.scrollHeight]}));
-                console.log('SIZE',width,JSON.stringify(details));
-                if(width===844){
-                  const shot=await page.locator('#modalBack .modal').screenshot({type:'jpeg',quality:95});
-                  for(const line of shot.toString('base64').match(/.{1,900}/g))console.log('PHOTO'+line);
+              const report=await page.evaluate(async()=>{
+                const keys=Object.keys(window.db);
+                const fail=[];
+                for(let i=0;i<keys.length;i+=8){
+                  await Promise.all(keys.slice(i,i+8).map(async key=>{
+                    const img=window.getPortrait(key);
+                    try{await img.decode();}catch{fail.push(key);}
+                  }));
                 }
-                if(height>width)await page.setViewportSize({width:844,height:390});
-                await page.locator('#modalPrimary').click({timeout:3500});
-              }
-              console.log('ERRORS',errors);
-              if(errors.length)throw Error('Render failed');
+                for(const key of keys){
+                  const f={...window.db[key],key,weight:1.44,lengthCm:49,value:12};
+                  window.showSample(f,38,false);
+                  const canvas=document.getElementById('catchFishArt');
+                  const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+                  if(!pixels.some((v,i)=>i%4===3&&v>150))fail.push('empty '+key);
+                }
+                return {count:keys.length,fail};
+              });
+              console.log('REPORT',JSON.stringify(report));
+              if(report.count!==100||report.fail.length)throw Error('Incomplete sprites');
+              await page.locator('#modalSecondary').click();
+              const count=await page.locator('#modalContent .fish-card img').count();
+              console.log('CODEX',count,errors);
+              if(count!==100||errors.length)throw Error('Codex issue');
+              await page.locator('#modalPrimary').click();
+              await page.locator('#hookKey').click();
+              await page.locator('#hookKey').filter({hasText:'提竿'}).click({timeout:9000});
+              await page.locator('#hookKey').filter({hasText:'收线'}).waitFor({timeout:4000});
+              if(errors.length)throw Error(errors.join(','));
             }finally{await browser.close();}
           })().catch(error=>{console.error(error);process.exitCode=1});
           JS
