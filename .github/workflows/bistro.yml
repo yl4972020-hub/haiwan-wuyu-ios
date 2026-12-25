@@ -1,0 +1,20 @@
+name: Prepare restaurant background
+on:
+  push:
+    branches: [bistro-art-5188]
+    paths: ['restaurant.png']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save sharp
+          node -e "require('sharp')('restaurant.png').resize(1600).webp({quality:86}).toFile('test/restaurant.webp')"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add test/restaurant.webp
+          git commit -m 'Optimize restaurant scenery for mobile'
+          git push
