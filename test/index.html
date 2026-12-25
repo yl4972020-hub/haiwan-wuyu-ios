@@ -429,7 +429,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
     <button class="tab active" data-page="fishing">🌊 海上钓鱼</button>
     <button class="tab" data-page="shop">🛒 渔具商店</button>
     <button class="tab" data-page="book">📖 海洋图鉴</button>
-    <button class="tab" data-page="orders">🍽️ 餐厅经营</button>
+
     <button class="tab" data-page="profile">👤 个人中心</button>
   </nav>
   <section id="page-fishing" class="page active">
@@ -512,20 +512,20 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
       <div class="encyclopedia" id="encyclopedia"></div>
     </div>
   </section>
-  <section id="page-orders" class="page">
-    <div class="card panel" style="margin-bottom:16px">
-      <div class="section-title" style="margin-top:0"><h3>🏡 海湾餐厅经营</h3><small>用订单口碑发展你的海鲜餐厅</small></div>
-      <div class="statgrid"><div class="statbox"><b id="restaurantLevel">Lv.1</b><span>餐厅等级</span></div><div class="statbox"><b id="restaurantRep">0</b><span>餐厅口碑</span></div><div class="statbox"><b id="restaurantCustomers">0</b><span>累计顾客</span></div><div class="statbox"><b id="restaurantIncome">0</b><span>累计营业收入</span></div></div>
-      <div class="statusline"><span>餐厅经验</span><b id="restaurantXpText">0 / 100</b></div><div class="bar"><i id="restaurantXpBar" class="progress" style="width:0%"></i></div>
-      <p class="subtle" id="restaurantLevelTip">完成多鱼种组合订单，积累餐厅经验与口碑，提升餐厅等级。</p>
-    </div>
-    <div class="card panel">
 
-      <div class="section-title" style="margin-top:0"><h3>🍽️ 今日餐厅收购订单</h3><small id="orderDayText">第 1 天 · 每天刷新</small></div>
-      <p class="subtle" id="orderIntro">海湾餐厅每天都会发布收购清单。交付指定鱼获，可获得比普通出售更高的报酬和渔夫经验。订单完成后会从鱼篓扣除对应鱼获。</p>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0"><span class="subtle" id="orderRefreshInfo">本批订单不会中途过期；进入新的一天后自动更换</span></div><div class="market-grid" id="orderGrid"></div>
-    </div>
-  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
   <section id="page-profile" class="page">
     <div class="card panel">
       <div class="section-title" style="margin-top:0"><h3>👤 我的个人中心</h3><small>渔夫生涯档案</small></div>
@@ -538,6 +538,31 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
   <div class="footer-note">海湾物语 · 手机竖屏可玩，横屏视野更宽 · 进度自动保存在当前浏览器</div>
 </main>
 <div id="toast" class="toast"></div>
+<section id="bistro" hidden aria-label="海湾餐厅">
+ <div class="dining-room">
+  <header class="bistro-header">
+   <button id="backToBay">‹　返回钓场</button>
+   <div class="bistro-cash">金币 <strong id="bistroGold"></strong></div>
+  </header>
+  <div class="bistro-sign">
+   <div class="bistro-name">海湾餐厅 <small id="bistroLevel"></small></div>
+   <div class="bistro-xp"><i id="bistroFill"></i></div>
+   <div id="bistroExperience"></div>
+  </div>
+  <footer class="bistro-footer">
+   <div class="bistro-numbers">
+    <div>累计营收<strong id="bistroIncome"></strong></div>
+    <div>接待顾客<strong id="bistroGuests"></strong></div>
+    <div>口碑<strong id="bistroRep"></strong></div>
+   </div>
+   <button class="bistro-gold" id="openKitchen">进入厨房</button>
+  </footer>
+  <section class="kitchen" id="kitchen" hidden aria-label="厨房">
+   <div class="kitchen-head"><strong>海湾厨房</strong><button id="closeKitchen" aria-label="返回餐厅">×</button></div>
+   <div id="kitchenBody" aria-live="polite"></div>
+  </section>
+ </div>
+</section>
 <div id="modalBack" class="modal-back"><div class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div><div class="modal-actions"><button id="modalSecondary">稍后再说</button><button id="modalPrimary" class="primary">好的</button></div></div></div>
 <style id="save-exit-style">
 .settings-exit-btn{width:100%;margin-top:18px;padding:14px 12px;border-radius:12px;background:linear-gradient(135deg,#fff0d9,#ffe4b7);color:#98631e;font-weight:900;border:1px solid #f3d49e;box-shadow:0 4px 12px #9c6c2520}
@@ -735,12 +760,18 @@ const upgradeBase={rod:220,line:180,hook:260};
 function upgradeCost(key,nextLevel){return Math.round((upgradeBase[key]||220)*Math.pow(1.105,Math.max(0,nextLevel-2))*(1+Math.floor((nextLevel-1)/5)*.08));}
 function equipRank(level){return ['初级','精良','稀有','史诗','传说','海神'][Math.min(5,Math.floor((Math.max(1,level)-1)/5))];}
 const upgradeCosts={boat:[0,320,850,1900,3600,6200,9800,15000,0]};
-const nowAtStart=new Date();const defaults={money:120,level:1,xp:0,bait:10,premium:0,deepBait:0,mutantBait:0,baitMode:'normal',rod:1,line:1,hook:1,boat:8,region:0,unlockedRegions:[0,1,2,3,4,5,6,7],inventory:[],discovered:{},discoveredVariants:{},totalCaught:0,todayCaught:0,dayKey:new Date().toDateString(),bestFish:null,castCount:0,gameStartAt:Date.now(),gameStartMinute:nowAtStart.getHours()*60+nowAtStart.getMinutes(),gameElapsedMs:0,orderDay:-1,dailyOrders:[],lastOrderRefreshAt:0,restaurantLevel:1,restaurantXp:0,restaurantRep:0,restaurantCustomers:0,restaurantIncome:0};
+const nowAtStart=new Date();const defaults={money:120,level:1,xp:0,bait:10,premium:0,deepBait:0,mutantBait:0,baitMode:'normal',rod:1,line:1,hook:1,boat:8,region:0,unlockedRegions:[0,1,2,3,4,5,6,7],inventory:[],discovered:{},discoveredVariants:{},totalCaught:0,todayCaught:0,dayKey:new Date().toDateString(),bestFish:null,castCount:0,gameStartAt:Date.now(),gameStartMinute:nowAtStart.getHours()*60+nowAtStart.getMinutes(),gameElapsedMs:0,restaurantLevel:1,restaurantXp:0,restaurantRep:0,restaurantCustomers:0,restaurantIncome:0};
 let state={...defaults};
 let hasSaveData=false;
 try{const saved=JSON.parse(gameStorage.getItem('bayStoryTestSave')||'null');if(saved&&typeof saved==='object'){state={...defaults,...saved};hasSaveData=true;}}catch(e){}
 if(state.dayKey!==new Date().toDateString()){state.dayKey=new Date().toDateString();state.todayCaught=0;}
-if(!Number.isFinite(state.gameStartAt))state.gameStartAt=Date.now();if(!Number.isFinite(state.gameStartMinute))state.gameStartMinute=nowAtStart.getHours()*60+nowAtStart.getMinutes();if(state.gameClockVersion!==2){const oldElapsed=Math.max(0,Math.floor((Date.now()-state.gameStartAt)/1000));const oldTotal=state.gameStartMinute+oldElapsed;state.gameDayOffset=Math.floor(oldTotal/1440);state.gameStartMinute=((Math.floor(oldTotal)%1440)+1440)%1440;state.gameStartAt=Date.now();state.gameClockVersion=2;}if(!Number.isInteger(state.gameDayOffset))state.gameDayOffset=0;if(!Number.isFinite(state.gameElapsedMs))state.gameElapsedMs=hasSaveData?Math.max(0,Date.now()-state.gameStartAt):0;state.gameElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);state.gameStartAt=Date.now();let gameActive=false;let gameClockElapsedMs=state.gameElapsedMs;let gameClockStartedAt=Date.now();if(!state.discoveredVariants||typeof state.discoveredVariants!=='object')state.discoveredVariants={};if(!Array.isArray(state.dailyOrders))state.dailyOrders=[];if(!Number.isFinite(state.lastOrderRefreshAt))state.lastOrderRefreshAt=0;state.dailyOrders.forEach(o=>{if(!o.createdAt)o.createdAt=Date.now();delete o.expiresAt;});if(!Number.isInteger(state.orderDay))state.orderDay=-1;
+if(!Number.isFinite(state.gameStartAt))state.gameStartAt=Date.now();if(!Number.isFinite(state.gameStartMinute))state.gameStartMinute=nowAtStart.getHours()*60+nowAtStart.getMinutes();if(state.gameClockVersion!==2){const oldElapsed=Math.max(0,Math.floor((Date.now()-state.gameStartAt)/1000));const oldTotal=state.gameStartMinute+oldElapsed;state.gameDayOffset=Math.floor(oldTotal/1440);state.gameStartMinute=((Math.floor(oldTotal)%1440)+1440)%1440;state.gameStartAt=Date.now();state.gameClockVersion=2;}if(!Number.isInteger(state.gameDayOffset))state.gameDayOffset=0;if(!Number.isFinite(state.gameElapsedMs))state.gameElapsedMs=hasSaveData?Math.max(0,Date.now()-state.gameStartAt):0;state.gameElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);state.gameStartAt=Date.now();let gameActive=false;let gameClockElapsedMs=state.gameElapsedMs;let gameClockStartedAt=Date.now();if(!state.discoveredVariants||typeof state.discoveredVariants!=='object')state.discoveredVariants={};
+delete state.dailyOrders;
+delete state.orderDay;
+delete state.lastOrderRefreshAt;
+for(const k of ['restaurantLevel','restaurantXp','restaurantRep','restaurantCustomers','restaurantIncome']){
+ if(!Number.isFinite(state[k])||state[k]<defaults[k])state[k]=defaults[k];
+}
 if(!Number.isFinite(state.hook))state.hook=1;if(!Number.isFinite(state.rod))state.rod=1;if(!Number.isFinite(state.line))state.line=1;state.hook=Math.min(EQUIP_MAX,Math.max(1,Number(state.hook)||1));state.rod=Math.min(EQUIP_MAX,Math.max(1,Number(state.rod)||1));state.line=Math.min(EQUIP_MAX,Math.max(1,Number(state.line)||1));
 const legacyUnlocked=Array.isArray(state.unlockedRegions)?state.unlockedRegions.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<8):[0];const legacyBoatNeed=Math.max(1,...legacyUnlocked.map(n=>n+1));state.boat=Math.min(8,Math.max(1,Number(state.boat)||1,legacyBoatNeed));state.unlockedRegions=Array.from({length:state.boat},(_,i)=>i);state.region=Math.min(7,Math.max(0,Number(state.region)||0));if(state.region>=state.boat)state.region=0;if(hasSaveData){try{gameStorage.setItem('bayStoryTestSave',JSON.stringify(state));}catch(e){}}
 let phase='idle',biteTimer=null,biteDeadline=0,fightTimer=null,fightProgress=0,tension=0,selectedFish=null,selectedBaitPremium=false,selectedBaitType='normal',lastReel=0,anim=0,toastTimer=null,fightWeightEstimate=0;
@@ -770,23 +801,23 @@ function worldInfo(){const elapsedMs=Math.max(0,(Number(state.gameElapsedMs)||0)
  return {elapsed,day,minute,hour,slot,phaseLabel,progress,weather,season};}
 function clockText(info=worldInfo()){return String(info.hour).padStart(2,'0')+':'+String(info.minute%60).padStart(2,'0')}
 function fishPool(){return regions[state.region].fish.map(k=>fishDB[k]);}
-function generateDailyOrders(day){let keys=[...new Set(regions.filter((r,i)=>state.unlockedRegions.includes(i)).flatMap(r=>r.fish))];let seed=(day+1)*92821+state.boat*137+41+Math.floor(Math.random()*999999); const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};for(let i=keys.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]];}const orderCount=Math.min(3,Math.max(1,Math.floor(keys.length/2)));state.dailyOrders=Array.from({length:orderCount},(_,i)=>{const count=Math.min(2+(rnd()>.58?1:0),Math.max(1,keys.length));const chosen=keys.splice(0,count);const items=chosen.map(key=>{const f=fishDB[key];const qty=f.rarity==='普通'?(rnd()>.5?2:1):1;const avg=(f.min+f.max)/2;const rarity=f.rarity==='普通'?1:f.rarity==='稀有'?1.15:f.rarity==='珍稀'?1.35:1.6;const unit=Math.max(8,Math.round(f.base*avg*(.58+f.stars*.17)*rarity));return {fishKey:key,qty,unit};});const subtotal=items.reduce((sum,x)=>sum+x.unit*x.qty,0);const totalQty=items.reduce((sum,x)=>sum+x.qty,0);const comboBonus=Math.round(subtotal*(.35+items.length*.12));return {id:'d'+day+'-'+i+'-'+chosen.join('-'),items,reward:Math.round(subtotal*1.35+comboBonus+totalQty*10),xp:items.reduce((sum,x)=>sum+(24+fishDB[x.fishKey].stars*7+(x.qty-1)*8),0)+items.length*18,done:false,createdAt:Date.now()};});state.orderDay=day;}
-function ensureDailyOrders(){const info=worldInfo();if(state.orderDay!==info.day||!state.dailyOrders.length||state.dailyOrders.some(o=>!Array.isArray(o.items))){generateDailyOrders(info.day);save();}}
+
+
 function weightedFish(baitType='normal'){let usePremium=baitType!=='normal';let keys=regions[state.region].fish;let info=worldInfo();let weights=keys.map(key=>{let f=fishDB[key],fact=fishFacts[key];let w=f.rarity==='普通'?58:f.rarity==='稀有'?25:f.rarity==='珍稀'?11:5;if(baitType==='premium')w*=f.rarity==='普通'?.72:f.rarity==='传说'?1.9:1.35;if(baitType==='deep')w*=f.rarity==='普通'?.55:f.rarity==='稀有'?1.45:f.rarity==='珍稀'?2.15:2.6;if(baitType==='mutant')w*=f.rarity==='普通'?.8:1.35;if(state.rod>=3&&f.rarity!=='普通')w*=1+Math.min(.45,(state.rod-1)*.015);
  if(f.max>=Math.max(...keys.map(k=>fishDB[k].max||0))*.62){const bigBoost=(state.rod-1)*.018+(state.line-1)*.012+(state.hook-1)*.02;w*=1+Math.min(1.8,bigBoost);}if(fact.times.includes(info.slot))w*=1.42;else if(!fact.times.includes('全天'))w*=.88;if(fact.weather.includes(info.weather.id))w*=1.28;else w*=.9;const maxSize=f.max||0;const regionMax=Math.max(...keys.map(k=>fishDB[k].max||0));const bigThreshold=regionMax*.62;if(maxSize>=bigThreshold){const bonus=(state.rod-1)*.006+(state.line-1)*.004+(state.hook-1)*.008;w*=1+bonus*3.5;}return w;});let r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<keys.length;i++){r-=weights[i];if(r<=0){const key=keys[i],base=fishDB[key];const roll=Math.random();let variant='普通',mult=1,emoji=base.emoji;const silverChance=Math.min(.38,(baitType==='mutant'?.16:baitType==='deep'?.075:.04)+(state.hook-1)*.0015);const goldChance=Math.min(.16,(baitType==='mutant'?.055:baitType==='deep'?.02:.008)+(state.hook-1)*.0007);if(roll<goldChance){variant='黄金变异';mult=8;emoji='🌟'+emoji;}else if(roll<goldChance+silverChance){variant='白银变异';mult=3;emoji='✨'+emoji;}return {...base,key,variant,variantMultiplier:mult,emoji};}}return {...fishDB[keys[0]],key:keys[0],variant:'普通',variantMultiplier:1};}
 function restaurantNeed(){return 120+(state.restaurantLevel-1)*95;}
-function renderRestaurantStats(){const need=restaurantNeed();const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};set('restaurantLevel','Lv.'+(state.restaurantLevel||1));set('restaurantRep',money(state.restaurantRep||0));set('restaurantCustomers',money(state.restaurantCustomers||0));set('restaurantIncome',money(state.restaurantIncome||0));set('restaurantXpText',(state.restaurantXp||0)+' / '+need);const bar=$('restaurantXpBar');if(bar)bar.style.width=Math.min(100,(state.restaurantXp||0)/need*100)+'%';const tip=$('restaurantLevelTip');if(tip)tip.textContent='餐厅每升一级都会提升口碑等级。继续完成随机组合订单，吸引更多顾客。';}
+
 function renderProfile(){const need=100+(state.level-1)*65;const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};set('profileLevel','Lv.'+state.level);set('profileXpText',state.xp+' / '+need);const bar=$('profileXpBar');if(bar)bar.style.width=Math.min(100,state.xp/need*100)+'%';set('profileCaught',money(state.totalCaught||0));set('profileDiscovered',Object.keys(state.discovered||{}).filter(k=>state.discovered[k]>0).length);set('profileMoney',money(state.money));set('profileBest',state.bestFish?state.bestFish.weight.toFixed(1)+' kg':'暂无');set('profileRod','Lv.'+state.rod);set('profileLine','Lv.'+state.line);set('profileHook','Lv.'+state.hook);set('profileBoat','Lv.'+state.boat);set('profileRestaurant','Lv.'+(state.restaurantLevel||1));set('profileTitle',state.level>=50?'传奇海湾钓手':state.level>=20?'资深海钓专家':state.level>=10?'经验丰富的渔夫':'初出茅庐的新手渔夫');const a=$('profileAchievements');if(a)a.innerHTML=[['🎣','初次出海',(state.totalCaught||0)>=1],['🐟','百鱼收藏',(state.totalCaught||0)>=100],['📖','鱼类学者',Object.keys(state.discovered||{}).filter(k=>state.discovered[k]>0).length>=20],['🍽️','餐厅合伙人',(state.restaurantCustomers||0)>=10],['🌟','黄金收藏家',Object.values(state.discoveredVariants||{}).some(v=>(v['黄金变异']||0)>0)]].map(x=>`<div class="achievement ${x[2]?'unlocked':''}"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]?'已达成':'尚未达成'}</small></div>`).join('');}
 function wormIconSvg(){return `<svg class="worm-icon" viewBox="0 0 64 64" role="img" aria-label="Q版蚯蚓鱼饵" xmlns="http://www.w3.org/2000/svg"><ellipse cx="31" cy="54" rx="23" ry="4" fill="#7ca9ad" opacity=".22"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#91434f" stroke-width="16" stroke-linecap="round"/><path d="M9 43 C13 33 21 24 29 29 C37 34 36 44 44 42 C51 40 55 33 56 25" fill="none" stroke="#f28b82" stroke-width="11" stroke-linecap="round"/><path d="M15 35 Q17 37 19 40 M24 28 Q27 29 28 33 M37 39 Q39 42 42 43 M47 38 Q50 36 51 33" fill="none" stroke="#d96d70" stroke-width="2.2" stroke-linecap="round"/><path d="M13 37 Q15 33 18 31" fill="none" stroke="#ffc2a9" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="55" cy="24" rx="7.5" ry="8.5" fill="#f58f83" stroke="#91434f" stroke-width="1.6"/><circle cx="53.2" cy="22.2" r="1.55" fill="#263b45"/><circle cx="58.1" cy="22.8" r="1.45" fill="#263b45"/><circle cx="52.7" cy="21.7" r=".55" fill="#fff"/><circle cx="57.7" cy="22.3" r=".5" fill="#fff"/><ellipse cx="51.5" cy="26.2" rx="1.6" ry="1" fill="#ffb5a9"/><ellipse cx="59.4" cy="26.5" rx="1.4" ry=".9" fill="#ffb5a9"/><path d="M54.5 28 Q56.5 29.5 58.2 27.8" fill="none" stroke="#91434f" stroke-width="1.2" stroke-linecap="round"/><path d="M5 22 l2.2 3.8 4.2 1.2-4.2 1.2L5 32l-1.2-3.8L0 27l3.8-1.2z" fill="#ffd36e" stroke="#e8ad48" stroke-width=".7" transform="translate(5 -4)"/></svg>`;}
 function renderBaitControl(){const types=[['normal',wormIconSvg(),'普通蚯蚓',state.bait],['premium','🦐','鲜虾鱼饵',state.premium],['deep','🌌','深海诱饵',state.deepBait||0],['mutant','✨','变异闪光饵',state.mutantBait||0]];const current=types.find(x=>x[0]===(state.baitMode||'normal'))||types[0];const remaining=Math.max(0,Number(current[3])||0);$('baitLaunch').innerHTML=current[1]+'<span class="bait-count">剩余 '+remaining+' 份</span><span class="bait-label">使用饵料</span>';$('baitLaunch').setAttribute('aria-label','使用'+current[2]+'，剩余'+remaining+'份');$('baitLaunch').title=current[2]+' · 剩余 '+remaining+' 份';$('baitMenu').innerHTML=types.map(x=>`<button type="button" class="bait-option ${x[0]===current[0]?'active':''}" data-bait="${x[0]}" ${x[3]<=0?'disabled':''}>${x[1]} ${x[2]} · ${x[3]} 份 ${x[0]===current[0]?'✓':''}</button>`).join('');$('baitMenu').querySelectorAll('[data-bait]').forEach(b=>b.addEventListener('click',()=>{if(+types.find(x=>x[0]===b.dataset.bait)[3]<=0)return;state.baitMode=b.dataset.bait;$('baitMode').value=b.dataset.bait;save();renderBaitControl();$('baitMenu').classList.remove('open');updateAction();}));}
 function render(){
- renderProfile();renderRestaurantStats();
+ renderProfile();
  $('money').textContent=money(state.money);$('sceneMoney').textContent=money(state.money);$('level').textContent=state.level;$('baitCount').textContent=state.bait;$('premiumCount').textContent=state.premium;$('bagCount').textContent=state.inventory.length;$('baitMode').value=state.baitMode||'normal';$('baitMode').querySelector('option[value="normal"]').textContent='普通蚯蚓（'+state.bait+'）';$('baitMode').querySelector('option[value="premium"]').textContent='鲜虾鱼饵（'+state.premium+'）';$('baitMode').querySelector('option[value="deep"]').textContent='深海诱饵（'+(state.deepBait||0)+'）';$('baitMode').querySelector('option[value="mutant"]').textContent='变异闪光饵（'+(state.mutantBait||0)+'）';renderBaitControl();
  $('todayCount').textContent=state.todayCaught;$('rodStat').textContent='Lv.'+state.rod;$('lineStat').textContent='Lv.'+state.line;
  const need=100+(state.level-1)*65;$('xpText').textContent=state.xp+' / '+need;$('xpBar').style.width=Math.min(100,state.xp/need*100)+'%';$('levelTip').textContent=state.level>=10?'你已经是经验丰富的海上老手了！':'再获得 '+(need-state.xp)+' 点经验即可升级。等级提升会略微提高收线效率。';
  $('locationTitle').textContent=regions[state.region].name;$('locationDesc').textContent=regions[state.region].desc;
  const sel=$('locationSelect');sel.innerHTML=regions.map((r,i)=>{const unlocked=i<state.boat;return `<option value="${i}" ${i===state.region?'selected':''}>${unlocked?'试 · ':'🔒 '}${r.name}${unlocked?'':' · 需要渔船 Lv.'+(i+1)}</option>`}).join('');
- renderCatch();renderUpgrades();renderShop();renderBook();renderOrders();updateWorldLabel();updateAction();
+ renderCatch();renderUpgrades();renderShop();renderBook();updateWorldLabel();updateAction();
 }
 function renderCatch(){const list=$('catchList');if(!state.inventory.length){list.innerHTML='<div class="empty">鱼篓还是空的，去海上试试手气吧！</div>';}else{list.innerHTML=state.inventory.slice(-5).reverse().map((f,i)=>`<div class="catch-row"><div class="fish-emoji">${fishThumbnail(f.key,f.variant)}</div><div class="catch-info"><b>${f.name} <span style="color:#9babb0;font-weight:500">${f.weight.toFixed(1)} kg</span></b><small>${f.variant&&f.variant!=='普通'?`<b style="color:${f.variant==='黄金变异'?'#c58a12':'#7895a8'}">${f.variant}</b> · `:''}${f.rarity} · 美味度 ${'★'.repeat(f.stars)}</small></div><div class="catch-price">${money(f.value)}🪙</div></div>`).join('')+(state.inventory.length>5?`<div class="subtle">还有 ${state.inventory.length-5} 条鱼在鱼篓里…</div>`:'');}
  const total=totalInventory();$('sellBtn').disabled=!state.inventory.length;$('sellBtn').textContent=`卖出全部鱼获 · ${money(total)} 金币`;
@@ -817,8 +848,8 @@ function renderBook(){
   return `<div class="fish-card ${open?'':'locked'}"><div class="big">${emoji}</div><b>${fishName}</b><div class="stars">${open?stars(f.stars):'🔒 未开放'}</div><small>${open?`${f.rarity} · ${regions[regionIndex].name}<br>${seen?`已钓获 ${state.discovered[key]} 次 · 参考价 ${f.base} 金币/kg`:'已开放，可在该钓场钓获'}<br>${f.desc}`:`解锁「${regions[regionIndex]?.name||'未知钓场'}」后开放`}</small><div style="margin-top:7px;line-height:1.9">${variantHTML}</div>${open?`<div class="fish-facts"><span><strong>栖息：</strong>${fact.habitat}</span><span><strong>水深：</strong>${fact.depth}</span><span><strong>活跃：</strong>${fact.times.join('、')}</span><span><strong>食物：</strong>${fact.food}</span></div>`:''}</div>`;
  }).join('');
 }
-function renderOrders(){const info=worldInfo();if(!state.dailyOrders.length||state.orderDay!==info.day||state.dailyOrders.some(o=>!Array.isArray(o.items)))generateDailyOrders(info.day);$('orderDayText').textContent=`第 ${info.day+1} 天 · 每个游戏日自动刷新`;$('orderRefreshInfo').textContent='本批订单不会中途过期；进入新的一天后自动更换';$('orderGrid').innerHTML=state.dailyOrders.map((o,i)=>{const lines=o.items.map(it=>{const f=fishDB[it.fishKey],owned=state.inventory.filter(x=>x.key===it.fishKey).length;return `<div class="order-progress">${f.emoji} ${f.name} × ${it.qty}　·　鱼篓 ${owned}/${it.qty}</div>`}).join('');const ready=o.items.every(it=>state.inventory.filter(x=>x.key===it.fishKey).length>=it.qty);return `<div class="order-card ${o.done?'done':''}"><div class="order-top"><div class="order-fish">🍽️</div><div style="flex:1"><h4>随机组合收购单 #${i+1}</h4><div class="subtle">${o.items.length} 类鲜鱼 · 集齐全部种类才可交付</div></div></div><p>餐厅需要以下多种鱼获，全部备齐后可领取组合奖励。</p>${lines}<div class="order-tag">${o.done?'✓ 已完成':ready?'✓ 鱼获齐全':'组合订单 · 缺一不可'}</div><div class="order-reward">组合奖励：${money(o.reward)} 金币 · ${o.xp} 经验</div><div class="subtle">${o.done?'已交付':'本日订单 · 次日自动更新'}</div><button class="buy ${o.done?'':'gold'}" data-order="${o.id}" ${o.done||!ready?'disabled':''}>${o.done?'已交付':ready?'交付整张订单':'鱼获尚未集齐'}</button></div>`}).join('');$('orderIntro').textContent='餐厅每天按游戏内时间发布随机多鱼种组合订单。当前订单整天保留，不会中途过期；进入新的一天后自动刷新。';}
-function updateWorldLabel(){const info=worldInfo();$('weatherLabel').textContent=`${info.weather.icon} ${info.weather.name} · ${info.phaseLabel} ${clockText(info)} · ${info.weather.desc}`;const icon=info.phaseLabel==='早晨'?'🌅':info.phaseLabel==='中午'?'☀️':'🌙';$('gameClockIcon').textContent=icon;$('gameClockPhase').textContent=info.phaseLabel;$('gameClockText').textContent=clockText(info);$('gameDayText').textContent=`第${info.day+1}天`;for(const [id,label] of [['gameSeasonText',info.season.name],['gameWeatherText',`${info.weather.icon} ${info.weather.name}`]]){if($(id).textContent!==label)$(id).textContent=label;}$('gameDayProgress').style.width=(info.progress*100).toFixed(1)+'%';$('orderDayText').textContent=`第 ${info.day+1} 天 · 每个游戏日自动刷新`; }
+
+function updateWorldLabel(){const info=worldInfo();$('weatherLabel').textContent=`${info.weather.icon} ${info.weather.name} · ${info.phaseLabel} ${clockText(info)} · ${info.weather.desc}`;const icon=info.phaseLabel==='早晨'?'🌅':info.phaseLabel==='中午'?'☀️':'🌙';$('gameClockIcon').textContent=icon;$('gameClockPhase').textContent=info.phaseLabel;$('gameClockText').textContent=clockText(info);$('gameDayText').textContent=`第${info.day+1}天`;for(const [id,label] of [['gameSeasonText',info.season.name],['gameWeatherText',`${info.weather.icon} ${info.weather.name}`]]){if($(id).textContent!==label)$(id).textContent=label;}$('gameDayProgress').style.width=(info.progress*100).toFixed(1)+'%';}
 function buy(key){
  let cost=0;
  if(key==='bait')cost=30;else if(key==='premium')cost=180;else if(key==='deep')cost=650;else if(key==='mutant')cost=1600;else cost=key==='boat'?(upgradeCosts.boat[state.boat]||0):upgradeCost(key,(state[key]||1)+1);
@@ -1117,7 +1148,7 @@ function showCatchModal(f,xp,leveled,discoveryBonus=0,firstDiscovery=false){
  $('modalPrimary').onclick=closeModal;
  $('modalSecondary').onclick=openCodexModal;
 }
-function deliverOrder(id){const order=state.dailyOrders.find(o=>o.id===id);if(!order||order.done||!Array.isArray(order.items))return;for(const it of order.items){const owned=state.inventory.filter(f=>f.key===it.fishKey).length;if(owned<it.qty){toast('组合鱼获还没有集齐，所有鱼种都要准备好！');return;}}for(const it of order.items){let removed=0;state.inventory=state.inventory.filter(f=>{if(f.key===it.fishKey&&removed<it.qty){removed++;return false;}return true;});}state.money+=order.reward;state.xp+=order.xp;state.restaurantIncome=(state.restaurantIncome||0)+order.reward;state.restaurantCustomers=(state.restaurantCustomers||0)+Math.max(2,order.items.length*3);state.restaurantRep=(state.restaurantRep||0)+order.items.length*12+Math.round(order.reward/100);state.restaurantXp=(state.restaurantXp||0)+order.xp+order.items.length*20;let rNeed=restaurantNeed();while(state.restaurantXp>=rNeed){state.restaurantXp-=rNeed;state.restaurantLevel=(state.restaurantLevel||1)+1;rNeed=restaurantNeed();}let need=100+(state.level-1)*65,leveled=false;while(state.xp>=need){state.xp-=need;state.level++;leveled=true;need=100+(state.level-1)*65;}order.done=true;save();render();toast(`组合订单交付成功！餐厅获得口碑与顾客，收入 ${money(order.reward)} 金币${leveled?'，渔夫升级了！':''}`);}
+
 function openModal(primary,secondary){$('modalPrimary').disabled=false;$('modalPrimary').style.opacity='';$('modalBack').classList.toggle('hd-catch',primary==='继续钓鱼');$('modalBack').classList.add('show');$('modalBack').querySelector('.modal').classList.remove('wide');$('modalPrimary').textContent=primary;$('modalSecondary').textContent=secondary;$('modalSecondary').style.display='';}
 function closeModal(){$('modalBack').classList.remove('show');}
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#soundTest'))playSfx('click');if(soundPrefs.enabled&&musicPrefs.enabled){audioReady();startGameMusic();}},{capture:true});
@@ -1139,12 +1170,135 @@ function openShopModal(){
  $('modalContent').innerHTML=`<h2>🛒 渔具商店</h2><div class="modal-summary">当前金币：🪙 ${money(state.money)} · 购买鱼饵与渔具</div><div class="market-grid">${$('shopGrid').innerHTML}</div>`;
  openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
 }
-function openRestaurantModal(){
- renderOrders();
- $('modalBack').querySelector('.modal').classList.add('wide');
- $('modalContent').innerHTML=`<h2>🍽️ 海湾餐厅</h2><div class="modal-summary">随机组合订单 · 每个游戏日自动刷新一次（现实时间8分钟），订单整天保留，不会中途过期。</div><div class="market-grid" id="restaurantModalOrders">${$('orderGrid').innerHTML}</div>`;
- openModal('关闭','');$('modalSecondary').style.display='none';$('modalPrimary').onclick=()=>{closeModal();$('modalSecondary').style.display='';};
+const bistro=$('bistro');
+const kitchen=$('kitchen');
+const recipes=[
+ {name:'海盐炭烤',extra:0.38,xp:12,rep:2},
+ {name:'葱香清蒸',extra:0.26,xp:24,rep:3},
+ {name:'海湾鱼汤',extra:0.18,xp:16,rep:6}
+];
+function refreshBistro(){
+ $('bistroGold').textContent=money(state.money);
+ $('bistroLevel').textContent='Lv.'+state.restaurantLevel;
+ $('bistroFill').style.width=Math.min(100,state.restaurantXp/restaurantNeed()*100)+'%';
+ $('bistroExperience').textContent='餐厅经验 '+state.restaurantXp+' / '+restaurantNeed();
+ $('bistroIncome').textContent=money(state.restaurantIncome);
+ $('bistroGuests').textContent=money(state.restaurantCustomers);
+ $('bistroRep').textContent=money(state.restaurantRep);
 }
+function closeKitchen(){
+ kitchen.hidden=true;
+ bistro.classList.remove('cooking');
+ $('kitchenBody').replaceChildren();
+}
+function showBistro(){
+ if(!gameActive||phase!=='idle'){
+  toast('请先结束这次垂钓');
+  return;
+ }
+ closeModal();
+ closeKitchen();
+ refreshBistro();
+ $('page-fishing').inert=true;
+ bistro.hidden=false;
+ save();
+}
+function returnToBay(){
+ closeKitchen();
+ bistro.hidden=true;
+ $('page-fishing').inert=false;
+ render();
+}
+function enterBistro(){
+ if(phase!=='idle'){toast('请先结束这次垂钓');return;}
+ if(location.hash!=='#restaurant')history.pushState({restaurant:true},'','#restaurant');
+ showBistro();
+}
+function leaveBistro(){
+ if(history.state?.restaurant)history.back();
+ else{
+  history.replaceState(null,'',location.pathname+location.search);
+  returnToBay();
+ }
+}
+window.addEventListener('popstate',()=>{
+ if(location.hash==='#restaurant'&&gameActive&&phase==='idle')showBistro();
+ else if(!bistro.hidden)returnToBay();
+});
+$('backToBay').onclick=leaveBistro;
+$('openKitchen').onclick=()=>prepareMenu();
+$('closeKitchen').onclick=closeKitchen;
+function prepareMenu(){
+ kitchen.hidden=false;
+ bistro.classList.add('cooking');
+ const body=$('kitchenBody');
+ if(!state.inventory.length){
+  body.innerHTML='<div class="kitchen-message"><strong>鱼篓空了</strong><span>钓一条鱼回来，就能准备第一道菜。</span><button class="bistro-gold">出海钓鱼</button></div>';
+  body.querySelector('button').onclick=leaveBistro;
+  return;
+ }
+ body.innerHTML=`<select aria-label="选择鱼获" id="kitchenFish"></select>
+  <div class="dish-row"><div id="dishArt"></div><div><strong id="dishName"></strong><span id="dishBenefit"></span></div></div>
+  <div class="recipes">${recipes.map(r=>'<button>'+r.name+'</button>').join('')}</div>
+  <div class="bistro-price">每份售价<strong id="dishGold"></strong></div>
+  <button class="bistro-gold" id="startService">开店迎客</button>`;
+ const fishSelect=$('kitchenFish');
+ state.inventory.forEach((fish,i)=>{
+  fishSelect.add(new Option(fish.name+' · '+Number(fish.weight).toFixed(2)+' kg · 估价 '+money(fish.value),String(i)));
+ });
+ let recipeIndex=0;
+ const choices=body.querySelectorAll('.recipes button');
+ function updateMenu(){
+  const fish=state.inventory[Number(fishSelect.value)];
+  const recipe=recipes[recipeIndex];
+  const gold=Math.ceil(fish.value*(1+recipe.extra+Math.min(.3,(state.restaurantLevel-1)*.02)));
+  $('dishArt').innerHTML=fishThumbnail(fish.key,fish.variant);
+  $('dishName').textContent=recipe.name+' · '+fish.name;
+  $('dishBenefit').textContent='餐厅经验 +'+recipe.xp+'　口碑 +'+recipe.rep;
+  $('dishGold').textContent=money(gold)+' 金币';
+  choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===recipeIndex)));
+  $('startService').onclick=()=>serveGuest(fish,recipe,gold);
+ }
+ choices.forEach((button,i)=>button.onclick=()=>{recipeIndex=i;updateMenu();});
+ fishSelect.onchange=updateMenu;
+ updateMenu();
+}
+function serveGuest(fish,recipe,gold){
+ const body=$('kitchenBody');
+ body.innerHTML=`<div class="kitchen-message">
+  <strong>客人已入座</strong>${fishThumbnail(fish.key,fish.variant)}
+  <span id="guestDish"></span><span>消耗 1 条鱼 · 收入 ${money(gold)} 金币</span>
+  <button id="serveDish" class="bistro-gold">烹饪并上菜</button></div>`;
+ $('guestDish').textContent=recipe.name+' · '+fish.name;
+ $('serveDish').onclick=event=>{
+  const index=state.inventory.indexOf(fish);
+  if(index<0||!event.currentTarget.isConnected)return;
+  event.currentTarget.disabled=true;
+  state.inventory.splice(index,1);
+  state.money+=gold;
+  state.restaurantIncome+=gold;
+  state.restaurantCustomers++;
+  state.restaurantRep+=recipe.rep;
+  state.restaurantXp+=recipe.xp;
+  const previous=state.restaurantLevel;
+  while(state.restaurantXp>=restaurantNeed()){
+   state.restaurantXp-=restaurantNeed();
+   state.restaurantLevel++;
+  }
+  save();
+  refreshBistro();
+  body.innerHTML=`<div class="kitchen-message"><strong>营业收入 +${money(gold)} 金币</strong>
+   <span>口碑 +${recipe.rep}　餐厅经验 +${recipe.xp}</span>
+   ${previous!==state.restaurantLevel?'<span>餐厅升级至 Lv.'+state.restaurantLevel+'</span>':''}
+   <button class="bistro-gold">${state.inventory.length?'准备下一道菜':'返回餐厅'}</button></div>`;
+  body.querySelector('button').onclick=state.inventory.length?prepareMenu:closeKitchen;
+ };
+}
+
+
+
+
+
 function openStrengthenModal(){
  renderUpgrades();
  $('modalContent').innerHTML=`<h2>⚙️ 装备强化</h2><div class="modal-summary">当前金币：🪙 ${money(state.money)} · 鱼竿、鱼线、鱼钩最高30级 · 每5级突破一个品质阶段</div><div class="upgrade-grid">${$('upgradeSummary').innerHTML}</div>`;
@@ -1158,8 +1312,8 @@ function updateMenuSaveInfo(){
 }
 function setMainMenuVisible(visible){$('mainMenu').style.display=visible?'flex':'none';document.body.classList.toggle('main-menu-visible',visible);}
 function showMainMenu(){gameActive=false;gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||gameClockElapsedMs);clearTimeout(biteTimer);clearInterval(fightTimer);releaseReel();phase='idle';updateAction();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
-function resumeSavedGame(){if(!hasSaveData){toast('还没有存档，先开始一场新游戏吧。');return;}gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameClockStartedAt=Date.now();gameActive=true;phase='idle';ensureDailyOrders();render();setMainMenuVisible(false);}
-function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},dailyOrders:[],unlockedRegions:[0,1,2,3,4,5,6,7],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);ensureDailyOrders();render();save();setMainMenuVisible(false);}
+function resumeSavedGame(){if(!hasSaveData){toast('还没有存档，先开始一场新游戏吧。');return;}gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameClockStartedAt=Date.now();gameActive=true;phase='idle';render();setMainMenuVisible(false);}
+function beginNewGame(){const now=new Date();state={...defaults,inventory:[],discovered:{},discoveredVariants:{},unlockedRegions:[0,1,2,3,4,5,6,7],gameStartAt:Date.now(),gameStartMinute:now.getHours()*60+now.getMinutes(),gameElapsedMs:0,gameDayOffset:0,gameClockVersion:2,dayKey:now.toDateString()};gameClockElapsedMs=0;gameClockStartedAt=Date.now();gameActive=true;phase='idle';clearTimeout(biteTimer);clearInterval(fightTimer);render();save();setMainMenuVisible(false);}
 function confirmNewGame(){
  if(!hasSaveData){beginNewGame();return;}
  $('modalContent').innerHTML='<h2>🌊 开始新游戏？</h2><p>开始新游戏会覆盖当前测试存档。你也可以选择“继续游戏”保留原来的金币、鱼获、装备和海域进度。</p>';
@@ -1167,7 +1321,7 @@ function confirmNewGame(){
 }
 function saveAndExitToMenu(){save();gameClockElapsedMs=Math.max(0,Number(state.gameElapsedMs)||0);gameActive=false;clearTimeout(biteTimer);clearInterval(fightTimer);releaseReel();phase='idle';updateAction();save();$('modalBack').classList.remove('show');setMainMenuVisible(true);updateMenuSaveInfo();}
 function openSaveExitConfirm(){
- $('modalContent').innerHTML=`<h2>💾 保存并退出</h2><div class="modal-summary">将保存你的金币、鱼获、鱼饵、装备等级、海域解锁和餐厅订单，并返回游戏主菜单。退出后游戏内时间暂停，继续游戏时从保存的位置接着走。</div>`;
+ $('modalContent').innerHTML=`<h2>💾 保存并退出</h2><div class="modal-summary">将保存你的金币、鱼获、鱼饵、装备等级、海域解锁和餐厅经营进度，并返回游戏主菜单。退出后游戏内时间暂停，继续游戏时从保存的位置接着走。</div>`;
  openModal('保存并退出','继续游戏');$('modalSecondary').onclick=closeModal;$('modalPrimary').onclick=saveAndExitToMenu;
 }
 function openSettingsModal(){
@@ -1201,7 +1355,7 @@ function openBackpack(){
  $('modalSecondary').onclick=closeModal;
 }
 $('backpackBtn').addEventListener('click',openBackpack);
-$('restaurantBtn').addEventListener('click',openRestaurantModal);
+$('restaurantBtn').addEventListener('click',enterBistro);
 function openProfileModal(){
  renderProfile();
  const page=$('page-profile');
@@ -1212,12 +1366,12 @@ function openProfileModal(){
 }
 $('profileBtn').addEventListener('click',openProfileModal);
 
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+b.dataset.page));if(b.dataset.page==='profile')renderProfile();if(b.dataset.page==='orders'){renderRestaurantStats();renderOrders();}}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+b.dataset.page));if(b.dataset.page==='profile')renderProfile();}));
 $('fishSearch').addEventListener('input',renderBook);$('fishRarityFilter').addEventListener('change',renderBook);
 $('upgradeSummary').addEventListener('click',e=>{let b=e.target.closest('[data-buy]');if(b)buy(b.dataset.buy)});
-$('modalContent').addEventListener('click',e=>{let order=e.target.closest('[data-order]');if(order){deliverOrder(order.dataset.order);openRestaurantModal();return;}let b=e.target.closest('[data-buy]');if(b){buy(b.dataset.buy);openStrengthenModal();return;}let shop=e.target.closest('[data-shop]');if(shop){buy(shop.dataset.shop);openShopModal();}});
-$('orderGrid').addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b)deliverOrder(b.dataset.order);});
-// 餐厅订单不再手动刷新；仅在游戏日切换时自动更新。
+$('modalContent').addEventListener('click',e=>{let b=e.target.closest('[data-buy]');if(b){buy(b.dataset.buy);openStrengthenModal();return;}let shop=e.target.closest('[data-shop]');if(shop){buy(shop.dataset.shop);openShopModal();}});
+
+
 // Canvas sea scene
 const canvas=$('seaCanvas'),ctx=canvas.getContext('2d');let W=1000,H=562;function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 const hdBay=$('menuHarborArt');
@@ -1485,6 +1639,7 @@ function drawBayWeather(weather, delta) {
 }
 
 function draw(frameTime){
+ if(!bistro.hidden){requestAnimationFrame(draw);return;}
  const delta=previousSceneFrame===undefined?1/60:Math.min(.04,Math.max(0,(frameTime-previousSceneFrame)/1000));
  previousSceneFrame=frameTime;
  anim+=delta;ctx.clearRect(0,0,W,H);let reg=regions[state.region],world=worldInfo(),weather=world.weather;const wet=weather.id==='rainy'||weather.id==='thunder';let skyTop=world.phaseLabel==='晚上'?'#172f4c':world.phaseLabel==='早晨'?'#e9bda6':reg.sky;let skyBottom=world.phaseLabel==='晚上'?'#657d91':world.phaseLabel==='早晨'?'#f2d6bd':'#d8eee2';if(wet){skyTop='#8199a4';skyBottom='#b4c9c9';}if(weather.id==='windy'){skyTop='#9bb9c2';skyBottom='#d0e0dc';}let sky=ctx.createLinearGradient(0,0,0,300);sky.addColorStop(0,skyTop);sky.addColorStop(1,skyBottom);ctx.fillStyle=sky;ctx.fillRect(0,0,W,280);
@@ -1692,7 +1847,10 @@ function draw(frameTime){
  requestAnimationFrame(draw);}
 requestAnimationFrame(draw);
 // startup and cleanup
-render();updateMenuSaveInfo();setMainMenuVisible(true);setInterval(()=>{if(!gameActive)return;const info=worldInfo();if(info.day!==state.orderDay){generateDailyOrders(info.day);save();renderOrders();toast('新的一天开始啦！海湾餐厅已发布今日全新订单。');}else if(document.querySelector('#page-orders.active'))renderOrders();updateWorldLabel();},1000);window.addEventListener('beforeunload',()=>{if(gameActive)save();});
+render();updateMenuSaveInfo();setMainMenuVisible(true);
+if(location.hash==='#restaurant'&&hasSaveData){resumeSavedGame();showBistro();}
+setInterval(()=>{if(gameActive&&bistro.hidden)updateWorldLabel();},1000);
+window.addEventListener('beforeunload',()=>{if(gameActive)save();});
 })();
 </script>
 
@@ -2208,6 +2366,56 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 .fish-card .fish-portrait{display:block;width:100%;height:clamp(76px,13vw,124px);object-fit:contain;padding:7px}
 .catch-row .fish-emoji:has(.fish-portrait){width:64px;flex-shrink:0}
 .catch-row .fish-portrait{display:block;width:100%;height:42px;object-fit:contain}
+</style>
+<style id="bistro-style">
+#bistro[hidden],#kitchen[hidden]{display:none!important}
+#bistro{position:fixed;inset:0;z-index:2147483600;background:#12313b url('./restaurant.webp') center / cover no-repeat;color:#fff5dd;font-size:14px}
+#bistro button{color:inherit;min-height:38px;padding:8px 16px;font-size:14px;font-weight:700;border:1px solid #e9c58b80;border-radius:12px;background:#0a2330db;touch-action:manipulation}
+#bistro button:active{transform:scale(.98)}
+#bistro button:focus-visible{outline:2px solid #fff3bb}
+#bistro .bistro-gold{background:linear-gradient(#ffdf95,#e9aa4e);border-color:#ffe9ae;color:#402712;text-shadow:0 1px #fff6;box-shadow:0 4px 16px #23110755}
+.dining-room{height:100%;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:linear-gradient(#03182480,transparent 40%,transparent 56%,#07161acc)}
+.bistro-header,.bistro-footer,.kitchen-head,.dish-row,.bistro-price{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bistro-cash,.bistro-numbers{border:1px solid #e4c59577;border-radius:14px;background:#081e2ace;backdrop-filter:blur(8px)}
+.bistro-cash{padding:8px 17px;display:flex;align-items:center;gap:12px}
+.bistro-cash strong,.bistro-price strong{color:#ffdb70;font-size:19px}
+.bistro-sign{align-self:flex-start;margin:0 0 auto;padding:12px 0;text-shadow:0 2px 6px #1a0f05,0 1px 14px #130f07}
+.bistro-name{font:700 clamp(27px,4vw,46px)/1.3 "Songti SC","Noto Serif SC",serif;letter-spacing:.08em}
+.bistro-name small{font:700 14px system-ui;letter-spacing:0;background:#362718cc;padding:3px 8px;border-radius:8px;color:#ffdb91;vertical-align:middle}
+.bistro-xp{height:5px;background:#091e2bbb;border-radius:8px;margin:7px 0 4px;overflow:hidden}
+.bistro-xp i{display:block;height:100%;background:#ffd775}
+#bistroExperience{font-size:12px;font-weight:600}
+.bistro-numbers{display:flex;text-align:center;padding:10px 0;color:#d4dede;font-size:12px}
+.bistro-numbers div{min-width:78px;padding:0 16px}
+.bistro-numbers div+div{border-left:1px solid #ffffff35}
+.bistro-numbers strong{display:block;margin-top:3px;font-size:18px;line-height:1.1;color:#fff3d8}
+#bistroIncome{color:#ffda72}
+#bistro #openKitchen{padding:12px 28px;font-size:17px}
+#bistro.cooking .bistro-cash,#bistro.cooking #openKitchen{visibility:hidden}
+.kitchen{position:absolute;right:max(12px,env(safe-area-inset-right));top:10px;bottom:10px;width:min(390px,48vw);background:linear-gradient(150deg,#163948f7,#061c29fa);border:1px solid #cca96c;border-radius:18px;padding:14px;display:flex;flex-direction:column;box-shadow:0 10px 50px #09111670}
+.kitchen-head{font-size:20px;border-bottom:1px solid #cda86955;padding-bottom:8px}
+#bistro #closeKitchen{min-height:32px;width:34px;padding:0;font-size:21px}
+#kitchenBody{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;padding-top:10px}
+#kitchenBody select{width:100%;font-size:14px;color:#f3e9cd;background:#0d2736;border:1px solid #e4c59577;border-radius:9px;padding:8px}
+.dish-row{justify-content:flex-start;margin:8px 0;color:#c5dbe4;font-size:12px}
+#dishArt{width:32%}.dish-row img{width:100%;height:clamp(40px,15dvh,90px);object-fit:contain}
+.dish-row strong{display:block;font-size:16px;color:#ffedc1;margin-bottom:4px}
+#bistro .recipes{display:flex;gap:7px}
+#bistro .recipes button{flex:1;padding:6px 3px;min-height:36px;font-size:13px}
+#bistro .recipes [aria-pressed=true]{color:#ffe7a4;border-color:#ffcf71;background:#83572982}
+.bistro-price{margin:11px 0;font-size:13px}
+#bistro #kitchenBody .bistro-gold{width:100%}
+.kitchen-message{display:grid;justify-items:center;align-content:center;height:100%;gap:12px;text-align:center;color:#d7e5e6}
+.kitchen-message strong{color:#ffdc82;font-size:20px}
+.kitchen-message img{width:130px;height:60px;object-fit:contain}
+@media(max-height:370px){
+ .kitchen{padding:9px 12px;top:6px;bottom:6px}
+ .kitchen-head{padding-bottom:4px;font-size:17px}
+ #kitchenBody{padding-top:6px}
+ .dish-row,.bistro-price{margin:6px 0}
+ .bistro-numbers div{padding:0 9px;min-width:64px}
+}
+@media(max-width:650px){#bistro.cooking .bistro-numbers{visibility:hidden}.kitchen{width:min(350px,62vw)}}
 </style>
 </body>
 </html>
