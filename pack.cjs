@@ -34,6 +34,35 @@ async function pack(index){
   cuts.push(h);
   for(let row=0;row<5;row++){
    const key=names[index][row*2+c];
+   // Discard detached slivers that belong to the adjoining row.
+   const queue=new Int32Array((x1-x0)*(cuts[row+1]-cuts[row]));
+   const labels=new Int32Array(w*h);
+   let label=0,largest=0,main=0;
+   for(let y=cuts[row];y<cuts[row+1];y++){
+    for(let x=x0;x<x1;x++){
+     const first=y*w+x;
+     if(labels[first]||alpha(x,y)<64)continue;
+     labels[first]=++label;
+     queue[0]=first;
+     let size=1;
+     for(let n=0;n<size;n++){
+      const pos=queue[n];
+      for(const next of [pos-1,pos+1,pos-w,pos+w]){
+       if(next<cuts[row]*w||next>=cuts[row+1]*w||next%w<x0||next%w>=x1)continue;
+       if(labels[next]||data[next*4+3]<64)continue;
+       labels[next]=label;
+       queue[size++]=next;
+      }
+     }
+     if(size>largest){largest=size;main=label;}
+    }
+   }
+   for(let y=cuts[row];y<cuts[row+1];y++){
+    for(let x=x0;x<x1;x++){
+     const pos=y*w+x;
+     if(labels[pos]&&labels[pos]!==main)data[pos*4+3]=0;
+    }
+   }
    let left=x1,right=x0,top=h,bottom=0;
    for(let y=cuts[row];y<cuts[row+1];y++){
     for(let x=x0;x<x1;x++){
