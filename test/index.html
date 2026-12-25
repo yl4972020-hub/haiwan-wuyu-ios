@@ -559,11 +559,26 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
   <div id="serviceTip" role="status"></div>
   <button id="interact">按住倒茶</button>
  </footer>
- <div id="prepPanel" hidden>
+ <div id="prepPanel" hidden role="dialog" aria-label="今日菜谱">
   <div class="recipe-title">今日菜谱<button id="cancelPrep" aria-label="关闭菜谱">×</button></div>
-  <select id="ingredient" aria-label="选择鱼获"></select>
-  <div id="recipeChoices"></div>
-  <small>送到客人手上才会扣除鱼获</small>
+  <div class="menu-triptych">
+   <div class="food-slot" id="fishWheel" role="group" aria-label="滑动选择鱼获">
+    <div class="slot-head">鱼获 <small id="fishCount"></small></div>
+    <div class="slot-view"><button aria-label="上一条鱼">‹</button><img id="fishPhoto" draggable="false" alt=""><button aria-label="下一条鱼">›</button></div>
+    <strong id="fishLabel"></strong><small id="fishPrice"></small>
+   </div>
+   <div class="food-slot" id="methodWheel" role="group" aria-label="滑动选择做法">
+    <div class="slot-head">做法 <small id="methodCount"></small></div>
+    <div class="slot-view"><button aria-label="上一种做法">‹</button><img id="methodPhoto" draggable="false" alt=""><button aria-label="下一种做法">›</button></div>
+    <strong id="methodLabel"></strong><small id="methodReward"></small>
+   </div>
+   <div class="food-slot plated" aria-live="polite">
+    <div class="slot-head">成品预览</div>
+    <div class="slot-view"><img id="platePhoto" draggable="false" alt=""></div>
+    <strong id="plateLabel"></strong><small id="plateValue"></small>
+   </div>
+  </div>
+  <div class="prep-bottom"><small>滑动切换鱼获和做法，上菜时扣除鱼获</small><button id="confirmDish">开始烹饪</button></div>
  </div>
 </section>
 <div id="modalBack" class="modal-back"><div class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div><div class="modal-actions"><button id="modalSecondary">稍后再说</button><button id="modalPrimary" class="primary">好的</button></div></div></div>
@@ -1175,9 +1190,11 @@ function openShopModal(){
 }
 const bistro=$('bistro');
 const recipes=[
- {name:'海盐炭烤',extra:.38,xp:12,rep:2},
- {name:'葱香清蒸',extra:.26,xp:24,rep:3},
- {name:'海湾鱼汤',extra:.18,xp:16,rep:6}
+ {name:'清蒸',extra:.26,xp:24,rep:3},
+ {name:'红烧',extra:.32,xp:18,rep:4},
+ {name:'芥末生鲜',extra:.35,xp:15,rep:5},
+ {name:'鲜亮鱼汤',extra:.18,xp:16,rep:6},
+ {name:'碳烤',extra:.38,xp:12,rep:2}
 ];
 const stops=[9,27,49,67,85];
 const serviceKeys=new Set();
@@ -1320,30 +1337,63 @@ function collectPayment(gold,xp,rep,finished){
  refreshBistro();
  playSfx('sell');
 }
+function bindMenuWheel(slot,count,change){
+ const [prev,next]=slot.querySelectorAll('button');
+ prev.disabled=next.disabled=count<2;
+ prev.onclick=()=>change(-1);
+ next.onclick=()=>change(1);
+ let origin=null;
+ slot.onpointerdown=event=>{
+  if(!event.isPrimary||event.button!==0||count<2||event.target.closest('button'))return;
+  slot.setPointerCapture(event.pointerId);
+  origin={x:event.clientX,y:event.clientY,id:event.pointerId};
+ };
+ slot.onpointercancel=()=>{origin=null;};
+ slot.onpointerup=event=>{
+  if(!origin||origin.id!==event.pointerId)return;
+  const dx=event.clientX-origin.x,dy=event.clientY-origin.y;
+  origin=null;
+  const distance=Math.abs(dx)>Math.abs(dy)?dx:dy;
+  if(Math.abs(distance)>=20)change(distance<0?1:-1);
+ };
+}
 function prepareDish(){
  if(!state.inventory.length)return serviceHint('鱼篓空了，可以继续送茶或回钓场');
- const select=$('ingredient');
- select.replaceChildren();
- state.inventory.forEach((f,i)=>select.add(new Option(f.name+' · '+Number(f.weight).toFixed(2)+' kg',String(i))));
  resetControls();
- $('prepPanel').hidden=false;
- function listRecipes(){
-  const fish=state.inventory[Number(select.value)];
-  $('recipeChoices').replaceChildren();
-  for(const recipe of recipes){
-   const gold=Math.ceil(fish.value*(1+recipe.extra+Math.min(.3,(state.restaurantLevel-1)*.02)));
-   const btn=document.createElement('button');
-   btn.innerHTML=recipe.name+'<strong>'+money(gold)+' 金币</strong>';
-   btn.onclick=()=>{
-    shift.dish={type:'meal',recipe,fish,gold,ready:shift.time+2.5};
-    $('prepPanel').hidden=true;
-    serviceHint('厨师正在做菜，可以先去送茶');
-   };
-   $('recipeChoices').append(btn);
-  }
+ const catches=state.inventory.slice().sort((a,b)=>b.value-a.value||b.weight-a.weight);
+ let fishIndex=0,methodIndex=0;
+ function updateCards(){
+  const fish=catches[fishIndex],recipe=recipes[methodIndex];
+  const gold=Math.ceil(fish.value*(1+recipe.extra+Math.min(.3,(state.restaurantLevel-1)*.02)));
+  $('fishCount').textContent=(fishIndex+1)+' / '+catches.length;
+  $('fishPhoto').src='./fish/'+fish.key+'.webp';
+  $('fishPhoto').style.filter=variantFilter(fish.variant);
+  $('fishLabel').textContent=fish.name;
+  $('fishPrice').textContent=Number(fish.weight).toFixed(2)+' kg · '+money(fish.value)+' 金币';
+  $('methodCount').textContent=(methodIndex+1)+' / '+recipes.length;
+  $('methodPhoto').src='./method'+methodIndex+'.webp';
+  $('methodLabel').textContent=recipe.name;
+  $('methodReward').textContent='经验 +'+recipe.xp+' · 口碑 +'+recipe.rep;
+  $('platePhoto').src='./plate'+methodIndex+'.webp';
+  $('plateLabel').textContent=fish.name+' · '+recipe.name;
+  $('plateValue').textContent=money(gold)+' 金币';
+  $('confirmDish').onclick=()=>{
+   if($('prepPanel').hidden||shift.dish||!state.inventory.includes(fish))return;
+   shift.dish={type:'meal',recipe,fish,gold,ready:shift.time+2.5};
+   $('prepPanel').hidden=true;
+   serviceHint('厨师正在做菜，可以先去送茶');
+  };
  }
- select.onchange=listRecipes;
- listRecipes();
+ bindMenuWheel($('fishWheel'),catches.length,direction=>{
+  fishIndex=(fishIndex+direction+catches.length)%catches.length;
+  updateCards();
+ });
+ bindMenuWheel($('methodWheel'),recipes.length,direction=>{
+  methodIndex=(methodIndex+direction+recipes.length)%recipes.length;
+  updateCards();
+ });
+ updateCards();
+ $('prepPanel').hidden=false;
 }
 $('cancelPrep').onclick=()=>{$('prepPanel').hidden=true;};
 function serveAtCounter(){
@@ -2624,12 +2674,26 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 #pourMeter{pointer-events:none}
 #pourMeter div{margin-top:8px;height:14px;border-radius:5px;overflow:hidden;background:linear-gradient(90deg,#536978 0 68%,#ffc94a 68% 91%,#d36145 91%)}
 #teaFill{display:block;height:100%;border-right:3px solid white;background:#fffffc66}
-#prepPanel{top:50%;width:min(375px,74vw);max-height:94dvh;overflow:auto;touch-action:pan-y;box-shadow:0 12px 45px #04131b91}
-.recipe-title,#recipeChoices button{display:flex;align-items:center;justify-content:space-between}
-.recipe-title{font-size:1.22em;font-weight:700}
-#ingredient,#bistro #recipeChoices button{display:flex;width:100%;padding:8px 12px;margin:7px 0;background:#194052;color:#fff1cb;border:1px solid #dab67b88;border-radius:10px;font-size:14px}
-#recipeChoices strong{color:#ffda74}
-#prepPanel small{color:#c2d7db}
+#bistro #prepPanel{top:50%;width:min(720px,92vw);max-height:94dvh;overflow:auto;touch-action:pan-y;padding:clamp(8px,2.6dvh,17px);border-radius:20px;background:linear-gradient(145deg,#12384afc,#081e2efc)}
+.recipe-title,.prep-bottom,.slot-head{display:flex;align-items:center;justify-content:space-between}
+.recipe-title{font-size:1.2em;font-weight:700;padding-left:4px}
+#bistro #cancelPrep{padding:0;width:34px;min-height:32px;font-size:20px}
+.menu-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.2vw,14px);margin:clamp(6px,2.4dvh,14px) 0}
+.food-slot{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;padding:9px 5px;border:1px solid #7399a877;border-radius:13px;background:radial-gradient(ellipse at 50% 45%,#326070,#123445 80%);touch-action:none;min-width:0}
+.slot-head{padding:0 7px;color:#e3f6f7;font-size:.93em;font-weight:700}
+.food-slot small,.prep-bottom small{color:#b4d2dc;font-weight:500;font-size:clamp(11px,1.45vw,14px)}
+.slot-view{height:clamp(62px,26dvh,142px);display:flex;align-items:center;justify-content:center;margin:4px 0}
+.slot-view img{min-width:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#bistro .slot-view button{flex:0 0 clamp(24px,3.8vw,34px);padding:0;min-height:44px;background:transparent;border:0;color:#ffe29b;font-size:30px}
+#bistro .slot-view button:disabled{opacity:.15}
+.food-slot strong{font-size:clamp(13px,1.9vw,18px);line-height:1.25;margin-bottom:4px;overflow-wrap:anywhere}
+.food-slot.plated{border-color:#e1b76c;background:radial-gradient(ellipse at 50% 40%,#655339,#2e302b 85%)}
+.plated .slot-head{color:#ffde94}
+.plated img{padding:0 9px}
+#plateValue{color:#ffda64;font-size:clamp(15px,2vw,20px);font-weight:800;line-height:1.1}
+#bistro #confirmDish{background:linear-gradient(#ffe39c,#e6ac52);color:#412509;font-weight:800;min-width:30%;min-height:38px}
+.prep-bottom{gap:8px;text-align:left;padding-left:4px}
+@media(max-height:340px){.food-slot{padding:5px 3px}.slot-view{height:22dvh}.food-slot strong{margin-bottom:2px}}
 @media(max-width:700px){.service-head{gap:6px}.service-title{font-size:16px}#serviceScore,#serviceGold{padding:6px}#serviceTip{padding:5px 8px;max-width:45vw}}
 
 #bistro{background:#412c20}
