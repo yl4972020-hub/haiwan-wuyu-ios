@@ -15,12 +15,12 @@ jobs:
           npx playwright install chromium
           cat > verify.cjs <<'JS'
           const { chromium } = require('playwright');
-          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=0c4973e';
+          let url = 'https://yl4972020-hub.github.io/haiwan-wuyu-ios/test/?v=dd9e6ee';
           (async () => {
             for (let attempt=0; attempt<24; attempt++){
               const fresh=url+'&check='+Date.now();
               const response=await fetch(fresh);
-              if(response.ok&&(await response.text()).includes("function bindMenuWheel")){url=fresh;break;}
+              if(response.ok&&(await response.text()).includes("function arrow(button,step)")){url=fresh;break;}
               if(attempt===23)throw Error('Deployment has not served inline images');
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
@@ -84,14 +84,14 @@ jobs:
               await swipe('#fishWheel');
               if(await label('#fishLabel')!=='蝴蝶鱼')throw Error('fish');
               for(const name of ['清蒸','红烧','芥末生鲜','鲜亮鱼汤','碳烤']){
-                if(!await label('#plateValue'))throw Error('Missing price');
                 if(await label('#methodLabel')!==name)throw Error('wrong recipe '+name);
                 await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#prepPanel img')].map(i=>i.decode()));});
                 if(name!=='碳烤')await swipe('#methodWheel');
               }
-              const shot=await page.locator('#prepPanel').screenshot({type:'jpeg',quality:88});
-              for(const line of shot.toString('base64').match(/.{1,1100}/g))console.log('room.png'+line);
               await page.locator('#fishWheel button').first().tap();
+              await page.waitForTimeout(250);
+              console.log('SELECTED',await label('#fishLabel'),await label('#plateValue'));
+              if(await label('#fishLabel')!=='鲻鱼'||await label('#plateValue')!=='138 金币')throw Error('Arrow selection');
               await page.locator('#confirmDish').tap();
               await page.waitForFunction(()=>document.getElementById('dishTag').textContent==='取菜');
               await use.tap();await page.waitForTimeout(200); console.log('ACT',await page.evaluate(()=>[document.querySelector('#server').style.cssText,document.querySelector('#serviceTip').textContent,document.querySelector('#interact').textContent,document.querySelector('#carrying').textContent,document.querySelector('.seat .request').textContent].join('|')));
