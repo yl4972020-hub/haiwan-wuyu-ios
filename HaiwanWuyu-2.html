@@ -1063,7 +1063,12 @@ function getRegionArt(region){
  if(!filename)return null;
  if(!regionArtImages[region]){
   const image=new Image();
-  image.src='./assets/'+filename+'.png';
+  const asset='assets/'+filename+'.png?art=20261225';
+  image.addEventListener('error',()=>{
+   const fallback='https://yl4972020-hub.github.io/haiwan-wuyu-ios/'+asset;
+   if(image.src!==fallback)image.src=fallback;
+  });
+  image.src=new URL(asset,window.location.href).href;
   regionArtImages[region]=image;
  }
  const image=regionArtImages[region];

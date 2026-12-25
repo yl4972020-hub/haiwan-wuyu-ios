@@ -948,6 +948,33 @@ $('orderGrid').addEventListener('click',e=>{const b=e.target.closest('[data-orde
 // 餐厅订单不再手动刷新；仅在游戏日切换时自动更新。
 // Canvas sea scene
 const canvas=$('seaCanvas'),ctx=canvas.getContext('2d');let W=1000,H=562;function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+const regionArtFiles=[
+ null,
+ 'coral-shoal',
+ 'mangrove-estuary',
+ 'seagrass-meadow',
+ 'blue-abyss',
+ 'cold-current',
+ 'open-ocean',
+ 'aurora-ice'
+];
+const regionArtImages=[];
+function getRegionArt(region){
+ const filename=regionArtFiles[region];
+ if(!filename)return null;
+ if(!regionArtImages[region]){
+  const image=new Image();
+  const asset='assets/'+filename+'.png?art=20261225';
+  image.addEventListener('error',()=>{
+   const fallback='https://yl4972020-hub.github.io/haiwan-wuyu-ios/'+asset;
+   if(image.src!==fallback)image.src=fallback;
+  });
+  image.src=new URL(asset,window.location.href).href;
+  regionArtImages[region]=image;
+ }
+ const image=regionArtImages[region];
+ return image.complete&&image.naturalWidth>0?image:null;
+}
 function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],world=worldInfo(),weather=world.weather;let skyTop=world.phaseLabel==='晚上'?'#172f4c':world.phaseLabel==='早晨'?'#e9bda6':reg.sky;let skyBottom=world.phaseLabel==='晚上'?'#657d91':world.phaseLabel==='早晨'?'#f2d6bd':'#d8eee2';if(weather.id==='rainy'){skyTop='#8199a4';skyBottom='#b4c9c9';}if(weather.id==='windy'){skyTop='#9bb9c2';skyBottom='#d0e0dc';}let sky=ctx.createLinearGradient(0,0,0,300);sky.addColorStop(0,skyTop);sky.addColorStop(1,skyBottom);ctx.fillStyle=sky;ctx.fillRect(0,0,W,280);
  // sunrise, midday sun, and evening moon: three clear visual phases
  if(world.phaseLabel==='晚上'){ctx.fillStyle='#e7f2f4';ctx.beginPath();ctx.arc(810,93,27,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(810,93,43,0,Math.PI*2);ctx.fill();}else{const sunX=world.phaseLabel==='早晨'?175:810;const sunY=world.phaseLabel==='早晨'?155:93;ctx.fillStyle=weather.id==='rainy'?'#e5e8dc':'#fff4c9';ctx.beginPath();ctx.arc(sunX,sunY,weather.id==='cloudy'?30:39,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff9df55';ctx.beginPath();ctx.arc(sunX,sunY,58,0,Math.PI*2);ctx.fill();}
@@ -975,6 +1002,12 @@ function draw(){anim+=.016;ctx.clearRect(0,0,W,H);let reg=regions[state.region],
  
  const glow=ctx.createRadialGradient(810,275,3,810,390,310);glow.addColorStop(0,'rgba(255,225,160,.24)');glow.addColorStop(1,'rgba(255,225,160,0)');ctx.fillStyle=glow;ctx.fillRect(0,270,W,H-270);
  for(let j=0;j<100;j++){let d=(j%50)/50,y=275+d*d*280,x=810+Math.sin(j*19.7)*(15+d*135);ctx.strokeStyle='rgba(255,231,180,'+(.12+.22*(1-d)*Math.abs(Math.sin(anim*3+j)))+')';ctx.lineWidth=1+d;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+5+d*19,y);ctx.stroke();}
+ const regionArt=getRegionArt(state.region);
+ if(regionArt){
+  const scale=Math.max(W/regionArt.naturalWidth,H/regionArt.naturalHeight);
+  const width=regionArt.naturalWidth*scale,height=regionArt.naturalHeight*scale;
+  ctx.drawImage(regionArt,(W-width)/2,(H-height)/2,width,height);
+ }
  // distant water bands
  for(let j=0;j<8;j++){let y=294+j*35;ctx.strokeStyle=`rgba(220,250,238,${.10-j*.007})`;ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=W;x+=10){let waveAmp=weather.id==='windy'?8:weather.id==='rainy'?6:4;let yy=y+Math.sin(x*.018+anim*1.3+j)*waveAmp; if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.stroke();}
  // moving wave highlights
