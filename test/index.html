@@ -1265,7 +1265,7 @@ function serviceFrame(current,now){
  player.style.left=current.x+'%';
  player.style.top=current.y+'%';
  player.style.height=(30+(current.y-52)*.21)+'%';
- player.style.zIndex=current.y>72?'8':'4';
+ player.style.zIndex=current.y>72?'8':'5';
  player.classList.toggle('walking',moving);
  if(current.pouring){
   $('teaFill').style.width=Math.min(100,(now-current.pourStart)/16)+'%';
@@ -1485,7 +1485,7 @@ joystick.onpointerup=joystick.onpointercancel=joystick.onlostpointercapture=even
  if(event.pointerId===stick.id)centerStick();
 };
 $('interact').onpointerdown=e=>{
- if(e.button!==0||$('interact').hasPointerCapture(e.pointerId))return;
+ if(e.button!==0)return;
  $('interact').setPointerCapture(e.pointerId);
  serveAtCounter();
 };
@@ -2636,7 +2636,7 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 #serviceStage{inset:0;width:max(165vw,310dvh);background:url('./tavern.webp?v=2') center/100% 100% no-repeat;will-change:transform}
 #server{bottom:auto;transform:translate(-50%,-100%);width:21dvh}
 .chef-figure{bottom:48%;height:29%;width:20dvh;left:7%}
-#bistro .service-stop{top:13%;height:40%;width:13%;pointer-events:none}
+#bistro .service-stop{z-index:3;top:13%;height:40%;width:13%;pointer-events:none}
 #bistro .service-stop i{margin:0;width:100%;text-align:center;line-height:1.3;border-bottom:1.3dvh solid #794021;background:linear-gradient(transparent 72%,#eda454 73%,#af652e);box-shadow:0 1.7dvh #48200f,0 2.5dvh 10px #24100877}
 #bistro .seat{height:61%;top:17%;width:13%;pointer-events:none;z-index:6}
 #bistro .seat img{height:46%;transform:translateX(21%)}
