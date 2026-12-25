@@ -543,7 +543,7 @@ body.main-menu-visible #modalBack{z-index:2147483600!important}
   <button id="backToBay">‹ 返回钓场</button>
   <div class="service-title">海湾餐厅 <small id="serviceLevel"></small></div>
   <span id="serviceScore"></span>
-  <strong id="serviceGold"></strong><button id="recruitBtn">🐾 招聘</button>
+  <strong id="serviceGold"></strong><button id="dailyMenuBtn">📋 主菜单</button><button id="recruitBtn">🐾 招聘</button>
  </header>
  <div id="serviceStage">
   <div class="chef-figure"><img src="./person1.webp" alt="厨师"></div>
@@ -1206,6 +1206,11 @@ function updateStaffArt(){document.querySelector('.chef-figure img').src=catArt(
 function recruitPanel(){resetControls();const p=$('recruitPanel');p.hidden=false;const day=worldInfo().day;if(state.recruitDay!==day||!Array.isArray(state.recruitPool)){state.recruitDay=day;state.recruitPool=Array.from({length:6},(_,i)=>{const x=Math.random();return {id:i,role:Object.keys(staffRoles)[Math.floor(Math.random()*3)],level:x<.5?1:x<.8?2:x<.95?3:x<.99?4:5,art:Math.floor(Math.random()*7),hired:false}});save();}p.innerHTML='<h3>🐾 每日猫咪招聘</h3><p>金币 '+money(state.money)+' · 第 '+(day+1)+' 天 · 每日刷新</p>'+state.recruitPool.map(c=>'<section><img src="'+catArt(c.art,c.role)+'"><b>'+staffRoles[c.role]+' · '+'★'.repeat(c.level)+'</b><div><button data-candidate="'+c.id+'" '+(c.hired||c.level<=staffLevel(c.role)?'disabled':'')+'>'+(c.hired?'已招聘':c.level<=staffLevel(c.role)?'已有同级或更高员工':'招聘 '+[300,900,2500,7000,20000][c.level-1]+' 金币')+'</button></div></section>').join('')+'<button id="closeRecruit">返回餐厅</button>';p.querySelectorAll('[data-candidate]').forEach(b=>b.onclick=()=>{if(worldInfo().day!==state.recruitDay)return recruitPanel();const c=state.recruitPool.find(x=>x.id===+b.dataset.candidate),cost=[300,900,2500,7000,20000][c.level-1];if(c.hired||c.level<=staffLevel(c.role))return;if(state.money<cost){b.textContent='金币不足';return;}state.money-=cost;c.hired=true;state.restaurantStaff={...state.restaurantStaff,[c.role]:c.level};save();refreshBistro();updateStaffArt();recruitPanel();});$('closeRecruit').onclick=()=>p.hidden=true;}
 $('recruitBtn').onclick=recruitPanel;
 const serviceKeys=new Set();
+let autoGuests=[],nextGuestAt=0,autoDay=null;
+function dailyMenuPanel(){resetControls();const p=$('recruitPanel');p.hidden=false;const day=worldInfo().day;const keys=[...new Map(state.inventory.map(f=>[f.key,f])).values()];p.innerHTML='<h3>今日主菜单</h3><p>选择鱼类与做法，员工自动营业。每日重新确认。</p><select id="dailyFish">'+keys.map(f=>'<option value="'+f.key+'">'+f.name+' · 库存 '+state.inventory.filter(x=>x.key===f.key).length+'</option>').join('')+'</select><select id="dailyRecipe">'+recipes.map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('')+'</select><button id="confirmDaily">确认营业</button><button id="closeDaily">返回</button>';if(state.dailyMenu?.day===day){$('dailyFish').value=state.dailyMenu.key;$('dailyRecipe').value=state.dailyMenu.recipe;}$('confirmDaily').disabled=!keys.length;$('confirmDaily').onclick=()=>{state.dailyMenu={day,key:$('dailyFish').value,recipe:+$('dailyRecipe').value};save();p.hidden=true;};$('closeDaily').onclick=()=>p.hidden=true;}
+$('dailyMenuBtn').onclick=dailyMenuPanel;
+function autoTick(){if(!gameActive)return;const day=worldInfo().day,now=worldInfo().elapsed;if(autoDay!==day){autoDay=day;autoGuests=[];nextGuestAt=now+20+Math.random()*40;}const menu=state.dailyMenu;if(menu?.day!==day){if(shift)shift.seats.forEach(seat=>changeSeat(seat,'empty'));return;}if(now>=nextGuestAt){nextGuestAt=now+20+Math.random()*40;const slot=Array.from({length:7},(_,i)=>i).find(i=>!autoGuests.some(g=>g.slot===i));if(slot!==undefined&&state.inventory.some(f=>f.key===menu.key)){autoGuests.push({slot,art:Math.floor(Math.random()*7),start:now,ready:now+Math.ceil(12/staffSpeed('chef')+5/staffSpeed('tea')+5/staffSpeed('server')),key:menu.key,recipe:menu.recipe});}}for(const g of autoGuests){if(!g.paid&&now>=g.ready){const idx=state.inventory.findIndex(f=>f.key===g.key);if(idx>=0){const f=state.inventory.splice(idx,1)[0],recipe=recipes[g.recipe],gold=Math.ceil(f.value*(1+recipe.extra));state.money+=gold;state.restaurantIncome+=gold;state.restaurantCustomers++;state.restaurantXp+=recipe.xp;state.restaurantRep+=recipe.rep;while(state.restaurantXp>=restaurantNeed()){state.restaurantXp-=restaurantNeed();state.restaurantLevel++;}if(shift){shift.income+=gold;shift.served++;}save();if(shift)refreshBistro();else if(phase==='idle')render();}g.paid=true;g.leave=now+8;}}autoGuests=autoGuests.filter(g=>!g.paid||now<g.leave);if(shift){shift.seats.forEach((seat,i)=>{const g=autoGuests.find(x=>x.slot===i);const status=g?(g.paid?'eating':'food'):'empty';if(seat.status!==status){if(g)seat.node.querySelector('img').src=catArt(g.art);changeSeat(seat,status);}});}}
+setInterval(autoTick,1000);
 let shift=null;
 function refreshBistro(){
  $('serviceGold').textContent='金币 '+money(state.money);
@@ -1234,7 +1239,7 @@ function changeSeat(seat,status,delay=0){
  }[status];
  node.querySelector('.table-item').textContent=status==='dirty'?'🍽️':status==='eating'?'🍲':status==='food'?'🍵':'';
  node.style.left=(status==='leaving'?112:seat.x)+'%';
- node.hidden=status==='arriving'&&delay>1;
+ node.hidden=status==='empty'||(status==='arriving'&&delay>1);
 }
 function startShift(){
  shift={x:27,y:63,time:0,last:performance.now(),held:null,dish:null,served:0,income:0,until:0,seats:[]};
@@ -1254,10 +1259,10 @@ function startShift(){
   $('diningSeats').append(node);
   const seat={x,node};
   shift.seats.push(seat);
-  changeSeat(seat,i===0?'tea':'arriving',i*2.4);
+  changeSeat(seat,'empty');
  }
  refreshBistro();
- serviceHint('按住倒茶，在金色区松手，再走到客人面前');
+ serviceHint('每日选择主菜单，猫咪员工自动营业');
  serviceFrame(shift,performance.now());
 }
 function nearStop(){
@@ -1300,7 +1305,7 @@ function serviceFrame(current,now){
   const remaining=Math.ceil(current.dish.ready-current.time);
   $('dishTag').textContent=remaining>0?'烹饪 '+remaining+' 秒':'取菜';
  }
- for(const seat of current.seats){
+ for(const seat of []){
   if(current.time<seat.until)continue;
   if(seat.status==='arriving'){
    if(seat.node.hidden){
@@ -1322,12 +1327,12 @@ function serviceFrame(current,now){
  if(stop===27)label=current.pouring?'松手停茶':current.held?.type==='tea'?'放回茶杯':current.held?'已端取':'按住倒茶';
  if(stop===9)label=current.dish?'取菜':'备菜';
  if(guest)label=guest.status==='dirty'?'收餐具':guest.status==='tea'?'送茶':guest.status==='food'?'上菜':'等待';
- if($('interact').textContent!==label)$('interact').textContent=label;
+ if($('interact').textContent!=='自动营业')$('interact').textContent='自动营业';
  if(current.time>=current.until){
   const hint=current.held?current.held.type==='tea'?'向右走，给要茶的客人送茶':'向右走，给点鱼的客人上菜':
    current.dish?'到左侧出餐口取菜':current.seats.some(s=>s.status==='food')?'去左侧出餐口选鱼备菜':
    current.seats.some(s=>s.status==='dirty')?'走到空座前收餐具':'摇杆移动 · 茶台按住倒茶';
-  if($('serviceTip').textContent!==hint)$('serviceTip').textContent=hint;
+  const autoHint=state.dailyMenu?.day===worldInfo().day?'自动营业中 · 顾客随机到店':'请设置今日主菜单';if($('serviceTip').textContent!==autoHint)$('serviceTip').textContent=autoHint;
  }
  requestAnimationFrame(t=>serviceFrame(current,t));
 }
@@ -1413,7 +1418,7 @@ function prepareDish(){
  $('prepPanel').hidden=false;
 }
 $('cancelPrep').onclick=()=>{$('prepPanel').hidden=true;};
-function serveAtCounter(){
+function serveAtCounter(){if(shift)return serviceHint('员工自动营业，请在主菜单安排菜品');
  if(!shift||shift.pouring||!$('prepPanel').hidden)return;
  
  const stop=nearStop();
@@ -2750,5 +2755,5 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 #recruitPanel[hidden]{display:none}#recruitPanel h3,#recruitPanel p{margin:4px 0}#recruitPanel section{display:grid;grid-template-columns:40px 1fr;gap:4px;align-items:center;margin:6px 0}#recruitPanel img{width:38px;height:44px;grid-row:span 2}#recruitPanel section div{display:flex;flex-wrap:wrap;gap:4px}#recruitPanel button{background:#e6b36c;color:#533b27;padding:5px 8px;border-radius:7px;font-size:12px}
 </style><div id="regionOverlay" hidden><section class="region-sheet"><header><div><small>OCEAN EXPLORATION</small><h2>海域探索</h2></div><button id="regionClose">✕</button></header><div id="regionCards"></div></section></div><style>
 #regionOverlay{position:fixed;inset:0;z-index:9999;background:#03121dc9;display:grid;place-items:center;padding:12px;box-sizing:border-box}#regionOverlay[hidden]{display:none!important}.region-sheet{width:min(720px,94vw);max-height:90dvh;overflow:auto;background:linear-gradient(145deg,#18394a,#071c2c);border:1px solid #d7b574;border-radius:18px;padding:14px;color:#f7e4bd;box-shadow:0 12px 40px #0008}.region-sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.region-sheet h2{margin:2px 0;font-size:21px}.region-sheet small{font-size:10px;letter-spacing:2px;color:#c5a36b}#regionClose{background:transparent;color:#f7e4bd;border:1px solid #8b785b;border-radius:50%;width:34px;height:34px}#regionCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.region-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px;border:1px solid #526a72;border-radius:12px;background:linear-gradient(145deg,#244b5b,#102d40);color:#f5e6c9;text-align:left;min-height:74px}.region-card.current{border:2px solid #f0cc81;background:linear-gradient(145deg,#36545a,#193c49)}.region-card.locked{color:#aabac3;background:#132a39}.region-card span{font-size:11px;color:#c3b38e}.region-card b{font-size:14px}.region-card i{font-style:normal;font-size:18px}@media(orientation:portrait){#regionCards{grid-template-columns:repeat(2,minmax(0,1fr))}}#regionPicker{color:#f7e4bd;cursor:pointer;pointer-events:auto!important;z-index:95!important;touch-action:manipulation!important}
-</style></body>
+</style><style>#dailyFish,#dailyRecipe{display:block;width:100%;margin:8px 0;padding:8px;border-radius:8px}#bistro .seat[hidden]{display:none!important}</style></body>
 </html>
