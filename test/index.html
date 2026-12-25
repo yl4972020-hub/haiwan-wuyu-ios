@@ -1340,8 +1340,16 @@ function collectPayment(gold,xp,rep,finished){
 function bindMenuWheel(slot,count,change){
  const [prev,next]=slot.querySelectorAll('button');
  prev.disabled=next.disabled=count<2;
- prev.onclick=()=>change(-1);
- next.onclick=()=>change(1);
+ function arrow(button,step){
+  button.onpointerup=event=>{
+   if(event.isPrimary&&event.button===0&&!button.disabled)change(step);
+  };
+  button.onclick=event=>{
+   if(event.detail===0)change(step);
+  };
+ }
+ arrow(prev,-1);
+ arrow(next,1);
  let origin=null;
  slot.onpointerdown=event=>{
   if(!event.isPrimary||event.button!==0||count<2||event.target.closest('button'))return;
