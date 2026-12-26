@@ -1,0 +1,48 @@
+name: Beta smoke tests
+on:
+  push:
+    paths: ['test/**', '.github/workflows/beta-smoke.yml']
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              const page=await browser.newPage({viewport:{width:852,height:393},hasTouch:true,isMobile:true});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('file://'+process.cwd()+'/test/index.html');
+              await page.locator('#startGameBtn').tap();
+              await page.waitForFunction(()=>getComputedStyle(document.getElementById('mainMenu')).display==='none');
+              const result=await page.evaluate(()=>{
+                const before=state.money;
+                state.money=100000;buy('boat');
+                const blocked=state.boat===1;
+                state.money=before;save();
+                return {blocked,price:upgradeCost('rod',30),meal:mealPrice({value:3000},-1),regions:regions.map(r=>r.fish.length),money:state.money};
+              });
+              assert.equal(result.blocked,true);
+              assert.equal(result.price,600000);
+              assert.equal(result.meal,3593);
+              assert.ok(result.regions.every(n=>n>0));
+              await page.reload();
+              await page.locator('#continueGameBtn').tap();
+              await page.waitForFunction(()=>getComputedStyle(document.getElementById('mainMenu')).display==='none');
+              assert.equal(await page.evaluate(()=>state.money),result.money);
+              assert.deepEqual(errors,[]);
+              console.log('BETA SMOKE PASSED',result);
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
