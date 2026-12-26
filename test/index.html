@@ -1141,7 +1141,7 @@ $('recruitBtn').onclick=recruitPanel;
 const serviceKeys=new Set();
 let autoGuests=[],nextGuestAt=0,autoDay=null,waitingGuests=0;
 function weatherRecipe(){return ({sunny:0,cloudy:1,rainy:3,windy:4,thunder:1,snow:3})[worldInfo().weather.id]??0;}
-function mealPrice(f,ri){return Math.max(1,Math.round(f.value*1.25*(ri===weatherRecipe()?1.15:1)));}
+function mealPrice(f,ri){return Math.max(1,Math.round((f.value*1.85+8)*(ri===weatherRecipe()?1.15:1)));}
 function portionGroups(){const groups=new Map();for(const f of state.inventory){const k=f.key+'|'+(f.variant||'普通');if(!groups.has(k))groups.set(k,{key:f.key,variant:f.variant||'普通',weight:0,value:0,fish:[]});const g=groups.get(k);g.weight+=f.weight;g.value+=f.value;g.fish.push(f);}return [...groups.values()].filter(g=>g.weight>=.5-1e-8).sort((a,b)=>a.value/a.weight-b.value/b.weight);}
 function nextMenuFish(){const menu=state.dailyMenu;if(!menu)return null;const groups=portionGroups();const g=groups.find(x=>x.key===menu.key)||groups[0];if(g)menu.key=g.key;return g||null;}
 function consumePortion(g){let left=.5,value=0;for(const f of g.fish){if(left<=1e-8)break;const take=Math.min(left,f.weight),v=f.value*take/f.weight;value+=v;left-=take;f.weight-=take;f.value-=v;if(f.weight<=1e-8)state.inventory.splice(state.inventory.indexOf(f),1);else if(f.lengthCm)f.lengthCm=estimateCatchLength(f.key,f.weight);}return {value,weight:.5,key:g.key};}
@@ -1219,7 +1219,7 @@ function carry(item){
  shift.held=item;
  $('carrying').textContent=item?.type==='tea'?'🍵':item?'🍲':'';
 }
-function extraStaffFrame(current,dt){const room=$('serviceStage');for(const k of ['chef2','server2']){let el=$('extra-'+k);if(!el){el=document.createElement('div');el.id='extra-'+k;el.className='extra-employee';el.innerHTML='<img src="'+catArt(0,slotRole(k))+'">';room.append(el);}el.hidden=!slotLevel(k);if(el.hidden)continue;if(k==='chef2'){el.style.left='14%';el.style.top='48%';}else{const g=autoGuests.find(g=>!g.paid&&g.slot%2===1),t=worldInfo().elapsed,target=g?(t<g.waterEnd||g.ready-t<2?current.seats[g.slot]?.x||70:13):72+Math.sin(current.time*.6)*12;current.extraX=current.extraX??72;current.extraX+=Math.sign(target-current.extraX)*Math.min(Math.abs(target-current.extraX),dt*18);el.style.left=current.extraX+'%';el.style.top='72%';}}}
+function extraStaffFrame(current,dt){const room=$('serviceStage');for(const k of ['chef2','server2']){let el=$('extra-'+k);if(!el){el=document.createElement('div');el.id='extra-'+k;el.className='extra-employee';el.innerHTML='<img src="'+catArt(0,slotRole(k))+'">';room.append(el);}el.hidden=!slotLevel(k);if(el.hidden)continue;if(k==='chef2'){el.style.left='14%';el.style.top='48%';}else{const g=autoGuests.find(g=>!g.paid&&g.slot%2===1),t=worldInfo().elapsed,target=g?(t<g.waterEnd||g.ready-t<2?current.seats[g.slot]?.x||70:13):72;current.extraX=current.extraX??72;current.extraX+=Math.sign(target-current.extraX)*Math.min(Math.abs(target-current.extraX),dt*18);el.style.left=current.extraX+'%';el.style.top='72%';}}}
 function serviceFrame(current,now){
  if(current!==shift||bistro.hidden)return;
  const dt=Math.min(.07,(now-current.last)/1000);
@@ -1245,16 +1245,16 @@ function serviceFrame(current,now){
  const remaining=g?g.ready-t:0;
  const travel=5/staffSpeed('server');
  const delivering=!!seat&&remaining<=travel*.65;
- const tx=seat?(t<g.waterEnd||delivering?seat.x:9):30+Math.sin(current.time*.5)*12;
+ const tx=seat?(t<g.waterEnd||delivering?seat.x:9):27;
  const ty=delivering?70:57;
  const dx=(tx-current.x)*width/100,dy=(ty-current.y)*height/100;
- const dist=Math.hypot(dx,dy),step=Math.min(dist,dt*height*1.6*staffSpeed('server'));
+ const dist=Math.hypot(dx,dy),step=Math.min(dist,dt*height*.85*Math.min(1.5,staffSpeed('server')));
  if(dist>2){current.x+=dx/dist*step/width*100;current.y+=dy/dist*step/height*100;if(Math.abs(dx)>2)$('server').style.setProperty('--face',Math.sign(dx));}
  current.autoWalking=dist>2;
  $('carrying').textContent=delivering?(g.drink?g.drink.icon:'🍲'):'';
  }else{current.autoWalking=false;if(!current.held)$('carrying').textContent='';}
  const camera=Math.min(Math.max(0,width*current.x/100-bistro.clientWidth/2),Math.max(0,width-bistro.clientWidth));
- room.style.transform='translate3d('+(-camera)+'px,0,0)';
+ current.camera=current.camera??camera; current.camera+=(camera-current.camera)*(1-Math.exp(-dt*3)); if(Math.abs(camera-current.camera)<.3)current.camera=camera; room.style.transform='translate3d('+(-current.camera)+'px,0,0)';
  const player=$('server');
  player.style.left=current.x+'%';
  player.style.top=current.y+'%';
@@ -2586,7 +2586,7 @@ button,select,[role=button]{touch-action:manipulation!important;cursor:pointer;}
 .chef-figure,#server{position:absolute;bottom:34%;height:35%;width:17%;left:9%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 3px #24140555)}
 #server{height:36%;left:27%;z-index:2}
 #serverArt{transform:scaleX(var(--face,1));transform-origin:center bottom}
-#server.walking #serverArt{animation:stride .31s ease-in-out infinite}
+#server.walking #serverArt{animation:gentleServerStride .65s ease-in-out infinite} @keyframes gentleServerStride{0%,100%{transform:translateY(0) scaleX(var(--face,1))}50%{transform:translateY(-1px) scaleX(var(--face,1))}}
 @keyframes stride{50%{translate:0 -4%;rotate:2deg}}
 #carrying{position:absolute;top:11%;left:calc(50% + var(--face,1)*4dvh);transform:translateX(-50%);font-size:clamp(17px,5.5dvh,32px);filter:drop-shadow(0 2px 2px #210d08)}
 #bistro .service-stop,#bistro .seat{position:absolute;z-index:4;left:var(--spot);transform:translateX(-50%);border:none;border-radius:0;background:none;padding:0;width:16%;height:44%;top:22%;display:flex;align-items:center;justify-content:space-between;flex-direction:column}
